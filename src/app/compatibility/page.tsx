@@ -1,0 +1,67 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { ZODIAC_SIGNS } from "@/data/zodiac";
+import { getCompatibilityReport } from "@/data/compatibility";
+import { SynastryLabWidget } from "@/components/SynastryLabWidget";
+
+export const metadata: Metadata = {
+  title: "موسوعة توافق الأبراج في الحب والزواج والعمل — 144 ثنائياً",
+  description:
+    "اختبر نسبة التوافق بين أي برجين في الحب والزواج والتواصل والعمل واستعرض مصفوفة التوافق الفلكي الكاملة لجميع الأبراج الـ 12 (144 صفحة مفصّلة).",
+};
+
+export default function CompatibilityHubPage() {
+  return (
+    <div className="container" style={{ paddingBottom: "4rem" }}>
+      <nav className="breadcrumbs">
+        <Link href="/">الرئيسية</Link>
+        <span>/</span>
+        <strong style={{ color: "var(--gold)" }}>توافق الأبراج (144 ثنائياً)</strong>
+      </nav>
+
+      <div style={{ borderTop: "1px solid var(--hairline)", borderBottom: "1px solid var(--hairline)" }}>
+        <SynastryLabWidget initialA="leo" initialB="libra" />
+      </div>
+
+      {/* Complete 12x12 = 144 SEO Matrix */}
+      <div className="section-header-bar" style={{ marginTop: "2rem" }}>
+        <div>
+          <span className="eyebrow">المصفوفة الفلكية الكاملة · 144 رابطاً مفهرساً</span>
+          <h2 className="section-title">جدول توافق جميع الأبراج الاثني عشر</h2>
+          <p className="section-subtitle">
+            اضغط على أي تقاطع بين برجين لفتح التقرير المفصّل للتوافق في الحب، الزواج، الشراكة المهنية، والأسئلة الشائعة.
+          </p>
+        </div>
+      </div>
+
+      <div style={{ display: "flex", flexDirection: "column", gap: "2rem", marginTop: "1.5rem" }}>
+        {ZODIAC_SIGNS.map((signA) => (
+          <section key={signA.slug}>
+            <h3 className="font-serif" style={{ fontSize: "1.45rem", color: "var(--gold)", marginBottom: "0.75rem" }}>
+              {signA.symbol} توافق {signA.fullNameAr} مع باقي الأبراج
+            </h3>
+            <div className="hairline-grid-4">
+              {ZODIAC_SIGNS.map((signB) => {
+                const rep = getCompatibilityReport(signA.slug, signB.slug)!;
+                return (
+                  <Link key={rep.pairSlug} href={`/compatibility/${rep.pairSlug}`} className="hairline-cell">
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                      <span style={{ fontWeight: 600 }}>
+                        {signA.nameAr} × {signB.nameAr}
+                      </span>
+                      <strong style={{ color: "var(--gold)" }}>{rep.overallScore}%</strong>
+                    </div>
+                    <div className="metric-bar-track">
+                      <div className="metric-bar-fill" style={{ width: `${rep.overallScore}%` }} />
+                    </div>
+                    <span style={{ fontSize: "0.74rem", color: "var(--ink-muted)" }}>{rep.harmonyTitleAr}</span>
+                  </Link>
+                );
+              })}
+            </div>
+          </section>
+        ))}
+      </div>
+    </div>
+  );
+}

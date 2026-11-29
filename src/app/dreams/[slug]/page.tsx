@@ -1,0 +1,203 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { DREAM_ENTRIES, getDreamBySlug } from "@/data/dreams";
+import { getGeneratedArticleBySlug, getGeneratedArticles } from "@/lib/db";
+import { JsonLd } from "@/components/JsonLd";
+
+export function generateStaticParams() {
+  const slugs = new Set(DREAM_ENTRIES.map((d) => d.slug));
+  for (const g of getGeneratedArticles("dreams", 500, 0)) slugs.add(g.slug);
+  return Array.from(slugs).map((slug) => ({ slug }));
+}
+
+type PageProps = { params: Promise<{ slug: string }> };
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const seeded = getDreamBySlug(slug);
+  if (seeded) {
+    return { title: seeded.titleAr, description: seeded.excerptAr };
+  }
+  const gen = getGeneratedArticleBySlug(slug);
+  if (gen) {
+    return { title: gen.metaTitle, description: gen.metaDescription };
+  }
+  return { title: "تفسير الحلم غير موجود" };
+}
+
+export default async function DreamDetailPage({ params }: PageProps) {
+  const { slug } = await params;
+  const seeded = getDreamBySlug(slug);
+  const generated = !seeded ? getGeneratedArticleBySlug(slug) : null;
+
+  if (!seeded && !generated) notFound();
+
+  const related = DREAM_ENTRIES.filter((d) => d.slug !== slug).slice(0, 6);
+
+  if (seeded) {
+    const faqSchema = {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: seeded.faqs.map((f) => ({
+        "@type": "Question",
+        name: f.q,
+        acceptedAnswer: { "@type": "Answer", text: f.a },
+      })),
+    };
+
+    const articleSchema = {
+      "@context": "https://schema.org",
+      "@type": "Article",
+      headline: seeded.titleAr,
+      description: seeded.excerptAr,
+      inLanguage: "ar",
+      author: { "@type": "Organization", name: "منصة فَلَك" },
+    };
+
+    return (
+      <div className="container" style={{ paddingBottom: "4rem" }}>
+        <JsonLd data={articleSchema} />
+        <JsonLd data={faqSchema} />
+
+        <nav className="breadcrumbs">
+          <Link href="/">الرئيسية</Link>
+          <span>/</span>
+          <Link href="/dreams">موسوعة تفسير الأحلام</Link>
+          <span>/</span>
+          <strong style={{ color: "var(--gold)" }}>حلم {seeded.symbolAr}</strong>
+        </nav>
+
+        <article style={{ maxWidth: "980px" }}>
+          <span className="eyebrow">{seeded.categoryAr} · حرف {seeded.letter}</span>
+          <h1 className="font-serif" style={{ fontSize: "clamp(2rem, 3.8vw, 3.1rem)", lineHeight: 1.2, marginTop: "0.45rem" }}>
+            {seeded.titleAr}
+          </h1>
+          <p style={{ fontSize: "1.05rem", color: "var(--ink-secondary)", marginTop: "0.85rem", lineHeight: 1.85 }}>
+            {seeded.excerptAr}
+          </p>
+
+          {/* 3-Perspective Scholarly Comparison */}
+          <div className="editorial-split-3" style={{ marginTop: "2rem", borderTop: "1px solid var(--hairline)", borderBottom: "1px solid var(--hairline)", background: "var(--bg-surface)" }}>
+            <div className="editorial-pane">
+              <span className="eyebrow">تفسير ابن سيرين</span>
+              <p style={{ fontSize: "0.94rem", color: "var(--ink-secondary)" }}>{seeded.ibnSirinAr}</p>
+            </div>
+            <div className="editorial-pane">
+              <span className="eyebrow">تفسير النابلسي</span>
+              <p style={{ fontSize: "0.94rem", color: "var(--ink-secondary)" }}>{seeded.nabulsiAr}</p>
+            </div>
+            <div className="editorial-pane">
+              <span className="eyebrow">التحليل النفسي الحديث</span>
+              <p style={{ fontSize: "0.94rem", color: "var(--ink-secondary)" }}>{seeded.psychologyAr}</p>
+            </div>
+          </div>
+
+          {/* Breakdown by Social Status */}
+          <div className="section-header-bar" style={{ marginTop: "1.5rem" }}>
+            <div>
+              <span className="eyebrow">حسب حالة الرائي</span>
+              <h2 className="section-title">دلالة رؤية {seeded.symbolAr} للعزباء والمتزوجة والحامل والرجل</h2>
+            </div>
+          </div>
+          <div className="hairline-grid-4">
+            <div className="hairline-cell">
+              <strong style={{ color: "var(--gold)" }}>للعزباء</strong>
+              <p style={{ fontSize: "0.9rem", color: "var(--ink-secondary)" }}>{seeded.forSingleAr}</p>
+            </div>
+            <div className="hairline-cell">
+              <strong style={{ color: "var(--gold)" }}>للمتزوجة</strong>
+              <p style={{ fontSize: "0.9rem", color: "var(--ink-secondary)" }}>{seeded.forMarriedAr}</p>
+            </div>
+            <div className="hairline-cell">
+              <strong style={{ color: "var(--gold)" }}>للحامل</strong>
+              <p style={{ fontSize: "0.9rem", color: "var(--ink-secondary)" }}>{seeded.forPregnantAr}</p>
+            </div>
+            <div className="hairline-cell">
+              <strong style={{ color: "var(--gold)" }}>للرجل</strong>
+              <p style={{ fontSize: "0.9rem", color: "var(--ink-secondary)" }}>{seeded.forManAr}</p>
+            </div>
+          </div>
+
+          {/* FAQs */}
+          <div style={{ marginTop: "2.5rem" }}>
+            <span className="eyebrow">الأسئلة الشائعة</span>
+            {seeded.faqs.map((f) => (
+              <div key={f.q} className="faq-item">
+                <h3 className="faq-q">{f.q}</h3>
+                <p className="faq-a">{f.a}</p>
+              </div>
+            ))}
+          </div>
+        </article>
+
+        {/* Internal SEO Related Links */}
+        <section style={{ marginTop: "3rem" }}>
+          <div className="section-header-bar">
+            <h2 className="section-title">رموز أحلام مرتبطة</h2>
+          </div>
+          <div className="hairline-grid-3">
+            {related.map((r) => (
+              <Link key={r.slug} href={`/dreams/${r.slug}`} className="hairline-cell">
+                <span className="tag-pill">{r.categoryAr}</span>
+                <strong className="font-serif" style={{ fontSize: "1.18rem" }}>تفسير حلم {r.symbolAr}</strong>
+                <p style={{ fontSize: "0.82rem", color: "var(--ink-secondary)" }}>{r.excerptAr.slice(0, 110)}...</p>
+              </Link>
+            ))}
+          </div>
+        </section>
+      </div>
+    );
+  }
+
+  // Dynamically Generated Article from 100K SQLite Content Factory
+  const gen = generated!;
+  return (
+    <div className="container" style={{ paddingBottom: "4rem" }}>
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "Article",
+          headline: gen.titleAr,
+          description: gen.metaDescription,
+          datePublished: gen.publishedAt,
+          inLanguage: "ar",
+        }}
+      />
+      <nav className="breadcrumbs">
+        <Link href="/">الرئيسية</Link>
+        <span>/</span>
+        <Link href="/dreams">موسوعة تفسير الأحلام</Link>
+        <span>/</span>
+        <strong style={{ color: "var(--gold)" }}>{gen.titleAr}</strong>
+      </nav>
+
+      <article className="prose-editorial" style={{ maxWidth: "860px" }}>
+        <span className="eyebrow">{gen.subcategory || "موسوعة الأحلام"} · مكتبة فَلَك</span>
+        <h1 className="font-serif" style={{ fontSize: "clamp(2rem, 3.6vw, 2.9rem)", lineHeight: 1.25, marginTop: "0.4rem" }}>
+          {gen.titleAr}
+        </h1>
+        <p style={{ fontSize: "1.05rem", color: "var(--ink-primary)", marginTop: "0.8rem" }}>{gen.excerptAr}</p>
+
+        {gen.bodySections.map((sec) => (
+          <section key={sec.heading}>
+            <h2>{sec.heading}</h2>
+            <p>{sec.body}</p>
+          </section>
+        ))}
+
+        {gen.faqs.length > 0 && (
+          <div style={{ marginTop: "2rem" }}>
+            <span className="eyebrow">أسئلة شائعة</span>
+            {gen.faqs.map((f) => (
+              <div key={f.q} className="faq-item">
+                <h3 className="faq-q">{f.q}</h3>
+                <p className="faq-a">{f.a}</p>
+              </div>
+            ))}
+          </div>
+        )}
+      </article>
+    </div>
+  );
+}

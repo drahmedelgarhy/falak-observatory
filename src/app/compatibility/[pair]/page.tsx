@@ -1,0 +1,124 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { getAll144CompatibilityPairs, getCompatibilityReport } from "@/data/compatibility";
+import { SynastryLabWidget } from "@/components/SynastryLabWidget";
+import { JsonLd } from "@/components/JsonLd";
+
+export function generateStaticParams() {
+  return getAll144CompatibilityPairs().map((p) => ({ pair: p.pairSlug }));
+}
+
+type PageProps = { params: Promise<{ pair: string }> };
+
+function parsePair(pair: string): [string, string] | null {
+  const parts = pair.toLowerCase().split("-");
+  if (parts.length !== 2) return null;
+  return [parts[0], parts[1]];
+}
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { pair } = await params;
+  const parsed = parsePair(pair);
+  const report = parsed ? getCompatibilityReport(parsed[0], parsed[1]) : null;
+  if (!report) return { title: "التوافق غير موجود" };
+
+  return {
+    title: `توافق ${report.signA.fullNameAr} مع ${report.signB.fullNameAr} (${report.overallScore}%) — الحب والزواج والعمل`,
+    description: report.summaryAr,
+  };
+}
+
+export default async function CompatibilityDetailPage({ params }: PageProps) {
+  const { pair } = await params;
+  const parsed = parsePair(pair);
+  const report = parsed ? getCompatibilityReport(parsed[0], parsed[1]) : null;
+  if (!report) notFound();
+
+  const faqSchema = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: report.faqs.map((f) => ({
+      "@type": "Question",
+      name: f.q,
+      acceptedAnswer: { "@type": "Answer", text: f.a },
+    })),
+  };
+
+  return (
+    <div className="container" style={{ paddingBottom: "4rem" }}>
+      <JsonLd data={faqSchema} />
+
+      <nav className="breadcrumbs">
+        <Link href="/">الرئيسية</Link>
+        <span>/</span>
+        <Link href="/compatibility">توافق الأبراج</Link>
+        <span>/</span>
+        <strong style={{ color: "var(--gold)" }}>
+          {report.signA.nameAr} و{report.signB.nameAr}
+        </strong>
+      </nav>
+
+      <header style={{ paddingBlock: "1rem 2rem", borderBottom: "1px solid var(--hairline)" }}>
+        <span className="eyebrow">تقرير التوافق الفلكي المفصّل · {report.harmonyTitleAr}</span>
+        <h1 className="font-serif" style={{ fontSize: "clamp(2rem, 3.8vw, 3.2rem)", marginTop: "0.4rem" }}>
+          توافق {report.signA.fullNameAr} مع {report.signB.fullNameAr}: نسبة {report.overallScore}%
+        </h1>
+        <p style={{ fontSize: "1.05rem", color: "var(--ink-secondary)", maxWidth: "74ch", marginTop: "0.75rem" }}>
+          {report.summaryAr}
+        </p>
+      </header>
+
+      <div className="editorial-split-3" style={{ borderBottom: "1px solid var(--hairline)", background: "var(--bg-surface)" }}>
+        <div className="editorial-pane">
+          <span className="eyebrow">الحب والعاطفة · {report.loveScore}%</span>
+          <p style={{ color: "var(--ink-secondary)" }}>{report.loveAnalysisAr}</p>
+        </div>
+        <div className="editorial-pane">
+          <span className="eyebrow">الزواج والاستقرار · {report.marriageScore}%</span>
+          <p style={{ color: "var(--ink-secondary)" }}>{report.marriageAnalysisAr}</p>
+        </div>
+        <div className="editorial-pane">
+          <span className="eyebrow">الشراكة والعمل · {report.workScore}%</span>
+          <p style={{ color: "var(--ink-secondary)" }}>{report.workAnalysisAr}</p>
+        </div>
+      </div>
+
+      <div className="editorial-split-2" style={{ borderBottom: "1px solid var(--hairline)", background: "var(--bg-canvas)" }}>
+        <div className="editorial-pane">
+          <h2 className="font-serif" style={{ fontSize: "1.4rem", color: "var(--gold)" }}>نقاط القوة والانسجام</h2>
+          <ul style={{ paddingInlineStart: "1.2rem", display: "flex", flexDirection: "column", gap: "0.55rem", color: "var(--ink-secondary)" }}>
+            {report.strengthsAr.map((s) => (
+              <li key={s}>{s}</li>
+            ))}
+          </ul>
+        </div>
+        <div className="editorial-pane">
+          <h2 className="font-serif" style={{ fontSize: "1.4rem", color: "var(--gold)" }}>التحديات وكيفية تجاوزها</h2>
+          <ul style={{ paddingInlineStart: "1.2rem", display: "flex", flexDirection: "column", gap: "0.55rem", color: "var(--ink-secondary)" }}>
+            {report.challengesAr.map((c) => (
+              <li key={c}>{c}</li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      <div style={{ marginTop: "2rem", maxWidth: "820px" }}>
+        <blockquote className="advice-quote">{report.goldenAdviceAr}</blockquote>
+        <div style={{ marginTop: "2rem" }}>
+          <span className="eyebrow">أسئلة شائعة</span>
+          {report.faqs.map((f) => (
+            <div key={f.q} className="faq-item">
+              <h3 className="faq-q">{f.q}</h3>
+              <p className="faq-a">{f.a}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div style={{ marginTop: "2.5rem", borderTop: "1px solid var(--hairline)", borderBottom: "1px solid var(--hairline)" }}>
+        <SynastryLabWidget initialA={report.signA.slug} initialB={report.signB.slug} />
+      </div>
+    </div>
+  );
+}

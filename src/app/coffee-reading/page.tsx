@@ -1,0 +1,72 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
+import { COFFEE_SYMBOLS } from "@/data/coffee-symbols";
+import { CoffeeStudioWidget } from "@/components/CoffeeStudioWidget";
+import { getGeneratedArticles } from "@/lib/db";
+
+export const metadata: Metadata = {
+  title: "استوديو قراءة الفنجان الذكي بالصور وموسوعة رموز الفنجان العربية",
+  description:
+    "صوّر فنجان قهوتك لتحليل الرموز عبر الرؤية الحاسوبية أو اختر رموز القاع والوسط والحافة وتصفّح موسوعة رموز الفنجان التراثية.",
+};
+
+export default function CoffeeReadingHubPage() {
+  const generatedCoffee = getGeneratedArticles("coffee", 12, 0);
+
+  return (
+    <div className="container" style={{ paddingBottom: "4rem" }}>
+      <nav className="breadcrumbs">
+        <Link href="/">الرئيسية</Link>
+        <span>/</span>
+        <strong style={{ color: "var(--gold)" }}>استوديو قراءة الفنجان</strong>
+      </nav>
+
+      <div style={{ borderTop: "1px solid var(--hairline)", borderBottom: "1px solid var(--hairline)" }}>
+        <CoffeeStudioWidget />
+      </div>
+
+      {/* Complete 24-Symbol Encyclopedia */}
+      <div className="section-header-bar" style={{ marginTop: "1.5rem" }}>
+        <div>
+          <span className="eyebrow">الموسوعة التراثية لرموز الفنجان</span>
+          <h2 className="section-title">دليل أشهر {COFFEE_SYMBOLS.length} رمزاً في قراءة الفنجان</h2>
+        </div>
+      </div>
+
+      <div className="hairline-grid-4">
+        {COFFEE_SYMBOLS.map((sym) => (
+          <Link key={sym.slug} href={`/coffee-reading/${sym.slug}`} className="hairline-cell">
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+              <span className="tag-pill tag-pill-gold">{sym.energyAr}</span>
+              <span style={{ fontSize: "0.72rem", color: "var(--ink-muted)" }}>{sym.categoryAr}</span>
+            </div>
+            <h3 className="font-serif" style={{ fontSize: "1.3rem", marginTop: "0.25rem" }}>
+              رمز {sym.nameAr}
+            </h3>
+            <p style={{ fontSize: "0.83rem", color: "var(--ink-secondary)" }}>{sym.summaryAr}</p>
+            <span style={{ marginTop: "auto", fontSize: "0.78rem", color: "var(--gold)", display: "inline-flex", alignItems: "center", gap: "0.3rem" }}>
+              القاع · الوسط · الحافة <ArrowLeft size={12} />
+            </span>
+          </Link>
+        ))}
+      </div>
+
+      {generatedCoffee.length > 0 && (
+        <section style={{ marginTop: "3rem" }}>
+          <div className="section-header-bar">
+            <h2 className="section-title">تفاسير رموز فنجان إضافية من مكتبة فَلَك</h2>
+          </div>
+          <div className="hairline-grid-3">
+            {generatedCoffee.map((g) => (
+              <Link key={g.slug} href={`/coffee-reading/${g.slug}`} className="hairline-cell">
+                <strong className="font-serif" style={{ fontSize: "1.15rem" }}>{g.titleAr}</strong>
+                <p style={{ fontSize: "0.84rem", color: "var(--ink-secondary)" }}>{g.excerptAr}</p>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+    </div>
+  );
+}

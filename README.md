@@ -1,36 +1,21 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# فَلَك (FALAK) — المنصة العربية الفاخرة للأبراج اليومية وتفسير الأحلام وقراءة الفنجان
 
-## Getting Started
+منصة ويب وتطبيق جوال موحّدة (Web SSR/ISR + Android Google Play + Apple App Store + Huawei AppGallery) مصمّمة بمعايير التصميم السويسري التحريري الفاخر وبنية SEO قابلة للتوسع إلى **100,000+ صفحة عربية مفهرسة**.
 
-First, run the development server:
+## المزايا المنفّذة بالكامل
+- **المرصد اليومي وخريطة السماء اللحظية**: خريطة فلكية تفاعلية بزاوية 360° تحسب مواقع الكواكب (الشمس، القمر، عطارد، الزهرة، المريخ، المشتري، زحل)، طور القمر ونسبة الإضاءة، الساعات الذهبية اليومية، والنشرة الصوتية العربية لـ «حظك اليوم».
+- **الهوية البصرية المزدوجة**: وضع المرصد الليلي الفاخر (Obsidian & Champagne Gold) + وضع المجلة العاجية الفاخرة (Alabaster & Antique Bronze) مع تبديل فوري.
+- **موسوعة تفسير الأحلام الكبرى (`/dreams`)**: بحث عربي ذكي يطبّع الهمزات والتاء المربوطة، فهرس أبجدي كامل لـ 28 حرفاً، مقارنة بين ابن سيرين والنابلسي وعلم النفس، وتفصيل لكل حالة (عزباء، متزوجة، حامل، رجل) + مفسّر أحلام ذكي فوري.
+- **استوديو قراءة الفنجان الذكي (`/coffee-reading`)**: تحليل صور فنجان القهوة عبر الكاميرا (Gemini Vision AI + محرك رموز ثلاثي المناطق) + موسوعة رموز الفنجان المفهرسة.
+- **مختبر التوافق الفلكي (`/compatibility`)**: مصفوفة كاملة من **144 صفحة توافق SEO** (`12 × 12`) بتحليل متعدد المحاور (العاطفة، الزواج، التواصل، العمل، الصداقة) وبيانات منظمة `FAQPage`.
+- **الأدوات التفاعلية وموسوعة أيام الميلاد (`/tools` و `/birthdays/[mm-dd]`)**: حاسبة البرج الشمسي والطالع والبرج الصيني ورقم مسار الحياة + **366 صفحة مواليد يومية** + مولّد بطاقات ستوري عالية الدقة `1080×1920 PNG` لواتساب وإنستغرام.
+- **مصنع المحتوى المؤتمت لـ 100,000 مقالة (`/admin` و `scripts/batch-content-factory.mjs`)**: قاعدة بيانات SQLite مدمجة (`node:sqlite`)، طابور كلمات مفتاحية قابل للتعبئة بعشرات الآلاف، بوابة منع تكرار تلقائية، ربط مباشر بـ Gemini API / OpenAI API، ونشر تدريجي آمن يتجنب عقوبة Google Scaled Content Abuse.
+- **جاهزية المتاجر الثلاثة (`capacitor.config.ts` و `MOBILE_STORES_GUIDE.md`)**: دعم Firebase FCM (Android) + APNs (iOS) + **Huawei HMS Core / Push Kit (AppGallery)** + وضع عدم الاتصال (Offline Mode).
 
+## التشغيل المحلي والإنتاج
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cp .env.example .env.local
+npm install
+npm run build
+npm run start
 ```
-
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
