@@ -1,0 +1,23 @@
+// Global Gradle Init Script: Redirects every Maven Central and Gradle Plugin Portal repo
+// across root, subprojects, settings, and Capacitor plugins to Google Cloud's official
+// Maven Central Mirror to prevent repo.maven.apache.org HTTP 429 rate-limit errors.
+def rewriteRepo = { ArtifactRepository repo ->
+    if (repo instanceof MavenArtifactRepository) {
+        def url = repo.url.toString()
+        if (url.startsWith('https://repo.maven.apache.org/maven2')
+                || url.startsWith('https://repo1.maven.org/maven2')
+                || url.startsWith('https://plugins.gradle.org/m2')) {
+            repo.url = uri('https://maven-central.storage-download.googleapis.com/maven2/')
+        }
+    }
+}
+
+gradle.settingsEvaluated { settings ->
+    settings.pluginManagement.repositories.all(rewriteRepo)
+    settings.dependencyResolutionManagement.repositories.all(rewriteRepo)
+}
+
+gradle.beforeProject { proj ->
+    proj.buildscript.repositories.all(rewriteRepo)
+    proj.repositories.all(rewriteRepo)
+}

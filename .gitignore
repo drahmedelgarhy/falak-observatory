@@ -44,4 +44,9 @@ next-env.d.ts
 /data/
 /out/
 /.tmp-api-backup/
+/android/.gradle/
+/android/build/
+/android/app/build/
+/android/capacitor-cordova-android-plugins/build/
+/releases/
 

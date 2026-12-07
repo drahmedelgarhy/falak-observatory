@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { DREAM_ENTRIES, getDreamBySlug } from "@/data/dreams";
 import { getGeneratedArticleBySlug, getGeneratedArticles } from "@/lib/db";
 import { JsonLd } from "@/components/JsonLd";
+import { BookmarkButton } from "@/components/BookmarkButton";
 
 export function generateStaticParams() {
   const slugs = new Set(DREAM_ENTRIES.map((d) => d.slug));
@@ -51,8 +52,11 @@ export default async function DreamDetailPage({ params }: PageProps) {
       "@type": "Article",
       headline: seeded.titleAr,
       description: seeded.excerptAr,
+      datePublished: "2026-12-01",
+      dateModified: "2026-12-07",
       inLanguage: "ar",
-      author: { "@type": "Organization", name: "منصة فَلَك" },
+      author: { "@type": "Person", name: "د. طارق المنصوري", jobTitle: "باحث في التراث العربي وتعبير الرموز" },
+      publisher: { "@type": "Organization", name: "أبراج — Abrag" },
     };
 
     return (
@@ -60,22 +64,30 @@ export default async function DreamDetailPage({ params }: PageProps) {
         <JsonLd data={articleSchema} />
         <JsonLd data={faqSchema} />
 
-        <nav className="breadcrumbs">
-          <Link href="/">الرئيسية</Link>
-          <span>/</span>
-          <Link href="/dreams">موسوعة تفسير الأحلام</Link>
-          <span>/</span>
-          <strong style={{ color: "var(--gold)" }}>حلم {seeded.symbolAr}</strong>
-        </nav>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "0.75rem" }}>
+          <nav className="breadcrumbs">
+            <Link href="/">الرئيسية</Link>
+            <span>/</span>
+            <Link href="/dreams">موسوعة تفسير الأحلام</Link>
+            <span>/</span>
+            <strong style={{ color: "var(--gold)" }}>حلم {seeded.symbolAr}</strong>
+          </nav>
+          <BookmarkButton href={`/dreams/${seeded.slug}`} title={seeded.titleAr} category="تفسير الأحلام" />
+        </div>
 
         <article style={{ maxWidth: "980px" }}>
-          <span className="eyebrow">{seeded.categoryAr} · حرف {seeded.letter}</span>
+          <span className="eyebrow">{seeded.categoryAr} · حرف {seeded.letter} · مراجعة د. طارق المنصوري</span>
           <h1 className="font-serif" style={{ fontSize: "clamp(2rem, 3.8vw, 3.1rem)", lineHeight: 1.2, marginTop: "0.45rem" }}>
             {seeded.titleAr}
           </h1>
-          <p style={{ fontSize: "1.05rem", color: "var(--ink-secondary)", marginTop: "0.85rem", lineHeight: 1.85 }}>
-            {seeded.excerptAr}
-          </p>
+
+          {/* SEO-GEO Front-Loaded Direct Answer Block */}
+          <div className="quick-answer-box">
+            <span className="quick-answer-label">الإجابة المباشرة · ما تفسير رؤية {seeded.symbolAr} في المنام؟</span>
+            <p className="quick-answer-text">
+              {seeded.ibnSirinAr} وفي التحليل النفسي الحديث: {seeded.psychologyAr}
+            </p>
+          </div>
 
           {/* 3-Perspective Scholarly Comparison */}
           <div className="editorial-split-3" style={{ marginTop: "2rem", borderTop: "1px solid var(--hairline)", borderBottom: "1px solid var(--hairline)", background: "var(--bg-surface)" }}>

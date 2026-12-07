@@ -9,12 +9,12 @@ export function SiteFooter({ totalPages }: { totalPages: number }) {
           <div>
             <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", marginBottom: "1rem" }}>
               <span className="brand-wordmark" style={{ fontSize: "2.1rem" }}>
-                فَلَك
+                أبراج
               </span>
-              <span className="tag-pill tag-pill-gold">الإصدار المرجعي 2026</span>
+              <span className="tag-pill tag-pill-gold">Abrag · com.abrag.app</span>
             </div>
             <p style={{ fontSize: "0.88rem", color: "var(--ink-secondary)", lineHeight: 1.85, maxWidth: "42ch" }}>
-              منصة عربية مستقلة تجمع بين رصد منازل القمر وحركة الكواكب اللحظية، وموسوعة تفسير الأحلام الكبرى، واستوديو قراءة الفنجان التراثي، ومختبر التوافق الفلكي بتجربة تحريرية رفيعة للويب وتطبيقات iOS و Android و Huawei AppGallery.
+              منصة وتطبيق عربي مستقل يجمع بين رصد منازل القمر وحركة الكواكب اللحظية، وموسوعة تفسير الأحلام الكبرى، واستوديو قراءة الفنجان التراثي، ومختبر التوافق الفلكي للويب وأندرويد (Google Play و Huawei AppGallery).
             </p>
             <p style={{ fontSize: "0.76rem", color: "var(--ink-muted)", marginTop: "1rem", lineHeight: 1.7 }}>
               تنويه ثقافي: جميع توقعات الأبراج وقراءات الفنجان وتفسير الأحلام تُقدّم لأغراض الثقافة العامة، التأمل النفسي، والترفيه الأدبي فقط.
@@ -39,19 +39,21 @@ export function SiteFooter({ totalPages }: { totalPages: number }) {
               <li><Link href="/coffee-reading">استوديو قراءة الفنجان الذكي</Link></li>
               <li><Link href="/compatibility">موسوعة توافق الأبراج (144 ثنائياً)</Link></li>
               <li><Link href="/tools">حاسبة البرج الطالع والخريطة الفلكية</Link></li>
-              <li><Link href="/birthdays/11-29">موسوعة مواليد الأيام (366 يوماً)</Link></li>
-              <li><Link href="/articles">مجلة فَلَك التحريرية</Link></li>
+              <li><Link href="/profile">ملفي الشخصي ودفتر الأحلام</Link></li>
+              <li><Link href="/articles">مجلة أبراج التحريرية</Link></li>
             </ul>
           </div>
 
           <div>
-            <h3 className="footer-heading">المنصة والتطبيقات</h3>
+            <h3 className="footer-heading">التطبيق والامتثال</h3>
             <ul className="footer-links">
-              <li><Link href="/admin">لوحة مصنع المحتوى والأتمتة (100K)</Link></li>
-              <li><Link href="/sitemap.xml">خريطة الموقع XML (SEO)</Link></li>
-              <li><Link href="/manifest.webmanifest">تطبيق الويب التقدمي (PWA)</Link></li>
-              <li style={{ color: "var(--gold)", marginTop: "0.4rem" }}>
-                إجمالي الصفحات المفهرسة حالياً: {totalPages.toLocaleString("ar-EG")}
+              <li><Link href="/vip">باقة أبراج VIP بلس</Link></li>
+              <li><Link href="/about">عن المنصة وفريق التحرير</Link></li>
+              <li><Link href="/privacy">سياسة الخصوصية</Link></li>
+              <li><Link href="/terms">شروط الاستخدام وإخلاء المسؤولية</Link></li>
+              <li><Link href="/admin">مركز الأتمتة ومصنع الـ 100K</Link></li>
+              <li style={{ color: "var(--gold)", marginTop: "0.35rem" }}>
+                إجمالي الصفحات المفهرسة: {totalPages.toLocaleString("ar-EG")}
               </li>
             </ul>
           </div>
@@ -69,8 +71,8 @@ export function SiteFooter({ totalPages }: { totalPages: number }) {
             gap: "1rem",
           }}
         >
-          <span>© {new Date().getFullYear()} منصة فَلَك (FALAK Observatory) — جميع الحقوق محفوظة.</span>
-          <span>متوافق مع Google Play · Apple App Store · Huawei AppGallery (HMS Core)</span>
+          <span>© {new Date().getFullYear()} تطبيق ومنصة أبراج (Abrag — com.abrag.app) — جميع الحقوق محفوظة.</span>
+          <span>متوافق مع Google Play · Huawei AppGallery (HMS) · Apple App Store</span>
         </div>
       </div>
     </footer>

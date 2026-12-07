@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { COFFEE_SYMBOLS } from "@/data/coffee-symbols";
 import { CoffeeStudioWidget } from "@/components/CoffeeStudioWidget";
+import { AdBannerSlot } from "@/components/AdBannerSlot";
 import { getGeneratedArticles } from "@/lib/db";
 
 export const metadata: Metadata = {
@@ -24,6 +25,10 @@ export default function CoffeeReadingHubPage() {
 
       <div style={{ borderTop: "1px solid var(--hairline)", borderBottom: "1px solid var(--hairline)" }}>
         <CoffeeStudioWidget />
+      </div>
+
+      <div style={{ marginTop: "1.25rem" }}>
+        <AdBannerSlot variant="rewarded" slotId="abrag-coffee-reward" />
       </div>
 
       {/* Complete 24-Symbol Encyclopedia */}

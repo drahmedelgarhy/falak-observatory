@@ -1304,3 +1304,88 @@ img {
     grid-template-columns: 1fr;
   }
 }
+
+/* ==========================================================================
+   3D DAILY ORACLE REVEAL CARD & SEO-GEO QUICK ANSWER BLOCKS
+   ========================================================================== */
+.oracle-scene {
+  width: 100%;
+  max-width: 340px;
+  height: 410px;
+  perspective: 1100px;
+  cursor: pointer;
+}
+
+.oracle-card-3d {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.78s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.oracle-card-3d.is-flipped {
+  transform: rotateY(180deg);
+}
+
+.oracle-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  background: var(--bg-canvas);
+  border: 1px solid var(--gold);
+  padding: 0.9rem;
+  box-shadow: var(--shadow-elevated);
+}
+
+.oracle-front {
+  background: radial-gradient(circle at 50% 42%, rgba(212, 175, 106, 0.14), var(--bg-canvas) 74%);
+}
+
+.oracle-back {
+  transform: rotateY(180deg);
+  background: var(--bg-elevated);
+}
+
+.oracle-inner-border {
+  width: 100%;
+  height: 100%;
+  border: 1px solid var(--hairline-strong);
+  padding: 1.45rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  text-align: center;
+}
+
+.quick-answer-box {
+  border-inline-start: 3px solid var(--gold);
+  border-top: 1px solid var(--hairline);
+  border-bottom: 1px solid var(--hairline);
+  border-inline-end: 1px solid var(--hairline);
+  background: var(--bg-surface);
+  padding: 1.1rem 1.35rem;
+  margin-block: 1.15rem;
+}
+
+.quick-answer-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--gold);
+  display: block;
+  margin-bottom: 0.3rem;
+}
+
+.quick-answer-text {
+  font-size: 0.96rem;
+  color: var(--ink-primary);
+  line-height: 1.85;
+  margin: 0;
+}
+
+.telemetry-bar {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+

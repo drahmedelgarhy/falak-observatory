@@ -7,13 +7,14 @@ import {
   Bell,
   BookOpen,
   Coffee,
-  Compass,
+  Crown,
   HeartHandshake,
   Home,
   Moon,
   Search,
   Sparkles,
   Sun,
+  User,
   X,
 } from "lucide-react";
 import { LunarTelemetry, normalizeArabic } from "@/lib/astronomy";
@@ -221,8 +222,8 @@ export function SiteHeader({
               <path d="M22 10L25 22L22 34L19 22L22 10Z" stroke="currentColor" strokeWidth="1" />
             </svg>
             <div>
-              <span className="brand-wordmark">فَلَك</span>
-              <span className="brand-tagline">المرصد العربي للأبراج والأحلام</span>
+              <span className="brand-wordmark">أبراج</span>
+              <span className="brand-tagline">Abrag · المرصد العربي للأبراج والأحلام</span>
             </div>
           </Link>
 
@@ -255,6 +256,27 @@ export function SiteHeader({
               </span>
               <span className="kbd-hint">Ctrl K</span>
             </button>
+
+            <Link
+              href="/profile"
+              id="profile-nav-btn"
+              className="icon-btn"
+              title="ملفي الشخصي ودفتر الأحلام"
+              aria-label="ملفي الشخصي"
+            >
+              <User size={16} strokeWidth={1.5} />
+            </Link>
+
+            <Link
+              href="/vip"
+              id="vip-nav-btn"
+              className="icon-btn"
+              title="أبراج VIP بلس (بدون إعلانات)"
+              aria-label="أبراج VIP"
+              style={{ color: "var(--gold)" }}
+            >
+              <Crown size={16} strokeWidth={1.5} />
+            </Link>
 
             <button
               type="button"
@@ -309,7 +331,7 @@ export function SiteHeader({
           }}
         >
           <strong style={{ color: "var(--gold)", display: "block", marginBottom: "0.15rem" }}>
-            تنبيهات فَلَك الذكية (FCM + HMS)
+            تنبيهات أبراج الذكية (Local + FCM + HMS)
           </strong>
           {pushToast}
         </div>
@@ -444,9 +466,9 @@ export function SiteHeader({
             <HeartHandshake size={19} strokeWidth={1.5} />
             <span>التوافق</span>
           </Link>
-          <Link href="/tools" className={`mobile-tab-item${pathname.startsWith("/tools") ? " active" : ""}`}>
-            <Compass size={19} strokeWidth={1.5} />
-            <span>الخريطة</span>
+          <Link href="/profile" className={`mobile-tab-item${pathname.startsWith("/profile") ? " active" : ""}`}>
+            <User size={19} strokeWidth={1.5} />
+            <span>ملفي</span>
           </Link>
         </div>
       </nav>

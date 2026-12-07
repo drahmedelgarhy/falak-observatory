@@ -6,6 +6,8 @@ import { ensureDailyHoroscopesForDate, getPlatformStats } from "@/lib/db";
 import { EDITORIAL_ARTICLES } from "@/data/articles";
 import { COFFEE_SYMBOLS } from "@/data/coffee-symbols";
 import { HeroObservatory } from "@/components/HeroObservatory";
+import { DailyOracleCard } from "@/components/DailyOracleCard";
+import { AdBannerSlot } from "@/components/AdBannerSlot";
 import { DreamInterpreterWidget } from "@/components/DreamInterpreterWidget";
 import { CoffeeStudioWidget } from "@/components/CoffeeStudioWidget";
 import { SynastryLabWidget } from "@/components/SynastryLabWidget";
@@ -31,6 +33,13 @@ export default function HomePage() {
         gregorianDate={dates.gregorian}
         dateIso={dates.iso}
       />
+
+      {/* 1.5 INTERACTIVE 3D DAILY ORACLE REVEAL CARD */}
+      <DailyOracleCard dateIso={dates.iso} />
+
+      <div className="container" style={{ paddingBlock: "1rem" }}>
+        <AdBannerSlot variant="banner" slotId="abrag-home-mid" />
+      </div>
 
       {/* 2. VOGUE ARABIA / BLOOMBERG ASYMMETRIC MAGAZINE FRONT PAGE */}
       <section className="arch-section">

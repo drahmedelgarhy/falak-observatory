@@ -4,6 +4,7 @@ import "./globals.css";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
+import { NativeAppRuntime } from "@/components/NativeAppRuntime";
 import { JsonLd } from "@/components/JsonLd";
 import { getArabicDates, getLunarTelemetry, getPlanetaryPositions } from "@/lib/astronomy";
 import { getPlatformStats } from "@/lib/db";
@@ -22,17 +23,18 @@ const ibmPlexArabic = IBM_Plex_Sans_Arabic({
   display: "swap",
 });
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://falak.day";
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://drahmedelgarhy.github.io/falak-observatory";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "فَلَك — المرصد العربي لحظك اليوم وتوقعات الأبراج وتفسير الأحلام وقراءة الفنجان",
-    template: "%s | فَلَك",
+    default: "أبراج (Abrag) — المرصد العربي لحظك اليوم وتوقعات الأبراج وتفسير الأحلام وقراءة الفنجان",
+    template: "%s | أبراج",
   },
   description:
-    "منصة فَلَك العربية الرائدة: حظك اليوم وتوقعات الأبراج اليومية بخريطة السماء اللحظية، موسوعة تفسير الأحلام لابن سيرين والنابلسي، استوديو قراءة الفنجان بالذكاء الاصطناعي، ومختبر توافق الأبراج.",
+    "تطبيق ومنصة أبراج العربية: حظك اليوم وتوقعات الأبراج اليومية بخريطة السماء اللحظية، موسوعة تفسير الأحلام لابن سيرين والنابلسي، استوديو قراءة الفنجان بالذكاء الاصطناعي، ومختبر توافق الأبراج.",
   keywords: [
+    "أبراج",
     "حظك اليوم",
     "توقعات الأبراج اليومية",
     "تفسير الأحلام",
@@ -40,20 +42,20 @@ export const metadata: Metadata = {
     "قراءة الفنجان",
     "توافق الأبراج",
     "البرج الطالع",
-    "الأبراج 2026",
+    "تطبيق أبراج أندرويد",
   ],
   openGraph: {
     type: "website",
     locale: "ar_AR",
-    siteName: "فَلَك — المرصد العربي",
-    title: "فَلَك — المرصد العربي للأبراج اليومية وتفسير الأحلام وقراءة الفنجان",
+    siteName: "أبراج — Abrag",
+    title: "أبراج (Abrag) — المرصد العربي للأبراج اليومية وتفسير الأحلام وقراءة الفنجان",
     description:
-      "خريطة السماء اللحظية، حظك اليوم المفصّل، موسوعة تفسير الأحلام الكبرى، واستوديو قراءة الفنجان بالذكاء الاصطناعي.",
-    images: [{ url: "/images/hero-astrolabe.jpg", width: 1408, height: 768, alt: "منصة فَلَك الفلكية" }],
+      "خريطة السماء اللحظية، حظك اليوم الصوتي، موسوعة تفسير الأحلام الكبرى، واستوديو قراءة الفنجان الذكي.",
+    images: [{ url: "/images/hero-astrolabe.jpg", width: 1408, height: 768, alt: "منصة وتطبيق أبراج" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "فَلَك — المرصد العربي للأبراج والأحلام",
+    title: "أبراج (Abrag) — المرصد العربي للأبراج والأحلام",
     description: "حظك اليوم، خريطة الكواكب اللحظية، موسوعة تفسير الأحلام، وقراءة الفنجان.",
   },
   alternates: {
@@ -68,6 +70,7 @@ export const viewport: Viewport = {
   ],
   width: "device-width",
   initialScale: 1,
+  viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
@@ -81,7 +84,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   const websiteSchema = {
     "@context": "https://schema.org",
     "@type": "WebSite",
-    name: "فَلَك — المرصد العربي للأبراج وتفسير الأحلام",
+    name: "أبراج — Abrag",
+    alternateName: "المرصد العربي للأبراج وتفسير الأحلام",
     url: SITE_URL,
     inLanguage: "ar",
     potentialAction: {
@@ -94,9 +98,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   const orgSchema = {
     "@context": "https://schema.org",
     "@type": "Organization",
-    name: "فَلَك",
+    name: "أبراج — Abrag",
     url: SITE_URL,
-    logo: `${SITE_URL}/images/hero-astrolabe.jpg`,
+    logo: `${SITE_URL}/images/app-icon.png`,
+    sameAs: ["https://github.com/drahmedelgarhy/falak-observatory"],
   };
 
   return (
@@ -111,6 +116,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <JsonLd data={websiteSchema} />
         <JsonLd data={orgSchema} />
         <ThemeProvider>
+          <NativeAppRuntime />
           <SiteHeader
             lunar={lunar}
             gregorianDate={dates.gregorian}

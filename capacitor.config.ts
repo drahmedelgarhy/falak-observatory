@@ -1,38 +1,41 @@
+import type { CapacitorConfig } from "@capacitor/cli";
+
 /**
- * Capacitor Native Wrapper Configuration for Falak (فَلَك)
- * Targets: Google Play (Android AAB), Apple App Store (iOS IPA), Huawei AppGallery (HMS Build)
+ * Abrag (أبراج) — Offline-First Capacitor Native Configuration
+ * Package ID: com.abrag.app
+ * Targets: Google Play (Android AAB/APK), Huawei AppGallery (HMS Flavor), Apple App Store (iOS)
  */
-const config = {
-  appId: "day.falak.observatory",
-  appName: "فَلَك — الأبراج والأحلام",
+const config: CapacitorConfig = {
+  appId: "com.abrag.app",
+  appName: "أبراج — Abrag",
   webDir: "out",
   server: {
-    // In production mobile apps connected to the live SSR + 100K DB backend:
-    url: process.env.CAPACITOR_SERVER_URL || "https://falak.day",
+    androidScheme: "https",
     cleartext: false,
-    allowNavigation: ["falak.day", "*.falak.day"],
   },
   ios: {
     contentInset: "automatic",
     preferredContentMode: "mobile",
     backgroundColor: "#090A0C",
-    scheme: "falak",
+    scheme: "abrag",
   },
   android: {
     backgroundColor: "#090A0C",
     allowMixedContent: false,
     captureInput: true,
     webContentsDebuggingEnabled: false,
-    // Dual-flavor Gradle builds: `playStore` (Firebase FCM + AdMob) and `appGallery` (Huawei HMS Core + Push Kit + Huawei Ads)
-    flavor: process.env.ANDROID_STORE_FLAVOR || "playStore",
   },
   plugins: {
-    PushNotifications: {
-      presentationOptions: ["badge", "sound", "alert"],
+    LocalNotifications: {
+      smallIcon: "ic_stat_abrag",
+      iconColor: "#D4AF6A",
+      sound: "default",
     },
     SplashScreen: {
-      launchShowDuration: 1800,
+      launchShowDuration: 1600,
+      launchAutoHide: true,
       backgroundColor: "#090A0C",
+      androidScaleType: "CENTER_CROP",
       showSpinner: false,
     },
     StatusBar: {

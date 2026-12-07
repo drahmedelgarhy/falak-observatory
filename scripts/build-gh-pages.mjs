@@ -12,7 +12,7 @@ const apiDir = path.join(root, "src", "app", "api");
 const backupDir = path.join(root, ".tmp-api-backup");
 const outDir = path.join(root, "out");
 
-const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "/falak-observatory";
+const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "/falak-observatory";
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || `https://drahmedelgarhy.github.io${basePath}`;
 
 if (fs.existsSync(apiDir)) {

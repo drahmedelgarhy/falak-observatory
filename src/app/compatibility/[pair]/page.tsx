@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { getAll144CompatibilityPairs, getCompatibilityReport } from "@/data/compatibility";
 import { SynastryLabWidget } from "@/components/SynastryLabWidget";
 import { JsonLd } from "@/components/JsonLd";
+import { BookmarkButton } from "@/components/BookmarkButton";
 
 export function generateStaticParams() {
   return getAll144CompatibilityPairs().map((p) => ({ pair: p.pairSlug }));
@@ -49,22 +50,37 @@ export default async function CompatibilityDetailPage({ params }: PageProps) {
     <div className="container" style={{ paddingBottom: "4rem" }}>
       <JsonLd data={faqSchema} />
 
-      <nav className="breadcrumbs">
-        <Link href="/">الرئيسية</Link>
-        <span>/</span>
-        <Link href="/compatibility">توافق الأبراج</Link>
-        <span>/</span>
-        <strong style={{ color: "var(--gold)" }}>
-          {report.signA.nameAr} و{report.signB.nameAr}
-        </strong>
-      </nav>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "0.75rem" }}>
+        <nav className="breadcrumbs">
+          <Link href="/">الرئيسية</Link>
+          <span>/</span>
+          <Link href="/compatibility">توافق الأبراج</Link>
+          <span>/</span>
+          <strong style={{ color: "var(--gold)" }}>
+            {report.signA.nameAr} و{report.signB.nameAr}
+          </strong>
+        </nav>
+        <BookmarkButton
+          href={`/compatibility/${report.pairSlug}`}
+          title={`توافق ${report.signA.nameAr} و${report.signB.nameAr} (${report.overallScore}%)`}
+          category="توافق الأبراج"
+        />
+      </div>
 
       <header style={{ paddingBlock: "1rem 2rem", borderBottom: "1px solid var(--hairline)" }}>
         <span className="eyebrow">تقرير التوافق الفلكي المفصّل · {report.harmonyTitleAr}</span>
         <h1 className="font-serif" style={{ fontSize: "clamp(2rem, 3.8vw, 3.2rem)", marginTop: "0.4rem" }}>
           توافق {report.signA.fullNameAr} مع {report.signB.fullNameAr}: نسبة {report.overallScore}%
         </h1>
-        <p style={{ fontSize: "1.05rem", color: "var(--ink-secondary)", maxWidth: "74ch", marginTop: "0.75rem" }}>
+        <div className="quick-answer-box">
+          <span className="quick-answer-label">
+            الإجابة المباشرة · هل يتوافق {report.signA.fullNameAr} مع {report.signB.fullNameAr}؟
+          </span>
+          <p className="quick-answer-text">
+            تبلغ نسبة التوافق العام بين <strong>{report.signA.fullNameAr}</strong> ({report.signA.element}) و<strong>{report.signB.fullNameAr}</strong> ({report.signB.element}) نحو <strong>{report.overallScore}%</strong>، موزعة بين الحب ({report.loveScore}%)، الزواج ({report.marriageScore}%)، التواصل ({report.communicationScore}%)، والعمل ({report.workScore}%).
+          </p>
+        </div>
+        <p style={{ fontSize: "1.02rem", color: "var(--ink-secondary)", maxWidth: "74ch", marginTop: "0.5rem" }}>
           {report.summaryAr}
         </p>
       </header>

@@ -14,7 +14,8 @@ import { GoldenWindow, LunarTelemetry, PlanetPosition, getGoldenWindows } from "
 import { assetPath } from "@/lib/asset-path";
 import { AstronomicalWheel } from "./AstronomicalWheel";
 import { useFalakTheme } from "./ThemeProvider";
-import { cacheOfflineSnapshot } from "@/lib/native-bridge";
+import { cacheOfflineSnapshot, triggerHaptic } from "@/lib/native-bridge";
+import { loadUserProfile } from "@/lib/user-store";
 
 interface HeroObservatoryProps {
   dailyHoroscopes: DailyHoroscopeRecord[];
@@ -76,16 +77,25 @@ export function HeroObservatory({
 }: HeroObservatoryProps) {
   const { pinnedSign, setPinnedSign } = useFalakTheme();
   const [selectedSlug, setSelectedSlug] = useState<string>("leo");
+  const [userName, setUserName] = useState<string>("");
   const [periodTab, setPeriodTab] = useState<"daily" | "weekly" | "monthly" | "yearly">("daily");
   const [facetTab, setFacetTab] = useState<"general" | "career" | "love" | "money" | "health">("general");
   const [elementFilter, setElementFilter] = useState<"الكل" | ZodiacElement>("الكل");
   const [isSpeaking, setIsSpeaking] = useState(false);
 
-  // Sync user's pinned zodiac sign automatically on mount
+  // Sync user's pinned zodiac sign & personal name automatically on mount
   useEffect(() => {
+    const syncProfile = () => {
+      const p = loadUserProfile();
+      if (p.name) setUserName(p.name);
+      if (p.sunSignSlug) setSelectedSlug(p.sunSignSlug);
+    };
+    syncProfile();
     if (pinnedSign) {
       setSelectedSlug(pinnedSign);
     }
+    window.addEventListener("abrag:profile-updated", syncProfile);
+    return () => window.removeEventListener("abrag:profile-updated", syncProfile);
   }, [pinnedSign]);
 
   // Cache today's horoscopes offline for native Capacitor/PWA instant reading
@@ -143,7 +153,8 @@ export function HeroObservatory({
                 <div>
                   <span className="eyebrow">
                     <span className="eyebrow-rule" />
-                    المرصد اليومي · {gregorianDate}
+                    {userName ? `أهلاً يا ${userName} · ` : "المرصد اليومي · "}
+                    {gregorianDate}
                   </span>
                   <h1 className="hero-title">{activeSign.fullNameAr}</h1>
                   <div className="hero-date-range">
@@ -159,7 +170,10 @@ export function HeroObservatory({
                   type="button"
                   id="pin-sign-btn"
                   className={`pin-btn${isPinned ? " pinned" : ""}`}
-                  onClick={() => setPinnedSign(activeSign.slug)}
+                  onClick={() => {
+                    triggerHaptic("light");
+                    setPinnedSign(activeSign.slug);
+                  }}
                 >
                   {isPinned ? <BookmarkCheck size={14} /> : <Bookmark size={14} />}
                   <span>{isPinned ? "برجي المثبّت" : "تثبيت كبرجي"}</span>

@@ -6,6 +6,7 @@ import { ZODIAC_SIGNS, getPeriodicForecasts, getSignBySlug } from "@/data/zodiac
 import { getArabicDates } from "@/lib/astronomy";
 import { ensureDailyHoroscopesForDate } from "@/lib/db";
 import { JsonLd } from "@/components/JsonLd";
+import { BookmarkButton } from "@/components/BookmarkButton";
 
 export function generateStaticParams() {
   return ZODIAC_SIGNS.map((s) => ({ sign: s.slug }));
@@ -57,7 +58,8 @@ export default async function SignPortalPage({ params }: PageProps) {
     datePublished: dates.iso,
     dateModified: dates.iso,
     inLanguage: "ar",
-    author: { "@type": "Organization", name: "منصة فَلَك" },
+    author: { "@type": "Person", name: "سلمى الشهابي", jobTitle: "محررة الشؤون الفلكية" },
+    publisher: { "@type": "Organization", name: "أبراج — Abrag" },
   };
 
   const faqSchema = {
@@ -75,13 +77,24 @@ export default async function SignPortalPage({ params }: PageProps) {
       <JsonLd data={schema} />
       <JsonLd data={faqSchema} />
 
-      <nav className="breadcrumbs" aria-label="مسار التنقل">
-        <Link href="/">الرئيسية</Link>
-        <span>/</span>
-        <span>الأبراج اليومية</span>
-        <span>/</span>
-        <strong style={{ color: "var(--gold)" }}>{sign.fullNameAr}</strong>
-      </nav>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "0.75rem" }}>
+        <nav className="breadcrumbs" aria-label="مسار التنقل">
+          <Link href="/">الرئيسية</Link>
+          <span>/</span>
+          <span>الأبراج اليومية</span>
+          <span>/</span>
+          <strong style={{ color: "var(--gold)" }}>{sign.fullNameAr}</strong>
+        </nav>
+        <BookmarkButton href={`/horoscope/${sign.slug}`} title={`${sign.fullNameAr} — حظك اليوم وصفاته`} category="بوابة برج" />
+      </div>
+
+      {/* SEO-GEO Front-Loaded Self-Contained Quick Answer Block */}
+      <div className="quick-answer-box">
+        <span className="quick-answer-label">الخلاصة السريعة · {sign.fullNameAr} ({dates.gregorian})</span>
+        <p className="quick-answer-text">
+          يمتد <strong>{sign.fullNameAr}</strong> من {sign.dateRangeAr} وهو برج {sign.element} يحكمه كوكب {sign.rulingPlanetAr}. في توقعات اليوم: «{daily.headline}» — بنسب طاقة تبلغ {daily.scoreCareer}% في المهنة، {daily.scoreLove}% في العاطفة، و{daily.scoreMoney}% في المال، مع رقم حظ {daily.luckyNumber} ولون {daily.luckyColor}.
+        </p>
+      </div>
 
       {/* Hero Dossier Header */}
       <div className="editorial-split-2" style={{ borderTop: "1px solid var(--hairline)", borderBottom: "1px solid var(--hairline)", background: "var(--bg-surface)" }}>
