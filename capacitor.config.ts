@@ -1,13 +1,13 @@
 import type { CapacitorConfig } from "@capacitor/cli";
 
 /**
- * Abrag (أبراج) — Offline-First Capacitor Native Configuration
- * Package ID: com.abrag.app
- * Targets: Google Play (Android AAB/APK), Huawei AppGallery (HMS Flavor), Apple App Store (iOS)
+ * Abrag.net (أبراج نت) — Offline-First Capacitor Native Configuration
+ * Domain: https://abrag.net | Package ID: com.abrag.app
+ * Royal Sapphire Blue Theme (#040B1A) | 0% Future Predictions
  */
 const config: CapacitorConfig = {
   appId: "com.abrag.app",
-  appName: "أبراج — Abrag",
+  appName: "أبراج نت — Abrag.net",
   webDir: "out",
   server: {
     androidScheme: "https",
@@ -16,11 +16,11 @@ const config: CapacitorConfig = {
   ios: {
     contentInset: "automatic",
     preferredContentMode: "mobile",
-    backgroundColor: "#090A0C",
+    backgroundColor: "#040B1A",
     scheme: "abrag",
   },
   android: {
-    backgroundColor: "#090A0C",
+    backgroundColor: "#040B1A",
     allowMixedContent: false,
     captureInput: true,
     webContentsDebuggingEnabled: false,
@@ -28,19 +28,19 @@ const config: CapacitorConfig = {
   plugins: {
     LocalNotifications: {
       smallIcon: "ic_stat_abrag",
-      iconColor: "#D4AF6A",
+      iconColor: "#38BDF8",
       sound: "default",
     },
     SplashScreen: {
-      launchShowDuration: 1600,
+      launchShowDuration: 1500,
       launchAutoHide: true,
-      backgroundColor: "#090A0C",
+      backgroundColor: "#040B1A",
       androidScaleType: "CENTER_CROP",
       showSpinner: false,
     },
     StatusBar: {
       style: "DARK",
-      backgroundColor: "#090A0C",
+      backgroundColor: "#040B1A",
     },
   },
 };

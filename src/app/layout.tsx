@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Amiri, IBM_Plex_Sans_Arabic } from "next/font/google";
+import { Cairo, Tajawal } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -8,55 +8,57 @@ import { NativeAppRuntime } from "@/components/NativeAppRuntime";
 import { JsonLd } from "@/components/JsonLd";
 import { getArabicDates, getLunarTelemetry, getPlanetaryPositions } from "@/lib/astronomy";
 import { getPlatformStats } from "@/lib/db";
+import { ARTICLE_IMAGE_LIBRARY, BRAND_DOMAIN, BRAND_NAME_AR, SITE_URL } from "@/lib/abrag-config";
 
-const amiri = Amiri({
+const cairo = Cairo({
   subsets: ["arabic", "latin"],
-  weight: ["400", "700"],
+  weight: ["500", "600", "700", "800", "900"],
   variable: "--font-serif",
   display: "swap",
 });
 
-const ibmPlexArabic = IBM_Plex_Sans_Arabic({
+const tajawal = Tajawal({
   subsets: ["arabic", "latin"],
-  weight: ["300", "400", "500", "600", "700"],
+  weight: ["400", "500", "700", "800"],
   variable: "--font-sans",
   display: "swap",
 });
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://drahmedelgarhy.github.io/falak-observatory";
-
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "أبراج (Abrag) — المرصد العربي لحظك اليوم وتوقعات الأبراج وتفسير الأحلام وقراءة الفنجان",
-    template: "%s | أبراج",
+    default: `${BRAND_NAME_AR} (${BRAND_DOMAIN}) — حظك اليوم والأبراج اليومية وتوافق الأبراج والترفيه بدون تنبؤات مستقبلية`,
+    template: `%s | ${BRAND_NAME_AR}`,
   },
   description:
-    "تطبيق ومنصة أبراج العربية: حظك اليوم وتوقعات الأبراج اليومية بخريطة السماء اللحظية، موسوعة تفسير الأحلام لابن سيرين والنابلسي، استوديو قراءة الفنجان بالذكاء الاصطناعي، ومختبر توافق الأبراج.",
+    "منصة وتطبيق أبراج نت (abrag.net): حظك اليوم ونصائح الأبراج اليومية المحدثة كل يوم الساعة 10 مساءً، صفات وعيوب ومميزات وأسرار الأبراج، أشهر علماء الأبراج، توافق الأبراج، واستوديوهات الفنجان وملامح الوجه وكف اليد الترفيهية بدون أي تنبؤ مستقبلي.",
   keywords: [
-    "أبراج",
+    "abrag.net",
+    "أبراج نت",
     "حظك اليوم",
-    "توقعات الأبراج اليومية",
-    "تفسير الأحلام",
-    "تفسير الأحلام ابن سيرين",
-    "قراءة الفنجان",
+    "الأبراج اليومية",
     "توافق الأبراج",
-    "البرج الطالع",
-    "تطبيق أبراج أندرويد",
+    "صفات الأبراج",
+    "عيوب ومميزات الأبراج",
+    "أسرار الأبراج",
+    "علماء الأبراج المشهورين",
+    "قراءة الفنجان الترفيهية",
+    "تحليل ملامح الوجه",
+    "قراءة الكف الترفيهية",
   ],
   openGraph: {
     type: "website",
     locale: "ar_AR",
-    siteName: "أبراج — Abrag",
-    title: "أبراج (Abrag) — المرصد العربي للأبراج اليومية وتفسير الأحلام وقراءة الفنجان",
+    siteName: `${BRAND_NAME_AR} — ${BRAND_DOMAIN}`,
+    title: `${BRAND_NAME_AR} (${BRAND_DOMAIN}) — دليلك اليومي الترفيهي للأبراج والنصائح القوية`,
     description:
-      "خريطة السماء اللحظية، حظك اليوم الصوتي، موسوعة تفسير الأحلام الكبرى، واستوديو قراءة الفنجان الذكي.",
-    images: [{ url: "/images/hero-astrolabe.jpg", width: 1408, height: 768, alt: "منصة وتطبيق أبراج" }],
+      "مقالات حظك اليوم الكاملة (+750 كلمة)، أيقونات الأبراج ثلاثية الأبعاد، صفات وعيوب وأسرار الأبراج، واستوديوهات الفنجان والوجه والكف الترفيهية.",
+    images: [{ url: ARTICLE_IMAGE_LIBRARY.dailyHoroscopeCover, width: 1200, height: 675, alt: "منصة وتطبيق أبراج نت" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "أبراج (Abrag) — المرصد العربي للأبراج والأحلام",
-    description: "حظك اليوم، خريطة الكواكب اللحظية، موسوعة تفسير الأحلام، وقراءة الفنجان.",
+    title: `${BRAND_NAME_AR} (${BRAND_DOMAIN}) — حظك اليوم والأبراج اليومية`,
+    description: "نصائح يومية قوية، توافق الأبراج، صفات وأسرار الشخصيات، واستوديوهات ترفيهية بلا تنبؤات مستقبلية.",
   },
   alternates: {
     canonical: SITE_URL,
@@ -65,8 +67,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#090A0C" },
-    { media: "(prefers-color-scheme: light)", color: "#F6F1E9" },
+    { media: "(prefers-color-scheme: dark)", color: "#040B1A" },
+    { media: "(prefers-color-scheme: light)", color: "#EDF5FF" },
   ],
   width: "device-width",
   initialScale: 1,
@@ -84,13 +86,13 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   const websiteSchema = {
     "@context": "https://schema.org",
     "@type": "WebSite",
-    name: "أبراج — Abrag",
-    alternateName: "المرصد العربي للأبراج وتفسير الأحلام",
+    name: `${BRAND_NAME_AR} — ${BRAND_DOMAIN}`,
+    alternateName: "أبراج نت للأبراج اليومية والترفيه وتحليل الشخصية",
     url: SITE_URL,
     inLanguage: "ar",
     potentialAction: {
       "@type": "SearchAction",
-      target: `${SITE_URL}/dreams?q={search_term_string}`,
+      target: `${SITE_URL}/articles?q={search_term_string}`,
       "query-input": "required name=search_term_string",
     },
   };
@@ -98,10 +100,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   const orgSchema = {
     "@context": "https://schema.org",
     "@type": "Organization",
-    name: "أبراج — Abrag",
+    name: `${BRAND_NAME_AR} (${BRAND_DOMAIN})`,
     url: SITE_URL,
-    logo: `${SITE_URL}/images/app-icon.png`,
-    sameAs: ["https://github.com/drahmedelgarhy/falak-observatory"],
+    logo: `${SITE_URL}${ARTICLE_IMAGE_LIBRARY.brandLogo}`,
+    sameAs: ["https://abrag.net", "https://github.com/drahmedelgarhy/falak-observatory"],
   };
 
   return (
@@ -109,7 +111,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       lang="ar"
       dir="rtl"
       data-theme="dark"
-      className={`${amiri.variable} ${ibmPlexArabic.variable}`}
+      className={`${cairo.variable} ${tajawal.variable}`}
       suppressHydrationWarning
     >
       <body>
@@ -121,7 +123,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             lunar={lunar}
             gregorianDate={dates.gregorian}
             hijriDate={dates.hijri}
-            mercuryTransit={mercury ? `عطارد في ${mercury.signNameAr}${mercury.retrograde ? " (تراجع)" : ""}` : ""}
+            mercuryTransit={mercury ? `عطارد في ${mercury.signNameAr}` : ""}
             venusTransit={venus ? `الزهرة في ${venus.signNameAr}` : ""}
             totalPages={stats.totalIndexablePages}
           />

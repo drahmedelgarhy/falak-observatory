@@ -2,29 +2,29 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { JsonLd } from "@/components/JsonLd";
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://drahmedelgarhy.github.io/falak-observatory";
+import { BRAND_DOMAIN, BRAND_NAME_AR, SITE_URL } from "@/lib/abrag-config";
 
 export const metadata: Metadata = {
-  title: "عن منصة أبراج (Abrag) — المنهجية التحريرية وفريق الإعداد والتواصل",
+  title: `عن منصة ${BRAND_NAME_AR} (${BRAND_DOMAIN}) — المنهجية التحريرية وسياسة صفر تنبؤ مستقبلي`,
   description:
-    "تعرّف على رسالة منصة وتطبيق أبراج، منهجيتنا في رصد منازل القمر وتوثيق موسوعة الأحلام وتراث الفنجان، وفريق التحرير وقنوات التواصل.",
+    "تعرّف على رسالة منصة وتطبيق أبراج نت (abrag.net)، منهجيتنا في تقديم نصائح يومية قوية ومحتوى ترفيهي ثقافي للأبراج والفنجان وملامح الوجه وكف اليد بدون أي تنبؤ مستقبلي.",
 };
 
 const EDITORS = [
   {
     name: "سلمى الشهابي",
-    role: "محررة الشؤون الفلكية والتحليل النفسي",
-    bio: "متخصصة في التحليل السلوكي لطباع الأبراج وتراث قراءة الرموز العربية بأسلوب صحفي معاصر.",
+    role: "محررة طباع الشخصيات والنصائح اليومية",
+    bio: "متخصصة في التحليل السلوكي لطباع الأبراج وتقديم نصائح يومية عملية للتوازن المهني والعاطفي.",
   },
   {
     name: "د. طارق المنصوري",
-    role: "باحث في التراث الفلكي العربي وتعبير الرموز",
-    bio: "مهتم بمقارنة التراث العربي في منازل القمر وتعبير الرؤى (ابن سيرين والنابلسي) مع مدارس علم النفس الحديث.",
+    role: "باحث في التراث الثقافي العربي والفراسة",
+    bio: "مهتم بتوثيق الموروث الثقافي العربي في قراءة الرموز والفنجان والفراسة بأسلوب ترفيهي بعيد عن التنبؤ بالغيب.",
   },
   {
     name: "ندى العلي",
-    role: "محررة العلاقات وتوافق الأبراج والخريطة الفلكية",
-    bio: "تُشرف على ملفات التوافق العاطفي الـ 144 وأدلة البرج الطالع والخريطة الشخصية.",
+    role: "محررة العلاقات وتوافق الشخصيات وعلماء الأبراج",
+    bio: "تُشرف على ملفات التوافق الـ 144 وموسوعة أشهر خبراء الأبراج وتطوير مهارات التواصل.",
   },
 ];
 
@@ -32,18 +32,17 @@ export default function AboutPage() {
   const orgSchema = {
     "@context": "https://schema.org",
     "@type": "Organization",
-    name: "أبراج — Abrag",
-    alternateName: "فَلَك — المرصد العربي للأبراج والأحلام",
+    name: `${BRAND_NAME_AR} (${BRAND_DOMAIN})`,
     url: SITE_URL,
-    sameAs: ["https://github.com/drahmedelgarhy/falak-observatory"],
+    sameAs: ["https://abrag.net", "https://github.com/drahmedelgarhy/falak-observatory"],
     description:
-      "منصة وتطبيق عربي شامل للأبراج اليومية وخريطة السماء اللحظية وموسوعة تفسير الأحلام وقراءة الفنجان وتوافق الأبراج.",
+      "منصة وتطبيق عربي شامل لحَظك اليوم والأبراج اليومية والترفيه وتحليل الشخصيات بدون أي تنبؤات مستقبلية.",
   };
 
   const peopleSchema = {
     "@context": "https://schema.org",
     "@type": "ItemList",
-    name: "فريق تحرير منصة أبراج",
+    name: `فريق تحرير منصة ${BRAND_NAME_AR}`,
     itemListElement: EDITORS.map((ed, idx) => ({
       "@type": "ListItem",
       position: idx + 1,
@@ -52,7 +51,7 @@ export default function AboutPage() {
         name: ed.name,
         jobTitle: ed.role,
         description: ed.bio,
-        worksFor: { "@type": "Organization", name: "أبراج — Abrag" },
+        worksFor: { "@type": "Organization", name: `${BRAND_NAME_AR} (${BRAND_DOMAIN})` },
       },
     })),
   };
@@ -65,34 +64,25 @@ export default function AboutPage() {
       <nav className="breadcrumbs">
         <Link href="/">الرئيسية</Link>
         <span>/</span>
-        <strong style={{ color: "var(--gold)" }}>عن منصة أبراج وفريق التحرير</strong>
+        <strong style={{ color: "var(--gold)" }}>عن منصة {BRAND_NAME_AR}</strong>
       </nav>
 
       <article className="prose-editorial" style={{ maxWidth: "900px" }}>
-        <span className="eyebrow">الهوية المؤسسية · E-E-A-T & ENTITY CLARITY</span>
+        <span className="eyebrow">الهوية المؤسسية · {BRAND_DOMAIN}</span>
         <h1 className="font-serif" style={{ fontSize: "clamp(2rem, 3.8vw, 3.1rem)", marginTop: "0.4rem" }}>
-          عن منصة وتطبيق «أبراج» (Abrag)
+          عن منصة وتطبيق «{BRAND_NAME_AR}» ({BRAND_DOMAIN})
         </h1>
 
-        <div
-          style={{
-            border: "1px solid var(--hairline-strong)",
-            background: "var(--bg-surface)",
-            padding: "1.25rem 1.4rem",
-            marginBlock: "1.25rem",
-          }}
-        >
-          <strong style={{ color: "var(--gold)", display: "block", marginBottom: "0.35rem", fontSize: "0.84rem" }}>
-            تعريف سريع بالمنصة
-          </strong>
-          <p style={{ margin: 0, color: "var(--ink-primary)" }}>
-            <strong>«أبراج» (Abrag)</strong> منصة عربية رقمية وتطبيق أندرويد مستقل يجمع بين رصد منازل القمر وحركة الكواكب اللحظية، توقعات الأبراج اليومية والدورية، موسوعة تفسير الأحلام المقارنة (ابن سيرين والنابلسي وعلم النفس)، استوديو قراءة الفنجان التراثي، ومختبر توافق 144 ثنائياً فلكياً.
+        <div className="quick-answer-box">
+          <span className="quick-answer-label">سياسة صفر تنبؤ مستقبلي · الترفيه والنصائح العملية فقط</span>
+          <p className="quick-answer-text">
+            <strong>{BRAND_NAME_AR} ({BRAND_DOMAIN})</strong> منصة عربية رقمية وتطبيق أندرويد مستقل يقدم مقالات يومية مجانية (+750 كلمة لكل برج تُنشر يومياً الساعة 10 مساءً لليوم التالي)، صفات وعيوب ومميزات وأسرار الأبراج، موسوعة أشهر علماء الأبراج، واستوديوهات ترفيهية لقراءة الفنجان وملامح الوجه وكف اليد — <strong>بدون أي تنبؤ مستقبلي أو ادعاء بعلم الغيب مطلقاً</strong>.
           </p>
         </div>
 
         <h2>منهجيتنا التحريرية وجودة المحتوى</h2>
         <p>
-          نعتمد في «أبراج» على الوضوح التحريري وتقديم محتوى عربي رصين وممتع بعيداً عن التكرار السطحي. تجمع مقالاتنا بين الحسابات الفلكية اللحظية لحركة القمر والكواكب وبين التراث العربي في الرموز والأحلام مع التزام كامل بالشفافية وتوضيح الطبيعة الثقافية والترفيهية للمحتوى.
+          نلتزم في {BRAND_DOMAIN} بتقديم محتوى عربي راقٍ يجمع بين المتعة الثقافية وتطوير الذات العملي. كل مقالة في المنصة تُكتب لتمنح الزائر نصيحة حقيقية قابلة للتطبيق في عمله، علاقاته، ميزانيته المالية، وصحته اليومية.
         </p>
 
         <h2>هيئة التحرير والإعداد</h2>
@@ -110,7 +100,7 @@ export default function AboutPage() {
 
         <h2>التواصل والدعم الفني للتطبيق</h2>
         <p>
-          للاستفسارات التحريرية، الشراكات الإعلانية، أو الدعم الفني لتطبيق أندرويد (`com.abrag.app`)، يمكنك مراسلتنا عبر البريد الرسمي: <code>support@abrag.app</code> أو مراجعة <Link href="/privacy" style={{ color: "var(--gold)", textDecoration: "underline" }}>سياسة الخصوصية</Link> و <Link href="/terms" style={{ color: "var(--gold)", textDecoration: "underline" }}>شروط الاستخدام</Link>.
+          للاستفسارات التحريرية، الشراكات الإعلانية، أو الدعم الفني لتطبيق أندرويد (`com.abrag.app`)، يمكنك مراسلتنا عبر البريد الرسمي: <code>support@abrag.net</code> أو مراجعة <Link href="/privacy" style={{ color: "var(--gold)", textDecoration: "underline" }}>سياسة الخصوصية</Link> و <Link href="/terms" style={{ color: "var(--gold)", textDecoration: "underline" }}>شروط الاستخدام</Link>.
         </p>
       </article>
     </div>

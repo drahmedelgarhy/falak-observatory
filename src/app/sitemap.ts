@@ -4,19 +4,25 @@ import { getAll144CompatibilityPairs } from "@/data/compatibility";
 import { DREAM_ENTRIES } from "@/data/dreams";
 import { COFFEE_SYMBOLS } from "@/data/coffee-symbols";
 import { EDITORIAL_ARTICLES, getAll366BirthdaySlugs } from "@/data/articles";
+import { FAMOUS_ASTROLOGERS } from "@/data/astrologers";
 import { getGeneratedArticles } from "@/lib/db";
+import { SITE_URL } from "@/lib/abrag-config";
 
 export const dynamic = "force-static";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://drahmedelgarhy.github.io/falak-observatory";
+  const baseUrl = SITE_URL;
   const now = new Date();
 
   const entries: MetadataRoute.Sitemap = [
     { url: `${baseUrl}/`, lastModified: now, changeFrequency: "daily", priority: 1.0 },
-    { url: `${baseUrl}/dreams`, lastModified: now, changeFrequency: "daily", priority: 0.95 },
-    { url: `${baseUrl}/coffee-reading`, lastModified: now, changeFrequency: "daily", priority: 0.9 },
+    { url: `${baseUrl}/daily-horoscopes`, lastModified: now, changeFrequency: "daily", priority: 0.98 },
+    { url: `${baseUrl}/astrologers`, lastModified: now, changeFrequency: "weekly", priority: 0.95 },
+    { url: `${baseUrl}/face-reading`, lastModified: now, changeFrequency: "weekly", priority: 0.92 },
+    { url: `${baseUrl}/palm-reading`, lastModified: now, changeFrequency: "weekly", priority: 0.92 },
+    { url: `${baseUrl}/coffee-reading`, lastModified: now, changeFrequency: "daily", priority: 0.92 },
     { url: `${baseUrl}/compatibility`, lastModified: now, changeFrequency: "weekly", priority: 0.95 },
+    { url: `${baseUrl}/dreams`, lastModified: now, changeFrequency: "daily", priority: 0.9 },
     { url: `${baseUrl}/tools`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
     { url: `${baseUrl}/articles`, lastModified: now, changeFrequency: "daily", priority: 0.9 },
     { url: `${baseUrl}/about`, lastModified: now, changeFrequency: "monthly", priority: 0.8 },
@@ -25,17 +31,27 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${baseUrl}/terms`, lastModified: now, changeFrequency: "yearly", priority: 0.5 },
   ];
 
-  // 12 Zodiac Sign Portals (Daily refreshed)
+  // 12 Zodiac Sign Daily Portals (+750-word articles refreshed nightly at 10 PM)
   for (const sign of ZODIAC_SIGNS) {
     entries.push({
       url: `${baseUrl}/horoscope/${sign.slug}`,
       lastModified: now,
       changeFrequency: "daily",
-      priority: 0.95,
+      priority: 0.96,
     });
   }
 
-  // 144 Zodiac Compatibility Pages
+  // 8 Famous Astrologers Cultural Pages
+  for (const ex of FAMOUS_ASTROLOGERS) {
+    entries.push({
+      url: `${baseUrl}/astrologers/${ex.slug}`,
+      lastModified: now,
+      changeFrequency: "monthly",
+      priority: 0.88,
+    });
+  }
+
+  // 144 Compatibility Pairs
   for (const pair of getAll144CompatibilityPairs()) {
     entries.push({
       url: `${baseUrl}/compatibility/${pair.pairSlug}`,
@@ -45,17 +61,17 @@ export default function sitemap(): MetadataRoute.Sitemap {
     });
   }
 
-  // Seeded Dreams Encyclopedia
+  // Dreams Encyclopedia
   for (const dream of DREAM_ENTRIES) {
     entries.push({
       url: `${baseUrl}/dreams/${dream.slug}`,
       lastModified: now,
       changeFrequency: "weekly",
-      priority: 0.85,
+      priority: 0.82,
     });
   }
 
-  // Seeded Coffee Cup Symbols
+  // Coffee Cup Symbols
   for (const sym of COFFEE_SYMBOLS) {
     entries.push({
       url: `${baseUrl}/coffee-reading/${sym.slug}`,
@@ -65,7 +81,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     });
   }
 
-  // Flagship Magazine Articles
+  // Magazine Articles
   for (const art of EDITORIAL_ARTICLES) {
     entries.push({
       url: `${baseUrl}/articles/${art.slug}`,
@@ -85,7 +101,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     });
   }
 
-  // Dynamically Generated Articles from 100K Content Factory (up to 45,000 per sitemap chunk)
+  // Dynamic Free Factory Generated Articles (toward 5,000–100,000 articles)
   const generated = getGeneratedArticles(undefined, 10000, 0);
   for (const g of generated) {
     const prefix = g.category === "dreams" ? "dreams" : g.category === "coffee" ? "coffee-reading" : "articles";

@@ -4,7 +4,7 @@ import { getGeneratedArticles, getPlatformStats } from "@/lib/db";
 import { AdminFactoryConsole } from "@/components/AdminFactoryConsole";
 
 export const metadata: Metadata = {
-  title: "لوحة تحكم مصنع المحتوى والأتمتة (100K Engine)",
+  title: "منشئ المقالات المجاني والجدولة اليومية 10 مساءً — أبراج نت (abrag.net)",
   robots: { index: false, follow: false },
 };
 
@@ -24,15 +24,15 @@ export default function AdminPage() {
       <nav className="breadcrumbs">
         <Link href="/">الرئيسية</Link>
         <span>/</span>
-        <strong style={{ color: "var(--gold)" }}>مركز قيادة الأتمتة ومصنع الـ 100,000 مقالة</strong>
+        <strong style={{ color: "var(--gold)" }}>منشئ المقالات المجاني وجدولة 10 مساءً</strong>
       </nav>
 
       <div className="section-header-bar" style={{ paddingTop: "0.5rem", marginBottom: "1.75rem" }}>
         <div>
-          <span className="eyebrow">FALAK AUTOMATION & 100K SEO PIPELINE</span>
-          <h1 className="section-title">مركز قيادة الأتمتة ومصنع المحتوى</h1>
+          <span className="eyebrow">ABRAG.NET · FREE 10 PM PUBLISHER & 5,000+ SEO ENGINE</span>
+          <h1 className="section-title">منشئ المقالات المجاني والنشر اليومي الساعة 10 مساءً</h1>
           <p className="section-subtitle">
-            أدِر تحديثات «حظك اليوم» التلقائية، املأ طابور الكلمات المفتاحية للوصول إلى 100,000+ مقالة حصرية، وراقب النشر التدريجي الآمن لـ Google Search.
+            ولّد وانشر مقالات حظك اليوم والأبراج اليومية (+750 كلمة) لليوم التالي مجاناً بصورة موحدة من مكتبة الصور، وأدِر خريطة الـ 5,000+ مقالة حصرية بدون أي تنبؤ مستقبلي.
           </p>
         </div>
       </div>

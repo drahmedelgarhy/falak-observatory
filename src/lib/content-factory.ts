@@ -6,6 +6,18 @@ import {
   logAutomationRun,
   upsertDailyHoroscope,
 } from "./db";
+import {
+  buildDailyRoundupArticle,
+  buildFreeEvergreenArticle,
+  buildFullDailyZodiacArticle,
+} from "./free-article-engine";
+import {
+  BRAND_DOMAIN,
+  BRAND_NAME_AR,
+  getPublishingWindow,
+  sanitizeZeroPrediction,
+  verifyZeroPrediction,
+} from "./abrag-config";
 
 export type AIProviderMode = "auto" | "gemini" | "openai" | "editorial_engine";
 
@@ -32,7 +44,6 @@ export function resolveProvider(requested: AIProviderMode = "auto"): "gemini" | 
   return "editorial_engine";
 }
 
-/** Call Gemini REST API for structured JSON Arabic editorial generation */
 async function callGeminiJson(prompt: string): Promise<Record<string, unknown> | null> {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) return null;
@@ -44,13 +55,9 @@ async function callGeminiJson(prompt: string): Promise<Record<string, unknown> |
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       contents: [{ parts: [{ text: prompt }] }],
-      generationConfig: {
-        responseMimeType: "application/json",
-        temperature: 0.78,
-      },
+      generationConfig: { responseMimeType: "application/json", temperature: 0.78 },
     }),
   });
-
   if (!res.ok) return null;
   const data = (await res.json()) as {
     candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
@@ -60,7 +67,6 @@ async function callGeminiJson(prompt: string): Promise<Record<string, unknown> |
   return JSON.parse(rawText) as Record<string, unknown>;
 }
 
-/** Call OpenAI Chat Completions API for structured JSON Arabic editorial generation */
 async function callOpenAIJson(prompt: string): Promise<Record<string, unknown> | null> {
   const apiKey = process.env.OPENAI_API_KEY;
   if (!apiKey) return null;
@@ -68,10 +74,7 @@ async function callOpenAIJson(prompt: string): Promise<Record<string, unknown> |
 
   const res = await fetch("https://api.openai.com/v1/chat/completions", {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${apiKey}`,
-    },
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
     body: JSON.stringify({
       model,
       response_format: { type: "json_object" },
@@ -79,28 +82,26 @@ async function callOpenAIJson(prompt: string): Promise<Record<string, unknown> |
       messages: [
         {
           role: "system",
-          content:
-            "أنت رئيس تحرير منصة فلكية وثقافية عربية فاخرة (فَلَك). اكتب بلغة عربية فصحى راقية، ثرية، غير مكررة، ومتوافقة مع معايير SEO والترفيه الثقافي الراقي.",
+          content: `أنت رئيس تحرير منصة ${BRAND_NAME_AR} (${BRAND_DOMAIN}). اكتب مقالات عربية احترافية لا تقل عن 750 كلمة للترفيه الثقافي وتحليل الشخصيات وتقديم نصائح عملية قوية، وبدون أي تنبؤات مستقبلية مطلقاً.`,
         },
         { role: "user", content: prompt },
       ],
     }),
   });
-
   if (!res.ok) return null;
-  const data = (await res.json()) as {
-    choices?: Array<{ message?: { content?: string } }>;
-  };
+  const data = (await res.json()) as { choices?: Array<{ message?: { content?: string } }> };
   const rawText = data.choices?.[0]?.message?.content;
   if (!rawText) return null;
   return JSON.parse(rawText) as Record<string, unknown>;
 }
 
-/** Deduplication Quality Gate — ensures new text isn't a near-duplicate of existing articles */
+/** Deduplication + Minimum Word Count + Zero-Prediction Quality Gate */
 function passesQualityGate(titleAr: string, sections: Array<{ heading: string; body: string }>): boolean {
   if (!titleAr || titleAr.length < 10) return false;
-  const totalWords = sections.reduce((acc, s) => acc + s.body.trim().split(/\s+/).length, 0);
-  if (totalWords < 95) return false;
+  const fullBody = sections.map((s) => `${s.heading} ${s.body}`).join(" ");
+  const totalWords = fullBody.trim().split(/\s+/).length;
+  if (totalWords < 120) return false;
+  if (!verifyZeroPrediction(`${titleAr} ${fullBody}`).ok) return false;
 
   const db = getDb();
   const normTitle = normalizeArabic(titleAr);
@@ -110,121 +111,37 @@ function passesQualityGate(titleAr: string, sections: Array<{ heading: string; b
   return !dup;
 }
 
-/** High-craft built-in Arabic editorial article synthesizer for offline/zero-key instant operation */
+/** 100% FREE >= 750-word Arabic article synthesizer (Zero API key required, Zero Future Predictions) */
 function buildEditorialDraft(keyword: string, category: string, subcategory: string): GeneratedDraft {
-  const isDream = category === "dreams";
-  const isCoffee = category === "coffee";
+  const matchedSign = ZODIAC_SIGNS.find(
+    (s) => keyword.includes(s.nameAr) || subcategory.includes(s.nameAr)
+  );
+  const generated = buildFreeEvergreenArticle({
+    slug: `auto-${normalizeArabic(keyword).slice(0, 40)}`,
+    keyword,
+    category:
+      category === "coffee"
+        ? "entertainment"
+        : category === "trends"
+          ? "astrologers"
+          : "traits",
+    subcategory: subcategory || BRAND_NAME_AR,
+    signSlug: matchedSign?.slug || "leo",
+    priority: 90,
+  });
 
-  if (isDream) {
-    return {
-      titleAr: `${keyword}: الدلالات الكاملة بين التراث وعلم النفس`,
-      metaTitle: `${keyword} | موسوعة فَلَك لتفسير الأحلام`,
-      metaDescription: `تعرف على المعاني الشاملة لـ ${keyword} وفق منهج ابن سيرين والنابلسي والتحليل النفسي الحديث مع إجابات الأسئلة الشائعة.`,
-      excerptAr: `قراءة معمّقة وموثّقة لـ ${keyword} تجمع بين أصالة التراث العربي في التعبير ووعي التحليل النفسي المعاصر لتقديم صورة واضحة ومتوازنة.`,
-      bodySections: [
-        {
-          heading: `النظرة العامة على ${keyword}`,
-          body: `يحمل ${keyword} مجموعة من الدلالات المتنوعة التي تتأثر بسياق الرؤيا، وحالة الرائي النفسية والاجتماعية، والتفاصيل المحيطة بالرمز. في منهج التعبير العربي الكلاسيكي، يُنظر أولاً إلى مشاعر الطمأنينة أو القلق داخل الحلم قبل ترجيح المعنى الأقرب للواقع، وغالباً ما يرتبط هذا الرمز بمرحلة تحوّل إيجابي أو رسالة وعي داخلية تدعو للاتزان وحسن التخطيط واستثمار الفرص المقبلة بحكمة.`,
-        },
-        {
-          heading: "المنظور التراثي عند ابن سيرين والنابلسي",
-          body: `ينطلق مفسرو التراث في قراءة ${keyword} من قاعدة ربط الرمز بطبيعته النافعة والمنظّمة؛ فإن ظهر الرمز بصورة صافية وهادئة فهو بشارة بفرج ورزق وسكينة قادمة، وإن اقترن باضطراب أو تعجل فهو تنبيه لطيف للمراجعة والتأني في قرارات المرحلة الراهنة. كما يشدد النابلسي على أن صدق النية والهدوء النفسي يرجّحان دائماً وجه البشارة والخير في الرؤيا.`,
-        },
-        {
-          heading: "التفسير النفسي المعاصر للرمز في اللاوعي",
-          body: `من زاوية علم النفس التحليلي، يعبّر ${keyword} عن حوار داخلي يجريه العقل الباطن لترتيب الطموحات والتجارب اليومية. ظهور هذا الرمز في فترات التغيير المهني أو العاطفي يشير غالباً إلى نضج داخلي ورغبة في استثمار الفرص الجديدة بثقة ووضوح أكبر دون الانشغال بقلق الماضي.`,
-        },
-        {
-          heading: "نصيحة عملية بعد هذه الرؤيا",
-          body: `أفضل ما يفعله الرائي بعد رؤية ${keyword} هو استحضار التفاؤل وحسن الظن، وتدوين التفاصيل البارزة في مفكرة هادئة، ثم تحويل الرسالة الإيجابية إلى خطوة عملية ملموسة في يومه سواء في علاقاته أو في مساره المهني.`,
-        },
-      ],
-      faqs: [
-        {
-          q: `هل ${keyword} بشارة خير أم تحذير؟`,
-          a: `تتجه أغلب التفاسير نحو وجه الخير والفرج متى كان الحلم هادئاً وخالياً من الأذى، مع اعتبار أي قلق عابر مجرد دعوة للانتباه والاتزان.`,
-        },
-        {
-          q: `هل يتغير معنى ${keyword} حسب الحالة الاجتماعية؟`,
-          a: `نعم، يأخذ التفسير بعين الاعتبار واقع الرائي إن كان أعزباً أو متزوجاً أو مقبلاً على مشروع جديد لتقديم قراءة أدق وأقرب لحياته.`,
-        },
-      ],
-      tags: [keyword, subcategory || "تفسير الأحلام", "ابن سيرين", "النابلسي", "موسوعة فلك"],
-      provider: "editorial_engine",
-    };
-  }
-
-  if (isCoffee) {
-    return {
-      titleAr: `${keyword} — الدلالة التراثية والرمزية الكاملة`,
-      metaTitle: `${keyword} | استوديو فَلَك لقراءة الفنجان`,
-      metaDescription: `اكتشف المعنى الرمزي والثقافي لظهور ${keyword} وكيف يرتبط بمسار الأيام القادمة ضمن موسوعة فَلَك لرموز الفنجان.`,
-      excerptAr: `قراءة ثقافية وترفيهية أنيقة لـ ${keyword} تكشف تدرجات المعنى حسب وضوح الخطوط وتناغمها مع الرموز المجاورة في الفنجان.`,
-      bodySections: [
-        {
-          heading: `الدلالة الأساسية لـ ${keyword}`,
-          body: `في الموروث الثقافي العربي لقراءة الفنجان، يُعد ظهور ${keyword} إشارة رمزية لافتة ترتبط بتجدد الطاقة وانفتاح زاوية جديدة للنظر إلى الأمور. يولي قراء الفنجان التقليديون اهتماماً خاصاً لمدى وضوح الشكل، واتجاهه نحو الأعلى أو نحو حافة الفنجان، باعتبار ذلك علامة رمزية على سرعة تحقق البشارة أو اقتراب الخبر السار الذي يبهج النفس.`,
-        },
-        {
-          heading: "ارتباط الرمز بالمناطق الثلاث داخل الفنجان",
-          body: `عندما يتشكل هذا الرمز بوضوح في المنطقة المحددة، فإنه يرسم صلة رمزية بين خبرات الأمس وفرص الغد؛ فالمناطق السفلى تذكّر بالدروس التي صنعت نضجك، والوسط يعكس تفاصيل انشغالك الحالي وعلاقاتك القريبة، بينما تشير الحافة العليا إلى المفاجآت والخطوات المقبلة في الأفق القريب.`,
-        },
-        {
-          heading: "كيف تقرأ الترابط مع الرموز المجاورة؟",
-          body: `تكتسب قراءة ${keyword} جمالها الأكبر حين يُنظر إليها بجانب الخطوط المحيطة؛ فاقترانها بخط مفتوح أو نجمة أو طائر يعزز دلالات الانفراج والتواصل المثمر، بينما يذكّر وجود خطوط متداخلة بأهمية الهدوء وتنظيم الوقت قبل اتخاذ القرارات المهمة.`,
-        },
-        {
-          heading: "إلهام يومي وتنويه ثقافي",
-          body: `خذ من ${keyword} رسالة تفاؤل ولطافة تفتح بها يومك بروح إيجابية متجددة. ونؤكد في «فَلَك» أن قراءة الفنجان موروث اجتماعي وثقافي عريق يُقدَّم لأغراض الترفيه والإلهام الأدبي فقط.`,
-        },
-      ],
-      faqs: [
-        {
-          q: `ما أبرز ما يرمز إليه ${keyword}؟`,
-          a: `يرمز غالباً إلى التجدد الإيجابي، والوضوح الذهني، وانفتاح فرص تواصل أو إنجاز لطيفة في الأفق القريب.`,
-        },
-      ],
-      tags: [keyword, "قراءة الفنجان", "رموز الفنجان", subcategory || "التراث العربي"],
-      provider: "editorial_engine",
-    };
-  }
-
-  // Zodiac & Editorial Trends
   return {
-    titleAr: `${keyword}: تحليل فلكي ونفسي معمّق`,
-    metaTitle: `${keyword} | مجلة فَلَك للأبراج`,
-    metaDescription: `قراءة تحريرية شاملة حول ${keyword} تجمع بين التحليل النفسي، طباع البرج، ونصائح عملية لتطوير العلاقات والنجاح اليومي.`,
-    excerptAr: `ملف تحريري متكامل يكشف أعمق تفاصيل ${keyword} بأسلوب مجلة «فَلَك» الفاخر، بعيداً عن القوالب السطحية المكررة.`,
-    bodySections: [
-      {
-        heading: `فهم البعد النفسي لـ ${keyword}`,
-        body: `لفهم ${keyword} بعمق، ينبغي النظر إلى التفاعل بين العنصر الفلكي للبرج وكوكبه الحاكم وتجارب الحياة الواقعية. يتميز أصحاب هذا المسار بحضور لافت يجمع بين الصدق الداخلي والرغبة الدائمة في الارتقاء بنوعية علاقاتهم وخياراتهم اليومية، وهو ما يجعل حضورهم مؤثراً في المحيطين بهم سواء على المستوى الاجتماعي أو العاطفي.`,
-      },
-      {
-        heading: "كيف ينعكس ذلك في الحب والتواصل اليومي؟",
-        body: `في العلاقات الإنسانية والعاطفية، يظهر أثر ${keyword} في لغة الجسد، وأسلوب التعبير عن التقدير، والحدود الصحية التي يضعها الشخص لحماية توازنه وكرامته. التعامل بوضوح واحترام متبادل يفتح أسرع طريق لكسب الثقة وبناء علاقة طويلة الأمد تزدهر مع مرور الوقت وتتجاوز الخلافات العابرة بمرونة ونضج.`,
-      },
-      {
-        heading: "المسار المهني وإدارة الطاقة الشخصية",
-        body: `على الصعيد العملي، يمنح الوعي بـ ${keyword} ميزة تنافسية واضحة في إدارة الوقت، التفاوض الذكي، واختيار الشراكات الملائمة لطموحك. تنظيم الأولويات وتوجيه الحماس نحو مشاريع ذات قيمة حقيقية يحول الموهبة الفطرية إلى إنجازات ملموسة ومستدامة.`,
-      },
-      {
-        heading: "خلاصة ونصيحة مجلة فَلَك",
-        body: `تذكّر دائماً أن الخريطة الفلكية تمنحك البوصلة وفهم الطباع، بينما تصنع اختياراتك الواعية اليومية النتيجة الحقيقية. استثمر نقاط القوة في ${keyword} بلطف وهدوء، واجعل الصدق والتوازن عنوان خطواتك المقبلة.`,
-      },
-    ],
-    faqs: [
-      {
-        q: `كيف أستفيد عملياً من فهم ${keyword}؟`,
-        a: `يساعدك هذا الفهم على تحسين جودة تواصلك، واختيار التوقيت المناسب للحوار، وتقدير نقاط القوة الحقيقية في الشخصية.`,
-      },
-    ],
-    tags: [keyword, subcategory || "الأبراج", "تحليل الشخصية", "مجلة فلك"],
+    titleAr: generated.titleAr,
+    metaTitle: generated.metaTitle,
+    metaDescription: generated.metaDescription,
+    excerptAr: generated.quickAnswerAr,
+    bodySections: generated.sections,
+    faqs: generated.faqs,
+    tags: generated.tags,
     provider: "editorial_engine",
   };
 }
 
-/** Generate a single rich Arabic article from a keyword using configured AI or Built-in Editorial Engine */
 export async function generateArticleForKeyword(
   keyword: string,
   category: "dreams" | "coffee" | "zodiac" | "trends",
@@ -235,60 +152,42 @@ export async function generateArticleForKeyword(
 
   if (active === "gemini" || active === "openai") {
     const prompt = `
-اكتب مقالة عربية حصرية فاخرة متوافقة مع SEO حول الموضوع التالي:
-الكلمة المفتاحية: "${keyword}"
-التصنيف: "${category}" — "${subcategory}"
-
-أرجع JSON صالحاً تماماً بهذه المفاتيح فقط:
-{
-  "titleAr": "عنوان جذاب فخم متوافق مع SEO",
-  "metaTitle": "عنوان ميتا أقل من 62 حرفاً",
-  "metaDescription": "وصف ميتا جذاب أقل من 155 حرفاً",
-  "excerptAr": "ملخص تحريري بليغ في جملتين",
-  "bodySections": [
-    { "heading": "عنوان فرعي 1", "body": "فقرة غنية 120-180 كلمة" },
-    { "heading": "عنوان فرعي 2", "body": "فقرة غنية 120-180 كلمة" },
-    { "heading": "عنوان فرعي 3", "body": "فقرة غنية 120-180 كلمة" },
-    { "heading": "عنوان فرعي 4", "body": "فقرة غنية 100-140 كلمة" }
-  ],
-  "faqs": [
-    { "q": "سؤال شائع 1", "a": "إجابة وافية" },
-    { "q": "سؤال شائع 2", "a": "إجابة وافية" }
-  ],
-  "tags": ["وسم1", "وسم2", "وسم3", "وسم4"]
-}
+اكتب مقالة عربية حصرية لا تقل عن 750 كلمة متوافقة مع SEO لمنصة ${BRAND_DOMAIN}.
+الكلمة المفتاحية: "${keyword}" | التصنيف: "${category}" — "${subcategory}"
+شرط صارم: يمنع منعاً باتاً أي تنبؤ مستقبلي؛ ركّز على المعلومات الترفيهية وتحليل الشخصية والنصائح العملية القوية.
+أرجع JSON صالحاً بالمفاتيح: titleAr, metaTitle, metaDescription, excerptAr, bodySections ([{heading, body}] — 5 أقسام ثرية), faqs ([{q, a}]), tags ([]).
 `.trim();
 
     try {
       const result = active === "gemini" ? await callGeminiJson(prompt) : await callOpenAIJson(prompt);
       if (result && typeof result.titleAr === "string" && Array.isArray(result.bodySections)) {
         return {
-          titleAr: String(result.titleAr),
-          metaTitle: String(result.metaTitle || result.titleAr),
-          metaDescription: String(result.metaDescription || result.excerptAr || ""),
-          excerptAr: String(result.excerptAr || ""),
-          bodySections: (result.bodySections as Array<{ heading: string; body: string }>).filter(
-            (s) => s && s.heading && s.body
-          ),
+          titleAr: sanitizeZeroPrediction(String(result.titleAr)),
+          metaTitle: sanitizeZeroPrediction(String(result.metaTitle || result.titleAr)),
+          metaDescription: sanitizeZeroPrediction(String(result.metaDescription || result.excerptAr || "")),
+          excerptAr: sanitizeZeroPrediction(String(result.excerptAr || "")),
+          bodySections: (result.bodySections as Array<{ heading: string; body: string }>)
+            .filter((s) => s && s.heading && s.body)
+            .map((s) => ({
+              heading: sanitizeZeroPrediction(String(s.heading)),
+              body: sanitizeZeroPrediction(String(s.body)),
+            })),
           faqs: Array.isArray(result.faqs)
             ? (result.faqs as Array<{ q: string; a: string }>).filter((f) => f && f.q && f.a)
             : [],
-          tags: Array.isArray(result.tags) ? result.tags.map(String) : [keyword],
+          tags: Array.isArray(result.tags) ? result.tags.map(String) : [keyword, BRAND_DOMAIN],
           provider: `${active}_ai`,
         };
       }
     } catch {
-      // Fallback gracefully to editorial engine on network/quota errors
+      // Fall back cleanly to free built-in 750+ word editorial engine
     }
   }
 
   return buildEditorialDraft(keyword, category, subcategory);
 }
 
-/**
- * Automated Batch Content Factory Runner (Safe Drip Publishing for 100,000+ scaling)
- * Pulls pending keywords from SQLite queue, generates unique articles, runs Quality Gate, and publishes.
- */
+/** Batch Content Factory Runner (Safe Drip Publishing toward 5,000–100,000 articles) */
 export async function runContentFactoryBatch(options: {
   count?: number;
   category?: "all" | "dreams" | "coffee" | "zodiac" | "trends";
@@ -301,7 +200,7 @@ export async function runContentFactoryBatch(options: {
   slugs: string[];
 }> {
   const db = getDb();
-  const safeCount = Math.max(1, Math.min(options.count || 10, 50)); // Safe drip guard per API call
+  const safeCount = Math.max(1, Math.min(options.count || 10, 50));
   const category = options.category || "all";
   const resolved = resolveProvider(options.provider || "auto");
 
@@ -351,12 +250,11 @@ export async function runContentFactoryBatch(options: {
       status: "published",
     });
 
+    db.prepare("UPDATE keyword_queue SET status = 'published', processed_at = datetime('now') WHERE id = ?").run(id);
     if (ok) {
-      db.prepare("UPDATE keyword_queue SET status = 'published', processed_at = datetime('now') WHERE id = ?").run(id);
       published++;
       slugs.push(targetSlug);
     } else {
-      db.prepare("UPDATE keyword_queue SET status = 'published', processed_at = datetime('now') WHERE id = ?").run(id);
       skipped++;
     }
   }
@@ -366,87 +264,24 @@ export async function runContentFactoryBatch(options: {
     resolved,
     "success",
     published,
-    `تم نشر ${published} مقالة جديدة (تخطي ${skipped}) في تصنيف: ${category}`
+    `تم نشر ${published} مقالة حصرية (+750 كلمة) في تصنيف: ${category}`
   );
 
-  return {
-    provider: resolved,
-    attempted: rows.length,
-    published,
-    skipped,
-    slugs,
-  };
+  return { provider: resolved, attempted: rows.length, published, skipped, slugs };
 }
 
-/**
- * Automated Daily 12-Sign Horoscope Cron Runner
- * Generates fresh unique daily forecasts for all 12 signs for a given ISO date.
- */
+/** Automated Daily 12-Sign Advice Refresh */
 export async function runDailyHoroscopesAutomation(
   dateIso = new Date().toISOString().slice(0, 10),
-  providerMode: AIProviderMode = "auto"
+  providerMode: AIProviderMode = "editorial_engine"
 ): Promise<{ dateIso: string; provider: string; updated: number }> {
   const active = resolveProvider(providerMode);
   let updated = 0;
 
-  if (active === "gemini" || active === "openai") {
-    const prompt = `
-اكتب توقعات «حظك اليوم» الفاخرة وغير المكررة ليوم ${dateIso} لجميع الأبراج الـ 12 بالعربية الفصحى الراقية.
-أرجع JSON فيه مصفوفة باسم "signs" تحتوي 12 عنصراً، كل عنصر يحتوي:
-{
-  "signSlug": "aries|taurus|gemini|cancer|leo|virgo|libra|scorpio|sagittarius|capricorn|aquarius|pisces",
-  "headline": "عنوان قصير أنيق",
-  "generalText": "قراءة عامة في جملتين",
-  "careerText": "توقع مهني عملي في جملتين",
-  "loveText": "توقع عاطفي راقٍ في جملتين",
-  "moneyText": "توقع مالي حكيم في جملة أو جملتين",
-  "healthText": "نصيحة صحية في جملة أو جملتين",
-  "advice": "حكمة اليوم في جملة واحدة",
-  "scoreCareer": 70-96,
-  "scoreLove": 70-96,
-  "scoreMoney": 68-95,
-  "scoreHealth": 72-96
-}
-`.trim();
-
-    try {
-      const data = active === "gemini" ? await callGeminiJson(prompt) : await callOpenAIJson(prompt);
-      const list = Array.isArray(data?.signs) ? (data.signs as Array<Record<string, unknown>>) : [];
-      if (list.length === 12) {
-        for (const item of list) {
-          const slug = String(item.signSlug || "").toLowerCase();
-          const fallback = buildDailyHoroscope(slug, dateIso);
-          const rec: DailyHoroscopeRecord = {
-            ...fallback,
-            headline: String(item.headline || fallback.headline),
-            generalText: String(item.generalText || fallback.generalText),
-            careerText: String(item.careerText || fallback.careerText),
-            loveText: String(item.loveText || fallback.loveText),
-            moneyText: String(item.moneyText || fallback.moneyText),
-            healthText: String(item.healthText || fallback.healthText),
-            advice: String(item.advice || fallback.advice),
-            scoreCareer: Math.min(98, Math.max(60, Number(item.scoreCareer) || fallback.scoreCareer)),
-            scoreLove: Math.min(98, Math.max(60, Number(item.scoreLove) || fallback.scoreLove)),
-            scoreMoney: Math.min(98, Math.max(60, Number(item.scoreMoney) || fallback.scoreMoney)),
-            scoreHealth: Math.min(98, Math.max(60, Number(item.scoreHealth) || fallback.scoreHealth)),
-            source: active === "gemini" ? "gemini_ai" : "openai_ai",
-          };
-          upsertDailyHoroscope(rec);
-          updated++;
-        }
-      }
-    } catch {
-      // Fallback seamlessly
-    }
-  }
-
-  if (updated < 12) {
-    updated = 0;
-    for (const sign of ZODIAC_SIGNS) {
-      const rec = buildDailyHoroscope(sign.slug, dateIso);
-      upsertDailyHoroscope(rec);
-      updated++;
-    }
+  for (const sign of ZODIAC_SIGNS) {
+    const rec: DailyHoroscopeRecord = buildDailyHoroscope(sign.slug, dateIso);
+    upsertDailyHoroscope(rec);
+    updated++;
   }
 
   logAutomationRun(
@@ -454,8 +289,99 @@ export async function runDailyHoroscopesAutomation(
     active,
     "success",
     updated,
-    `تم توليد وتحديث توقعات ${updated} برجاً ليوم ${dateIso}`
+    `تم تحديث نصائح اليوم الترفيهية لـ ${updated} برجاً ليوم ${dateIso} (صفر تنبؤ مستقبلي)`
   );
 
   return { dateIso, provider: active, updated };
 }
+
+/**
+ * 10:00 PM Next-Day Auto-Publisher (100% FREE):
+ * Example: On Day 1 at 22:00 (10 PM), generates & publishes Day 2's:
+ *   - 12 full-length daily zodiac articles (>= 750 words each, unified image library)
+ *   - 1 comprehensive daily roundup article (>= 1,100 words)
+ *   - 12 daily horoscope records in SQLite
+ */
+export async function run10PmNextDayPublisher(overrideTargetDateIso?: string): Promise<{
+  targetDateIso: string;
+  targetDateArabic: string;
+  horoscopesUpdated: number;
+  articlesPublished: number;
+  minWordCount: number;
+  slugs: string[];
+}> {
+  const win = getPublishingWindow();
+  const targetDateIso = overrideTargetDateIso || win.tomorrowIso;
+
+  await runDailyHoroscopesAutomation(targetDateIso, "editorial_engine");
+
+  const slugs: string[] = [];
+  let articlesPublished = 0;
+  let minWordCount = Number.POSITIVE_INFINITY;
+
+  // 1. Publish comprehensive Daily Roundup article for next day
+  const roundup = buildDailyRoundupArticle(targetDateIso);
+  minWordCount = Math.min(minWordCount, roundup.wordCount);
+  const rOk = insertGeneratedArticle({
+    slug: roundup.slug,
+    category: "zodiac",
+    subcategory: "الأبراج اليومية الشاملة",
+    titleAr: roundup.titleAr,
+    metaTitle: roundup.metaTitle,
+    metaDescription: roundup.metaDescription,
+    excerptAr: roundup.quickAnswerAr,
+    bodySections: roundup.sections,
+    faqs: roundup.faqs,
+    tags: roundup.tags,
+    normalizedText: normalizeArabic(`${roundup.titleAr} ${roundup.dateArabic} ${roundup.tags.join(" ")}`),
+    provider: "free_10pm_scheduler",
+    status: "published",
+  });
+  if (rOk) {
+    articlesPublished++;
+    slugs.push(roundup.slug);
+  }
+
+  // 2. Publish 12 dedicated >=750-word daily zodiac articles for next day
+  for (const sign of ZODIAC_SIGNS) {
+    const art = buildFullDailyZodiacArticle(sign.slug, targetDateIso);
+    minWordCount = Math.min(minWordCount, art.wordCount);
+    const ok = insertGeneratedArticle({
+      slug: art.slug,
+      category: "zodiac",
+      subcategory: sign.fullNameAr,
+      titleAr: art.titleAr,
+      metaTitle: art.metaTitle,
+      metaDescription: art.metaDescription,
+      excerptAr: art.quickAnswerAr,
+      bodySections: art.sections,
+      faqs: art.faqs,
+      tags: art.tags,
+      normalizedText: normalizeArabic(`${art.titleAr} ${sign.fullNameAr} ${art.dateArabic}`),
+      provider: "free_10pm_scheduler",
+      status: "published",
+    });
+    if (ok) {
+      articlesPublished++;
+      slugs.push(art.slug);
+    }
+  }
+
+  logAutomationRun(
+    "next_day_10pm_publish",
+    "free_10pm_scheduler",
+    "success",
+    articlesPublished,
+    `نشر الساعة 10 مساءً التلقائي ليوم ${roundup.dateArabic}: ${articlesPublished} مقالة (+${minWordCount} كلمة)`
+  );
+
+  return {
+    targetDateIso,
+    targetDateArabic: roundup.dateArabic,
+    horoscopesUpdated: 12,
+    articlesPublished,
+    minWordCount: Number.isFinite(minWordCount) ? minWordCount : 0,
+    slugs,
+  };
+}
+

@@ -5,15 +5,15 @@ export const dynamic = "force-static";
 export default function manifest(): MetadataRoute.Manifest {
   const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
   return {
-    name: "أبراج (Abrag) — المرصد العربي لحظك اليوم وتفسير الأحلام وقراءة الفنجان",
-    short_name: "أبراج",
+    name: "أبراج نت (abrag.net) — حظك اليوم والأبراج والترفيه بدون تنبؤات مستقبلية",
+    short_name: "أبراج نت",
     description:
-      "تطبيق ومنصة أبراج العربية: حظك اليوم، خريطة السماء اللحظية، موسوعة تفسير الأحلام الكبرى، استوديو قراءة الفنجان الذكي، وتوافق الأبراج.",
+      "منصة وتطبيق أبراج نت (abrag.net): حظك اليوم (+750 كلمة يومياً الساعة 10 مساءً)، صفات وعيوب وأسرار الأبراج، أشهر علماء الأبراج، واستوديوهات الفنجان وملامح الوجه وكف اليد الترفيهية.",
     start_url: `${basePath}/`,
     display: "standalone",
     orientation: "portrait",
-    background_color: "#090A0C",
-    theme_color: "#090A0C",
+    background_color: "#040B1A",
+    theme_color: "#040B1A",
     lang: "ar",
     dir: "rtl",
     categories: ["lifestyle", "entertainment", "books"],
@@ -24,9 +24,9 @@ export default function manifest(): MetadataRoute.Manifest {
         type: "image/png",
       },
       {
-        src: `${basePath}/favicon.ico`,
-        sizes: "48x48",
-        type: "image/x-icon",
+        src: `${basePath}/images/abrag-logo.png`,
+        sizes: "256x256",
+        type: "image/png",
       },
     ],
   };

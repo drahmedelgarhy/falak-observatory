@@ -9,6 +9,7 @@ import {
   ZodiacElement,
   getPeriodicForecasts,
   getSignBySlug,
+  getZodiacImage,
 } from "@/data/zodiac";
 import { GoldenWindow, LunarTelemetry, PlanetPosition, getGoldenWindows } from "@/lib/astronomy";
 import { assetPath } from "@/lib/asset-path";
@@ -60,8 +61,8 @@ function ScoreRing({ label, score }: { label: string; score: number }) {
       </svg>
       <div>
         <div style={{ fontSize: "0.78rem", color: "var(--ink-muted)" }}>{label}</div>
-        <div style={{ fontSize: "0.74rem", color: "var(--gold)", fontWeight: 600 }}>
-          {score >= 86 ? "ذروة ممتازة" : score >= 76 ? "مرتفع" : "متوازن"}
+        <div style={{ fontSize: "0.74rem", color: "var(--gold)", fontWeight: 700 }}>
+          {score >= 86 ? "طاقة ممتازة" : score >= 76 ? "مرتفع" : "متوازن"}
         </div>
       </div>
     </div>
@@ -83,7 +84,6 @@ export function HeroObservatory({
   const [elementFilter, setElementFilter] = useState<"الكل" | ZodiacElement>("الكل");
   const [isSpeaking, setIsSpeaking] = useState(false);
 
-  // Sync user's pinned zodiac sign & personal name automatically on mount
   useEffect(() => {
     const syncProfile = () => {
       const p = loadUserProfile();
@@ -98,12 +98,10 @@ export function HeroObservatory({
     return () => window.removeEventListener("abrag:profile-updated", syncProfile);
   }, [pinnedSign]);
 
-  // Cache today's horoscopes offline for native Capacitor/PWA instant reading
   useEffect(() => {
     cacheOfflineSnapshot(`daily_${dateIso}`, dailyHoroscopes);
   }, [dailyHoroscopes, dateIso]);
 
-  // Stop speech cleanly on unmount or sign switch
   useEffect(() => {
     return () => {
       if (typeof window !== "undefined" && "speechSynthesis" in window) {
@@ -129,7 +127,7 @@ export function HeroObservatory({
       return;
     }
 
-    const script = `حظك اليوم لـ ${activeSign.fullNameAr}. ${daily.headline}. ${daily.generalText} مهنياً: ${daily.careerText} عاطفياً: ${daily.loveText} نصيحة اليوم: ${daily.advice}`;
+    const script = `إلهام اليوم ونصائح ${activeSign.fullNameAr} على أبراج نت. ${daily.headline}. ${daily.generalText} في العمل: ${daily.careerText} في العاطفة: ${daily.loveText} نصيحة اليوم: ${daily.advice}`;
     const utter = new SpeechSynthesisUtterance(script);
     utter.lang = "ar-SA";
     utter.rate = 0.96;
@@ -146,23 +144,38 @@ export function HeroObservatory({
     <section className="hero-observatory">
       <div className="container">
         <div className="hero-grid">
-          {/* COLUMN 1 (Right in RTL): Monumental Daily Reading & Audio Briefing */}
+          {/* COLUMN 1 (Right in RTL): Daily Practical Advice & Audio Briefing */}
           <div className="hero-col hero-col-reading">
             <div>
               <div className="hero-sign-top">
-                <div>
-                  <span className="eyebrow">
-                    <span className="eyebrow-rule" />
-                    {userName ? `أهلاً يا ${userName} · ` : "المرصد اليومي · "}
-                    {gregorianDate}
-                  </span>
-                  <h1 className="hero-title">{activeSign.fullNameAr}</h1>
-                  <div className="hero-date-range">
-                    <span>{activeSign.dateRangeAr}</span>
-                    <span>·</span>
-                    <span>العنصر: {activeSign.element}</span>
-                    <span>·</span>
-                    <span>الحاكم: {activeSign.rulingPlanetAr}</span>
+                <div style={{ display: "flex", alignItems: "center", gap: "0.9rem" }}>
+                  <img
+                    src={assetPath(getZodiacImage(activeSign.slug))}
+                    alt={`أيقونة ${activeSign.fullNameAr} 3D Anime`}
+                    style={{
+                      width: "74px",
+                      height: "74px",
+                      borderRadius: "22px",
+                      objectFit: "cover",
+                      border: "2px solid var(--gold)",
+                      boxShadow: "0 10px 24px rgba(37, 99, 235, 0.35)",
+                      flexShrink: 0,
+                    }}
+                  />
+                  <div>
+                    <span className="eyebrow">
+                      <span className="eyebrow-rule" />
+                      {userName ? `أهلاً يا ${userName} · ` : "دليل اليوم الترفيهي · "}
+                      {gregorianDate}
+                    </span>
+                    <h2 className="hero-title" style={{ margin: 0 }}>{activeSign.fullNameAr}</h2>
+                    <div className="hero-date-range">
+                      <span>{activeSign.dateRangeAr}</span>
+                      <span>·</span>
+                      <span>{activeSign.element}</span>
+                      <span>·</span>
+                      <span>0% تنبؤ مستقبلي</span>
+                    </div>
                   </div>
                 </div>
 
@@ -395,8 +408,8 @@ export function HeroObservatory({
         {/* Architectural 12-Sign Ribbon with Elemental Filters */}
         <div className="zodiac-ribbon-wrap">
           <div className="zodiac-filter-bar">
-            <span style={{ fontSize: "0.8rem", color: "var(--ink-secondary)" }}>
-              اختر برجك لقراءة التوقعات اليومية الفورية — أو صفِّ حسب العنصر الفلكي:
+            <span style={{ fontSize: "0.82rem", color: "var(--ink-secondary)" }}>
+              اختر برجك لقراءة نصائح اليوم الفورية — أو صفِّ حسب العنصر:
             </span>
             <div className="element-filters">
               {(["الكل", "ناري", "ترابي", "هوائي", "مائي"] as const).map((el) => (
@@ -427,13 +440,17 @@ export function HeroObservatory({
                   type="button"
                   className={`zodiac-tile${active ? " active" : ""}`}
                   onClick={() => {
+                    triggerHaptic("light");
                     setSelectedSlug(sign.slug);
                     setPeriodTab("daily");
                   }}
                 >
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="zodiac-svg">
-                    <path d={sign.svgPath} />
-                  </svg>
+                  <img
+                    src={assetPath(getZodiacImage(sign.slug))}
+                    alt={sign.fullNameAr}
+                    className="zodiac-mini-avatar"
+                    loading="lazy"
+                  />
                   <span className="zodiac-name">{sign.nameAr}</span>
                   <span className="zodiac-element-tag">{sign.element}</span>
                 </button>

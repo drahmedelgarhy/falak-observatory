@@ -1,0 +1,122 @@
+/**
+ * Abrag.net — Core Brand, Domain, Unified Image Library, 10 PM Next-Day Scheduler
+ * & Zero-Prediction Editorial Policy Guardrail
+ */
+
+export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://abrag.net";
+export const BRAND_NAME_AR = "أبراج نت";
+export const BRAND_DOMAIN = "abrag.net";
+export const BRAND_TAGLINE_AR = "دليلك اليومي الترفيهي للأبراج والنصائح القوية وتحليل الشخصية";
+
+/** Unified professional image library shared across daily & evergreen articles */
+export const ARTICLE_IMAGE_LIBRARY = {
+  dailyHoroscopeCover: "/images/library/daily-horoscope-cover.jpg",
+  studiosCover: "/images/library/studios-cover.jpg",
+  brandLogo: "/images/abrag-logo.png",
+  appIcon: "/images/app-icon.png",
+  coffeeCover: "/images/studio-coffee.jpg",
+  dreamsCover: "/images/dreams-night.jpg",
+} as const;
+
+export function getZodiacAnimeIcon(slug: string): string {
+  return `/images/zodiac/${slug}.webp`;
+}
+
+export interface PublishingWindow {
+  todayIso: string;
+  tomorrowIso: string;
+  todayArabic: string;
+  tomorrowArabic: string;
+  cairoHour: number;
+  isTomorrowPublished: boolean; // true at/after 22:00 (10 PM)
+  activeHeadlineDateIso: string;
+  activeHeadlineDateArabic: string;
+  nextPublishLabelAr: string;
+}
+
+export function formatArabicFullDate(dateIso: string): string {
+  const dt = new Date(`${dateIso}T12:00:00Z`);
+  return new Intl.DateTimeFormat("ar-EG", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(dt);
+}
+
+export function addDaysIso(dateIso: string, deltaDays: number): string {
+  const dt = new Date(`${dateIso}T12:00:00Z`);
+  dt.setUTCDate(dt.getUTCDate() + deltaDays);
+  return dt.toISOString().slice(0, 10);
+}
+
+/**
+ * Computes Today + Tomorrow (10:00 PM Africa/Cairo next-day auto-publishing window).
+ * Example: On Day 1 at 22:00 (10 PM), Day 2's articles are automatically active & live.
+ */
+export function getPublishingWindow(now: Date = new Date()): PublishingWindow {
+  const cairoParts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Africa/Cairo",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    hour12: false,
+  }).formatToParts(now);
+
+  const getPart = (type: string) => cairoParts.find((p) => p.type === type)?.value || "01";
+  const todayIso = `${getPart("year")}-${getPart("month")}-${getPart("day")}`;
+  const cairoHour = Number(getPart("hour")) % 24;
+  const tomorrowIso = addDaysIso(todayIso, 1);
+
+  const isTomorrowPublished = cairoHour >= 22;
+  const activeHeadlineDateIso = isTomorrowPublished ? tomorrowIso : todayIso;
+
+  return {
+    todayIso,
+    tomorrowIso,
+    todayArabic: formatArabicFullDate(todayIso),
+    tomorrowArabic: formatArabicFullDate(tomorrowIso),
+    cairoHour,
+    isTomorrowPublished,
+    activeHeadlineDateIso,
+    activeHeadlineDateArabic: formatArabicFullDate(activeHeadlineDateIso),
+    nextPublishLabelAr: isTomorrowPublished
+      ? `تم نشر مقالات الغد (${formatArabicFullDate(tomorrowIso)}) تلقائياً الساعة 10:00 مساءً`
+      : `تُنشر مقالات الغد (${formatArabicFullDate(tomorrowIso)}) تلقائياً اليوم الساعة 10:00 مساءً`,
+  };
+}
+
+/**
+ * Zero-Prediction Policy Guardrail:
+ * Ensures zero fortune-telling or future-prediction claims exist in published content.
+ */
+const FORBIDDEN_PREDICTION_PATTERNS: Array<{ pattern: RegExp; replacement: string }> = [
+  { pattern: /سيحدث\s+لك\s+غداً/g, replacement: "ننصحك غداً بالتركيز على" },
+  { pattern: /ستتلقى\s+أموالاً\s+مؤكدة/g, replacement: "إدارة ميزانيتك بذكاء تعزز استقرارك" },
+  { pattern: /ستربح\s+مالاً\s+بالتأكيد/g, replacement: "تطوير مهاراتك يعزز فرصك المالية" },
+  { pattern: /نضمن\s+لك\s+حدوث/g, replacement: "يساعدك ذلك عملياً على" },
+  { pattern: /تنبؤ\s+مؤكد\s+بالمستقبل/g, replacement: "نصيحة عملية وترفيهية" },
+  { pattern: /توقعات\s+الأبراج\s+اليومية/g, replacement: "حظك اليوم ونصائح الأبراج اليومية" },
+];
+
+export function sanitizeZeroPrediction(text: string): string {
+  let clean = text;
+  for (const rule of FORBIDDEN_PREDICTION_PATTERNS) {
+    clean = clean.replace(rule.pattern, rule.replacement);
+  }
+  return clean;
+}
+
+export function verifyZeroPrediction(text: string): { ok: boolean; violations: string[] } {
+  const strictBanned = ["سيحدث لك غداً", "تنبؤ مؤكد", "علم الغيب", "أحداث مستقبلية حتمية", "ستربح مالاً بالتأكيد"];
+  const violations = strictBanned.filter((phrase) => text.includes(phrase));
+  return { ok: violations.length === 0, violations };
+}
+
+export function countArabicWords(text: string): number {
+  const cleaned = text.replace(/[^\p{L}\p{N}\s]/gu, " ").trim();
+  if (!cleaned) return 0;
+  return cleaned.split(/\s+/).length;
+}
