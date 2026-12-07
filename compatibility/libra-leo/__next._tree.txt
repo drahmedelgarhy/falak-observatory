@@ -1,4 +1,4 @@
-:HL["/falak-observatory/_next/static/chunks/1o9k2d7bpuoew.css","style"]
+:HL["/falak-observatory/_next/static/chunks/3z4fi6kk2dmu7.css","style"]
 :HL["/falak-observatory/_next/static/media/1dd910b1dd15841f-s.p.2cslzs_83-cos.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/falak-observatory/_next/static/media/25749dd09fc345e8-s.p.0ji0xjltb6ro5.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/falak-observatory/_next/static/media/33937fdcfd95f425-s.p.24y4-vc3jpn8m.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
@@ -13,4 +13,4 @@
 3:[["children",{"s":"__PAGE__","h":160}]]
 2:[["children",{"s":{"n":"pair","t":"d","k":"libra-leo","s":[]},"h":96,"c":"$Q3"}]]
 1:[["children",{"s":"compatibility","h":64,"c":"$Q2"}]]
-0:{"b":"g-yb7vzOFazL4wve9KU3F","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
+0:{"b":"diaq_Cwh-8z6pyHXkoeWO","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
