@@ -1,0 +1,25 @@
+User-Agent: *
+Allow: /
+Disallow: /api/
+Disallow: /admin
+
+User-Agent: Googlebot
+User-Agent: OAI-SearchBot
+User-Agent: Claude-SearchBot
+User-Agent: PerplexityBot
+User-Agent: Applebot
+User-Agent: Bingbot
+Allow: /
+Disallow: /api/
+Disallow: /admin
+
+User-Agent: GPTBot
+User-Agent: ClaudeBot
+User-Agent: Google-Extended
+User-Agent: Applebot-Extended
+Allow: /
+Disallow: /api/
+Disallow: /admin
+
+Host: https://drahmedelgarhy.github.io/falak-observatory
+Sitemap: https://drahmedelgarhy.github.io/falak-observatory/sitemap.xml
