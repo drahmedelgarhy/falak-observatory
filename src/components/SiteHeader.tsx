@@ -229,6 +229,11 @@ export function SiteHeader({
         <div className="container masthead-inner">
           <Link href="/" className="brand-mark" id="falak-brand-link" aria-label="أبراج — abrag.net الرئيسية">
             <img
+              src={assetPath(ARTICLE_IMAGE_LIBRARY.brandEmblemGlass)}
+              alt="أيقونة أبراج الزجاجية 3D"
+              className="brand-emblem-3d-img"
+            />
+            <img
               src={assetPath(ARTICLE_IMAGE_LIBRARY.brandWordmarkGlass)}
               alt="شعار أبراج 3D الزجاجي — abrag.net"
               className="brand-wordmark-3d-img"

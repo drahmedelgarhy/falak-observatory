@@ -9,7 +9,12 @@ export function SiteFooter({ totalPages }: { totalPages: number }) {
       <div className="container">
         <div className="footer-grid">
           <div>
-            <div style={{ display: "flex", alignItems: "center", gap: "0.85rem", marginBottom: "1rem", flexWrap: "wrap" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", marginBottom: "1rem", flexWrap: "wrap" }}>
+              <img
+                src={assetPath(ARTICLE_IMAGE_LIBRARY.brandEmblemGlass)}
+                alt="أيقونة أبراج الزجاجية 3D"
+                className="brand-emblem-3d-footer"
+              />
               <img
                 src={assetPath(ARTICLE_IMAGE_LIBRARY.brandWordmarkGlass)}
                 alt="شعار أبراج 3D الزجاجي"

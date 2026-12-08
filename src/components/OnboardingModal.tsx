@@ -93,11 +93,18 @@ export function OnboardingModal() {
       <div className="modal-panel" style={{ maxWidth: "520px", padding: "1.75rem" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "1rem" }}>
           <div>
-            <img
-              src={assetPath(ARTICLE_IMAGE_LIBRARY.brandWordmarkGlass)}
-              alt="أبراج"
-              style={{ height: "46px", width: "auto", objectFit: "contain", marginBottom: "0.55rem", display: "block" }}
-            />
+            <div style={{ display: "flex", alignItems: "center", gap: "0.6rem", marginBottom: "0.6rem" }}>
+              <img
+                src={assetPath(ARTICLE_IMAGE_LIBRARY.brandEmblemGlass)}
+                alt="أيقونة أبراج 3D"
+                style={{ width: "44px", height: "44px", borderRadius: "50%", objectFit: "contain", display: "block" }}
+              />
+              <img
+                src={assetPath(ARTICLE_IMAGE_LIBRARY.brandWordmarkGlass)}
+                alt="أبراج"
+                style={{ height: "42px", width: "auto", objectFit: "contain", display: "block" }}
+              />
+            </div>
             <span className="eyebrow">
               <Sparkles size={13} />
               أهلاً بك في أبراج · خطوة {step} من 2

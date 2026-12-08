@@ -13,6 +13,7 @@ export const ARTICLE_IMAGE_LIBRARY = {
   dailyHoroscopeCover: "/images/library/daily-horoscope-cover.jpg",
   studiosCover: "/images/library/studios-cover.jpg",
   brandLogo: "/images/abrag-logo.png",
+  brandEmblemGlass: "/images/abrag-emblem-3d-glass.webp",
   brandWordmarkGlass: "/images/abrag-wordmark-3d-glass.webp",
   appIcon: "/images/app-icon.png",
   coffeeCover: "/images/studio-coffee.jpg",
