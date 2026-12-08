@@ -6,6 +6,8 @@ import { getChineseZodiac, getRisingSign, getSunSignFromDate } from "@/lib/astro
 import { getSignBySlug } from "@/data/zodiac";
 import { loadUserProfile, saveUserProfile } from "@/lib/user-store";
 import { subscribeDailyHoroscopePush, triggerHaptic } from "@/lib/native-bridge";
+import { ARTICLE_IMAGE_LIBRARY } from "@/lib/abrag-config";
+import { assetPath } from "@/lib/asset-path";
 import { useFalakTheme } from "./ThemeProvider";
 
 export function OnboardingModal() {
@@ -91,11 +93,16 @@ export function OnboardingModal() {
       <div className="modal-panel" style={{ maxWidth: "520px", padding: "1.75rem" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "1rem" }}>
           <div>
+            <img
+              src={assetPath(ARTICLE_IMAGE_LIBRARY.brandWordmarkGlass)}
+              alt="أبراج"
+              style={{ height: "46px", width: "auto", objectFit: "contain", marginBottom: "0.55rem", display: "block" }}
+            />
             <span className="eyebrow">
               <Sparkles size={13} />
               أهلاً بك في أبراج · خطوة {step} من 2
             </span>
-            <h2 className="font-serif" style={{ fontSize: "1.75rem", marginTop: "0.3rem" }}>
+            <h2 className="font-serif" style={{ fontSize: "1.7rem", marginTop: "0.3rem" }}>
               {step === 1 ? "خصّص مرصدك الفلكي الشخصي" : `خريطتك جاهزة يا ${name.trim() || "صديقي"}`}
             </h2>
           </div>

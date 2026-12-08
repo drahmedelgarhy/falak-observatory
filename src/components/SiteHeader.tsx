@@ -227,15 +227,15 @@ export function SiteHeader({
       {/* Main Royal Sapphire Masthead */}
       <header className="masthead">
         <div className="container masthead-inner">
-          <Link href="/" className="brand-mark" id="falak-brand-link">
+          <Link href="/" className="brand-mark" id="falak-brand-link" aria-label="أبراج — abrag.net الرئيسية">
             <img
-              src={assetPath(ARTICLE_IMAGE_LIBRARY.brandLogo)}
-              alt="شعار أبراج — abrag.net"
-              className="brand-logo-img"
+              src={assetPath(ARTICLE_IMAGE_LIBRARY.brandWordmarkGlass)}
+              alt="شعار أبراج 3D الزجاجي — abrag.net"
+              className="brand-wordmark-3d-img"
             />
-            <div>
-              <span className="brand-wordmark">{BRAND_NAME_AR}</span>
-              <span className="brand-tagline">{BRAND_DOMAIN} · المرصد العربي للأبراج</span>
+            <div className="brand-tagline-col">
+              <span className="brand-tagline">{BRAND_DOMAIN}</span>
+              <span className="brand-tagline-sub">المرصد العربي للأبراج</span>
             </div>
           </Link>
 

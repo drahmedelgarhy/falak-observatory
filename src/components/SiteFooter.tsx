@@ -9,20 +9,15 @@ export function SiteFooter({ totalPages }: { totalPages: number }) {
       <div className="container">
         <div className="footer-grid">
           <div>
-            <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", marginBottom: "1rem" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: "0.85rem", marginBottom: "1rem", flexWrap: "wrap" }}>
               <img
-                src={assetPath(ARTICLE_IMAGE_LIBRARY.brandLogo)}
-                alt="شعار أبراج نت"
-                className="brand-logo-img"
+                src={assetPath(ARTICLE_IMAGE_LIBRARY.brandWordmarkGlass)}
+                alt="شعار أبراج 3D الزجاجي"
+                className="brand-wordmark-3d-footer"
               />
-              <div>
-                <span className="brand-wordmark" style={{ fontSize: "1.65rem", display: "block" }}>
-                  {BRAND_NAME_AR}
-                </span>
-                <span className="tag-pill tag-pill-gold" style={{ fontSize: "0.7rem" }}>
-                  {BRAND_DOMAIN} · com.abrag.app
-                </span>
-              </div>
+              <span className="tag-pill tag-pill-gold" style={{ fontSize: "0.72rem" }}>
+                {BRAND_DOMAIN} · com.abrag.app
+              </span>
             </div>
             <p style={{ fontSize: "0.88rem", color: "var(--ink-secondary)", lineHeight: 1.85, maxWidth: "44ch" }}>
               منصة وتطبيق {BRAND_NAME_AR} ({BRAND_DOMAIN}) للأبراج اليومية، صفات وعيوب ومميزات وأسرار الأبراج، أشهر علماء الأبراج، التوافق العاطفي، واستوديوهات الفنجان وملامح الوجه وكف اليد الترفيهية.

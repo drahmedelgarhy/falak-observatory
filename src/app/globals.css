@@ -1501,7 +1501,7 @@ img {
   font-weight: 700;
 }
 
-/* Bespoke Royal Sapphire & Gold Logo */
+/* Bespoke Hand-Drawn 3D Optical Glass "أبراج" Wordmark Logo */
 .brand-logo-img {
   width: 44px;
   height: 44px;
@@ -1510,6 +1510,59 @@ img {
   border: 1.5px solid rgba(212, 175, 106, 0.55);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
   transition: transform 0.35s ease;
+}
+
+.brand-wordmark-3d-img {
+  height: 48px;
+  width: auto;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 4px 14px rgba(3, 12, 34, 0.55));
+  transition: transform 0.3s ease, filter 0.3s ease;
+}
+
+.brand-mark:hover .brand-wordmark-3d-img {
+  transform: scale(1.045);
+  filter: drop-shadow(0 6px 18px rgba(212, 175, 106, 0.32));
+}
+
+.brand-tagline-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.08rem;
+  border-inline-start: 1px solid rgba(212, 175, 106, 0.28);
+  padding-inline-start: 0.65rem;
+}
+
+.brand-tagline-sub {
+  font-size: 0.66rem;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+[data-theme="light"] .masthead .brand-tagline-sub {
+  color: #b7cef4;
+}
+
+.brand-wordmark-3d-footer {
+  height: 58px;
+  width: auto;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 6px 16px rgba(4, 15, 42, 0.35));
+}
+
+[data-theme="light"] .brand-wordmark-3d-footer {
+  filter: drop-shadow(0 6px 14px rgba(11, 39, 107, 0.22));
+}
+
+@media (max-width: 900px) {
+  .brand-wordmark-3d-img {
+    height: 38px;
+  }
+  .brand-tagline-col {
+    display: none;
+  }
 }
 
 .brand-mark:hover .brand-logo-img {
