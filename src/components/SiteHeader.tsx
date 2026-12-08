@@ -291,7 +291,7 @@ export function SiteHeader({
               className="icon-btn"
               title="أبراج VIP بلس"
               aria-label="أبراج VIP"
-              style={{ color: "var(--gold)" }}
+              style={{ color: "#e8cb92" }}
             >
               <Crown size={16} strokeWidth={1.6} />
             </Link>

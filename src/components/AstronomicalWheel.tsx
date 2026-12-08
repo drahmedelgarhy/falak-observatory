@@ -212,7 +212,7 @@ export function AstronomicalWheel({ planets, activeSignSlug, onSelectSign }: Ast
           fontWeight="700"
           className="font-serif"
         >
-          فَلَك
+          أبراج
         </text>
         <text
           x={cx}

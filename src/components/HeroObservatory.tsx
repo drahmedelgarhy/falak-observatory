@@ -162,12 +162,12 @@ export function HeroObservatory({
                     }}
                   />
                   <div>
-                    <span className="eyebrow">
+                    <span className="eyebrow" style={{ marginBottom: "0.35rem" }}>
                       <span className="eyebrow-rule" />
                       {userName ? `أهلاً يا ${userName} · ` : "المرصد اليومي · "}
                       {gregorianDate}
                     </span>
-                    <h1 className="hero-title" style={{ margin: 0 }}>{activeSign.fullNameAr}</h1>
+                    <h1 className="hero-title" style={{ margin: 0, lineHeight: 1.2 }}>{activeSign.fullNameAr}</h1>
                     <div className="hero-date-range">
                       <span>{activeSign.dateRangeAr}</span>
                       <span>·</span>
@@ -220,7 +220,7 @@ export function HeroObservatory({
                   id="audio-briefing-btn"
                   className="audio-play-btn"
                   onClick={toggleAudioBriefing}
-                  aria-label={isSpeaking ? "إيقاف القراءة الصوتية" : "تشغيل التوقع الصوتي"}
+                  aria-label={isSpeaking ? "إيقاف القراءة الصوتية" : "تشغيل النصيحة الصوتية"}
                 >
                   {isSpeaking ? <Pause size={15} /> : <Play size={15} />}
                 </button>
@@ -228,7 +228,7 @@ export function HeroObservatory({
                   <div className="audio-title">
                     <span style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem" }}>
                       <Volume2 size={14} style={{ color: "var(--gold)" }} />
-                      {isSpeaking ? `جارٍ بث توقع ${activeSign.fullNameAr} الصوتي...` : `استمع لتوقع ${activeSign.fullNameAr} الصوتي`}
+                      {isSpeaking ? `جارٍ بث نصيحة ${activeSign.fullNameAr} الصوتية...` : `استمع لنصيحة ${activeSign.fullNameAr} الصوتية`}
                     </span>
                     <span style={{ fontSize: "0.72rem", color: "var(--gold)", fontFamily: "ui-monospace, monospace" }}>
                       01:15

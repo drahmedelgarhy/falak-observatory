@@ -1480,6 +1480,27 @@ img {
   color: #f8edd6 !important;
 }
 
+[data-theme="light"] .masthead #vip-nav-btn {
+  color: #e8cb92 !important;
+  border-color: rgba(232, 203, 146, 0.35);
+}
+
+[data-theme="light"] .mobile-tabbar {
+  background: rgba(255, 255, 255, 0.96);
+  border-top: 1px solid rgba(18, 62, 156, 0.14);
+  box-shadow: 0 -6px 24px rgba(11, 39, 107, 0.08);
+}
+
+[data-theme="light"] .mobile-tab-item {
+  color: #5b7399;
+}
+
+[data-theme="light"] .mobile-tab-item.active,
+[data-theme="light"] .mobile-tab-item:hover {
+  color: #0b276b;
+  font-weight: 700;
+}
+
 /* Bespoke Royal Sapphire & Gold Logo */
 .brand-logo-img {
   width: 44px;
