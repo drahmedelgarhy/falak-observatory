@@ -1,4 +1,4 @@
-:HL["/falak-observatory/_next/static/chunks/0k8huzomzck95.css","style"]
+:HL["/falak-observatory/_next/static/chunks/08r-p45ctfc_b.css","style"]
 :HL["/falak-observatory/_next/static/media/142d70d1a894e8a1-s.p.42x_n7yf15d0k.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/falak-observatory/_next/static/media/1f5d786b20a99255-s.p.0iritm8hg8q1a.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/falak-observatory/_next/static/media/35a31ebad3e15f14-s.p.0c7ha31nuacbu.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
@@ -17,4 +17,4 @@
 3:[["children",{"s":"__PAGE__","h":160}]]
 2:[["children",{"s":{"n":"pair","t":"d","k":"gemini-cancer","s":[]},"h":96,"c":"$Q3"}]]
 1:[["children",{"s":"compatibility","h":64,"c":"$Q2"}]]
-0:{"b":"ZuzhNJ6GjlrwzJOLZjhgt","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
+0:{"b":"Ukk8J3SwJ6PzQ8OUMMnZh","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
