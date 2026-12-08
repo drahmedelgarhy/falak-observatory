@@ -7,7 +7,7 @@ import { getGeneratedArticles } from "@/lib/db";
 export const metadata: Metadata = {
   title: "موسوعة تفسير الأحلام الكبرى لابن سيرين والنابلسي ومفسر الأحلام الذكي",
   description:
-    "ابحث في موسوعة فَلَك الشاملة لتفسير الأحلام بالعربية حسب الحروف الأبجدية (ابن سيرين، النابلسي، التحليل النفسي) واستخدم مفسر الأحلام الذكي الفوري.",
+    "ابحث في موسوعة أبراج الشاملة لتفسير الأحلام بالعربية حسب الحروف الأبجدية (ابن سيرين، النابلسي، التحليل النفسي) واستخدم مفسر الأحلام الذكي الفوري.",
 };
 
 export default function DreamsHubPage() {
@@ -25,7 +25,7 @@ export default function DreamsHubPage() {
         <img src={assetPath("/images/dreams-night.jpg")} alt="موسوعة تفسير الأحلام الكبرى" />
         <div className="photo-overlay-caption">
           <span className="eyebrow" style={{ color: "#E7CB8F" }}>
-            موسوعة فَلَك التراثية والنفسية · ابن سيرين × النابلسي × علم النفس
+            موسوعة أبراج التراثية والنفسية · ابن سيرين × النابلسي × علم النفس
           </span>
           <h1 className="font-serif" style={{ fontSize: "clamp(2rem, 3.8vw, 3.2rem)", marginTop: "0.35rem" }}>
             موسوعة تفسير الأحلام الكبرى

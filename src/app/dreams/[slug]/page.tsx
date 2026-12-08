@@ -185,7 +185,7 @@ export default async function DreamDetailPage({ params }: PageProps) {
       </nav>
 
       <article className="prose-editorial" style={{ maxWidth: "860px" }}>
-        <span className="eyebrow">{gen.subcategory || "موسوعة الأحلام"} · مكتبة فَلَك</span>
+        <span className="eyebrow">{gen.subcategory || "موسوعة الأحلام"} · مكتبة أبراج</span>
         <h1 className="font-serif" style={{ fontSize: "clamp(2rem, 3.6vw, 2.9rem)", lineHeight: 1.25, marginTop: "0.4rem" }}>
           {gen.titleAr}
         </h1>

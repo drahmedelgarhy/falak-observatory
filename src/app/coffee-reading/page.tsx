@@ -60,7 +60,7 @@ export default function CoffeeReadingHubPage() {
       {generatedCoffee.length > 0 && (
         <section style={{ marginTop: "3rem" }}>
           <div className="section-header-bar">
-            <h2 className="section-title">تفاسير رموز فنجان إضافية من مكتبة فَلَك</h2>
+            <h2 className="section-title">تفاسير رموز فنجان إضافية من مكتبة أبراج</h2>
           </div>
           <div className="hairline-grid-3">
             {generatedCoffee.map((g) => (

@@ -23,8 +23,8 @@ export default function ToolsHubPage() {
 
       <div className="section-header-bar" style={{ paddingTop: "0.75rem" }}>
         <div>
-          <span className="eyebrow">مختبر أدوات فَلَك التفاعلي</span>
-          <h1 className="section-title">الخريطة الفلكية، البرج الطالع، وبطاقات المشاركة</h1>
+          <span className="eyebrow">مختبر أدوات أبراج التفاعلي</span>
+          <h1 className="section-title">الخريطة الفلكية، البرج الطالع، وبطاقات المشاركة 3D</h1>
         </div>
       </div>
 
