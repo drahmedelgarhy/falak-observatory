@@ -97,12 +97,12 @@ export function OnboardingModal() {
               <img
                 src={assetPath(ARTICLE_IMAGE_LIBRARY.brandEmblemGlass)}
                 alt="أيقونة أبراج 3D"
-                style={{ width: "44px", height: "44px", borderRadius: "50%", objectFit: "contain", display: "block" }}
+                style={{ width: "52px", height: "52px", objectFit: "contain", display: "block" }}
               />
               <img
                 src={assetPath(ARTICLE_IMAGE_LIBRARY.brandWordmarkGlass)}
                 alt="أبراج"
-                style={{ height: "42px", width: "auto", objectFit: "contain", display: "block" }}
+                style={{ height: "50px", width: "auto", objectFit: "contain", display: "block" }}
               />
             </div>
             <span className="eyebrow">
