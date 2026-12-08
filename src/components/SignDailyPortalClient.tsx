@@ -125,9 +125,9 @@ export function SignDailyPortalClient({
                 <span className="eyebrow-rule" />
                 {dayMode === "tomorrow" ? "إصدار الساعة 10 مساءً لليوم التالي" : "التحديث اليومي الكامل"} · {article.dateArabic}
               </span>
-              <h1 className="font-serif" style={{ fontSize: "clamp(1.75rem, 3.2vw, 2.55rem)", lineHeight: 1.2, marginTop: "0.25rem" }}>
+              <h2 className="font-serif" style={{ fontSize: "clamp(1.6rem, 2.8vw, 2.25rem)", lineHeight: 1.25, marginTop: "0.25rem", marginBottom: 0 }}>
                 {article.titleAr}
-              </h1>
+              </h2>
             </div>
           </div>
 

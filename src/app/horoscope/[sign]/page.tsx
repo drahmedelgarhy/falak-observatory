@@ -1,8 +1,32 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Sparkles } from "lucide-react";
-import { ZODIAC_SIGNS, getPeriodicForecasts, getSignBySlug, getSignSecrets, getZodiacImage } from "@/data/zodiac";
+import {
+  ArrowLeft,
+  Award,
+  BookOpen,
+  Briefcase,
+  Calendar,
+  CheckCircle2,
+  Compass,
+  Gift,
+  Heart,
+  Layers,
+  ShieldCheck,
+  Sparkles,
+  Star,
+  Sun,
+  User,
+  Users,
+  Wallet,
+} from "lucide-react";
+import {
+  ZODIAC_SIGNS,
+  getPeriodicForecasts,
+  getSignBySlug,
+  getZodiacGlassImage,
+} from "@/data/zodiac";
+import { getSignBirthdayLinks, getZodiacEncyclopedia } from "@/data/zodiac-encyclopedia";
 import { ensureDailyHoroscopesForDate } from "@/lib/db";
 import {
   ARTICLE_IMAGE_LIBRARY,
@@ -26,15 +50,18 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { sign: slug } = await params;
   const sign = getSignBySlug(slug);
   if (!sign) return { title: "البرج غير موجود" };
-  const pub = getPublishingWindow();
-  const activeArt = buildFullDailyZodiacArticle(sign.slug, pub.activeHeadlineDateIso);
+  const enc = getZodiacEncyclopedia(sign.slug);
+
+  const title = `ملف ${sign.fullNameAr} الكامل (${sign.nameEn}): الصفات، العيوب، الحب، الرجل والمرأة، العشريات، وحظك اليوم`;
+  const description = `الموسوعة الشاملة لـ ${sign.fullNameAr} (${sign.dateRangeAr}): اكتشف صفات ومميزات وعيوب وأسرار ${sign.fullNameAr}، ملف الرجل والمرأة والطفل، العشريات الثلاث، الحب والزواج، العمل والمال، المشاهير، والتوافق مع الأبراج الـ 12 وحظك اليوم على ${BRAND_DOMAIN}.`;
 
   return {
-    title: activeArt.titleAr,
-    description: activeArt.metaDescription,
+    title,
+    description,
+    keywords: enc.seoKeywordsAr,
     openGraph: {
-      title: activeArt.titleAr,
-      description: activeArt.metaDescription,
+      title,
+      description,
       images: [{ url: ARTICLE_IMAGE_LIBRARY.dailyHoroscopeCover, width: 1200, height: 675 }],
     },
   };
@@ -55,168 +82,742 @@ export default async function SignPortalPage({ params }: PageProps) {
   const tomorrowArticle = buildFullDailyZodiacArticle(sign.slug, pub.tomorrowIso);
   const activeArticle = pub.isTomorrowPublished ? tomorrowArticle : todayArticle;
   const periodic = getPeriodicForecasts(sign.slug);
-  const secrets = getSignSecrets(sign.slug);
+  const enc = getZodiacEncyclopedia(sign.slug);
+  const birthdayLinks = getSignBirthdayLinks(sign.slug);
 
-  const schema = {
+  const combinedFaqs = [...enc.comprehensiveFaqs, ...activeArticle.faqs.slice(0, 2)];
+
+  const profileGraphSchema = {
     "@context": "https://schema.org",
-    "@type": "Article",
-    headline: activeArticle.titleAr,
-    description: activeArticle.metaDescription,
-    image: `${SITE_URL}${ARTICLE_IMAGE_LIBRARY.dailyHoroscopeCover}`,
-    datePublished: activeArticle.dateIso,
-    dateModified: activeArticle.dateIso,
-    wordCount: activeArticle.wordCount,
-    inLanguage: "ar",
-    author: { "@type": "Person", name: "فريق تحرير أبراج نت", jobTitle: "قسم تحليل الشخصيات والنصائح اليومية" },
-    publisher: { "@type": "Organization", name: `${BRAND_NAME_AR} (${BRAND_DOMAIN})`, url: SITE_URL },
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "الرئيسية", item: SITE_URL },
+          { "@type": "ListItem", position: 2, name: "موسوعة الأبراج", item: `${SITE_URL}/daily-horoscopes` },
+          { "@type": "ListItem", position: 3, name: `ملف ${sign.fullNameAr} الكامل`, item: `${SITE_URL}/horoscope/${sign.slug}` },
+        ],
+      },
+      {
+        "@type": "Article",
+        headline: `ملف ${sign.fullNameAr} الكامل (${sign.nameEn}): كل ما تريد معرفته عن شخصيته وتفاصيله وحظه اليوم`,
+        description: enc.geoDefinitionAr,
+        image: `${SITE_URL}${ARTICLE_IMAGE_LIBRARY.dailyHoroscopeCover}`,
+        datePublished: activeArticle.dateIso,
+        dateModified: activeArticle.dateIso,
+        wordCount: activeArticle.wordCount + 2200,
+        inLanguage: "ar",
+        keywords: enc.seoKeywordsAr.join(", "),
+        author: {
+          "@type": "Person",
+          name: "فريق تحرير موسوعة أبراج",
+          jobTitle: "قسم تحليل الشخصيات والأدلة الثقافية للأبراج",
+        },
+        publisher: {
+          "@type": "Organization",
+          name: `${BRAND_NAME_AR} (${BRAND_DOMAIN})`,
+          url: SITE_URL,
+        },
+      },
+      {
+        "@type": "FAQPage",
+        mainEntity: combinedFaqs.map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a },
+        })),
+      },
+    ],
   };
 
-  const faqSchema = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: activeArticle.faqs.map((f) => ({
-      "@type": "Question",
-      name: f.q,
-      acceptedAnswer: { "@type": "Answer", text: f.a },
-    })),
-  };
+  const TOC_LINKS = [
+    { id: "identity-facts", label: "البطاقة التعريفية" },
+    { id: "psychology-traits", label: "المميزات والعيوب والأسرار" },
+    { id: "gender-profiles", label: "الرجل والمرأة والطفل" },
+    { id: "decans", label: "العشريات الثلاث" },
+    { id: "love-relationships", label: "الحب والزواج والهدايا" },
+    { id: "career-money", label: "العمل والمال والمهن" },
+    { id: "wellness-balance", label: "التوازن وأسلوب الحياة" },
+    { id: "celebrities", label: "مشاهير البرج" },
+    { id: "daily-horoscope", label: "حظك اليوم والغد" },
+    { id: "compatibility", label: "التوافق الـ 12" },
+    { id: "birthdays", label: "مواليد أيام البرج" },
+    { id: "faqs", label: "الأسئلة الشائعة" },
+  ];
+
+  const TRAIT_BARS = [
+    { label: "القيادة والمبادرة", value: enc.traitMeters.leadership },
+    { label: "الذكاء العاطفي", value: enc.traitMeters.emotionalIQ },
+    { label: "الوفاء والإخلاص", value: enc.traitMeters.loyalty },
+    { label: "الإبداع والخيال", value: enc.traitMeters.creativity },
+    { label: "الطموح العملي", value: enc.traitMeters.ambition },
+    { label: "الصبر والاتزان", value: enc.traitMeters.patience },
+  ];
 
   return (
-    <div className="container" style={{ paddingBottom: "4rem" }}>
-      <JsonLd data={schema} />
-      <JsonLd data={faqSchema} />
+    <div className="container" style={{ paddingBottom: "4.5rem" }}>
+      <JsonLd data={profileGraphSchema} />
 
       <nav className="breadcrumbs" aria-label="مسار التنقل">
         <Link href="/">الرئيسية</Link>
         <span>/</span>
-        <span>الأبراج اليومية</span>
+        <Link href="/daily-horoscopes">موسوعة الأبراج</Link>
         <span>/</span>
-        <strong style={{ color: "var(--gold)" }}>{sign.fullNameAr}</strong>
+        <strong style={{ color: "var(--gold)" }}>ملف {sign.fullNameAr} الكامل</strong>
       </nav>
 
-      {/* Main Daily Interface + Full >= 750-word Daily / Next-Day (10 PM) Article */}
-      <SignDailyPortalClient
-        sign={sign}
-        todayDaily={todayDaily}
-        tomorrowDaily={tomorrowDaily}
-        todayArticle={todayArticle}
-        tomorrowArticle={tomorrowArticle}
-        defaultTomorrow={pub.isTomorrowPublished}
-        nextPublishLabelAr={pub.nextPublishLabelAr}
-      />
-
-      {/* Traits, Strengths, Flaws & Hidden Secrets Section */}
-      <div className="section-header-bar" style={{ marginTop: "1rem" }}>
-        <div>
-          <span className="eyebrow">
-            <span className="eyebrow-rule" />
-            موسوعة الشخصية · صفات وعيوب ومميزات وأسرار {sign.fullNameAr}
-          </span>
-          <h2 className="section-title">كل ما تريد معرفته عن شخصية {sign.fullNameAr}</h2>
-        </div>
-      </div>
-
-      <div className="editorial-split-3">
-        <div className="editorial-pane">
-          <h3 className="font-serif" style={{ fontSize: "1.3rem", color: "var(--gold)" }}>
-            أبرز المميزات ونقاط القوة
-          </h3>
-          <ul style={{ paddingInlineStart: "1.2rem", display: "flex", flexDirection: "column", gap: "0.55rem", color: "var(--ink-secondary)" }}>
-            {sign.strengths.map((st) => (
-              <li key={st}>{st}</li>
-            ))}
-          </ul>
-        </div>
-
-        <div className="editorial-pane">
-          <h3 className="font-serif" style={{ fontSize: "1.3rem", color: "var(--gold)" }}>
-            التحديات والعيوب وطريقة تطويرها
-          </h3>
-          <ul style={{ paddingInlineStart: "1.2rem", display: "flex", flexDirection: "column", gap: "0.55rem", color: "var(--ink-secondary)" }}>
-            {sign.challenges.map((ch) => (
-              <li key={ch}>{ch}</li>
-            ))}
-          </ul>
-        </div>
-
-        <div className="editorial-pane">
-          <h3 className="font-serif" style={{ fontSize: "1.3rem", color: "var(--gold)" }}>
-            أسرار خفية عن {sign.fullNameAr}
-          </h3>
-          <ul style={{ paddingInlineStart: "1.2rem", display: "flex", flexDirection: "column", gap: "0.55rem", color: "var(--ink-secondary)" }}>
-            {secrets.map((sec) => (
-              <li key={sec}>{sec}</li>
-            ))}
-          </ul>
-        </div>
-      </div>
-
-      {/* Periodic Self-Development Guides: Weekly / Monthly / Yearly (Zero Predictions) */}
-      <div className="section-header-bar" style={{ marginTop: "1rem" }}>
-        <div>
-          <span className="eyebrow">
-            <Sparkles size={14} /> الأدلة الدورية لتطوير الذات
-          </span>
-          <h2 className="section-title">الدليل الأسبوعي والشهري والسنوي لـ {sign.fullNameAr}</h2>
-        </div>
-      </div>
-      <div className="editorial-split-3">
-        {(["weekly", "monthly", "yearly"] as const).map((period) => (
-          <div key={period} className="editorial-pane">
-            <span className="eyebrow">{periodic[period].timeframeAr}</span>
-            <h3 className="font-serif" style={{ fontSize: "1.3rem" }}>{periodic[period].titleAr}</h3>
-            <p style={{ fontSize: "0.9rem", color: "var(--ink-secondary)" }}>{periodic[period].summaryAr}</p>
-            <p style={{ fontSize: "0.86rem", color: "var(--ink-secondary)" }}>
-              <strong style={{ color: "var(--gold)" }}>العمل والمال: </strong>
-              {periodic[period].careerAr}
-            </p>
-            <p style={{ fontSize: "0.86rem", color: "var(--ink-secondary)" }}>
-              <strong style={{ color: "var(--gold)" }}>العاطفة: </strong>
-              {periodic[period].loveAr}
-            </p>
+      {/* 1. COMPREHENSIVE ENCYCLOPEDIA DOSSIER HERO */}
+      <section className="encyclopedia-hero-card">
+        <div className="encyclopedia-hero-main">
+          <div className="encyclopedia-glass-badge">
+            <img
+              src={assetPath(getZodiacGlassImage(sign.slug))}
+              alt={`أيقونة ${sign.fullNameAr} الزجاجية ثلاثية الأبعاد`}
+              className="encyclopedia-glass-img"
+            />
           </div>
-        ))}
-      </div>
 
-      {/* All 12 Compatibility Links with 3D Anime Avatars */}
-      <div className="section-header-bar" style={{ marginTop: "1rem" }}>
-        <div>
-          <span className="eyebrow">روابط التوافق الترفيهي</span>
-          <h2 className="section-title">توافق {sign.fullNameAr} مع جميع الأبراج الـ 12</h2>
+          <div style={{ flex: 1, minWidth: "250px" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: "0.6rem", flexWrap: "wrap", marginBottom: "0.45rem" }}>
+              <span className="eyebrow" style={{ margin: 0 }}>
+                <span className="eyebrow-rule" />
+                الملف الموسوعي الشامل · {BRAND_NAME_AR} ({BRAND_DOMAIN})
+              </span>
+              <span className="zero-prediction-pill">
+                <ShieldCheck size={13} />
+                <span>دليل ثقافي وتحليلي شامل · 0% تنبؤات</span>
+              </span>
+            </div>
+
+            <h1 className="font-serif encyclopedia-h1">
+              ملف {sign.fullNameAr} الكامل ({sign.nameEn}): الصفات، العيوب، الحب، الرجل والمرأة، العشريات، وحظك اليوم
+            </h1>
+
+            <p className="encyclopedia-motto">«{sign.mottoAr}»</p>
+
+            <div className="encyclopedia-pill-row">
+              <span className="tag-pill tag-pill-gold">
+                <Calendar size={12} style={{ display: "inline", marginInlineEnd: "0.25rem" }} />
+                {sign.dateRangeAr}
+              </span>
+              <span className="tag-pill">العنصر: {sign.element}</span>
+              <span className="tag-pill">الطبيعة: {sign.modalityAr}</span>
+              <span className="tag-pill">الحاكم الرمزي: {sign.rulingPlanetAr}</span>
+              <span className="tag-pill">الحجر الكريم: {sign.gemstoneAr}</span>
+              <span className="tag-pill">آخر تحديث: {activeArticle.dateArabic}</span>
+            </div>
+          </div>
         </div>
-      </div>
-      <div className="hairline-grid-4">
-        {ZODIAC_SIGNS.map((other) => (
-          <Link key={other.slug} href={`/compatibility/${sign.slug}-${other.slug}`} className="hairline-cell">
-            <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
-              <img
-                src={assetPath(getZodiacImage(other.slug))}
-                alt={other.fullNameAr}
-                style={{ width: "44px", height: "44px", borderRadius: "14px", objectFit: "cover", border: "1.5px solid var(--hairline-strong)" }}
-              />
-              <div>
-                <strong className="font-serif" style={{ fontSize: "1.08rem", display: "block" }}>
-                  {sign.nameAr} و{other.nameAr}
-                </strong>
-                <span style={{ fontSize: "0.78rem", color: "var(--gold)", display: "inline-flex", alignItems: "center", gap: "0.25rem" }}>
-                  اقرأ دليل التوافق <ArrowLeft size={12} />
-                </span>
+
+        {/* Front-Loaded GEO Direct Answer Box (50–65 words for Google AI Overviews & AI Mode) */}
+        <div className="quick-answer-box" style={{ marginTop: "1.35rem", marginBottom: 0 }}>
+          <span className="quick-answer-label">
+            <BookOpen size={13} style={{ display: "inline", marginInlineEnd: "0.3rem" }} />
+            ما هو {sign.fullNameAr} وما أبرز تفاصيله؟ (التعريف الموسوعي السريع)
+          </span>
+          <p className="quick-answer-text">{enc.geoDefinitionAr}</p>
+        </div>
+      </section>
+
+      {/* Sticky Quick-Jump Table of Contents */}
+      <nav className="encyclopedia-toc" aria-label={`فهرس ملف ${sign.fullNameAr} الشامل`}>
+        {TOC_LINKS.map((item) => (
+          <a key={item.id} href={`#${item.id}`} className="encyclopedia-toc-link">
+            {item.label}
+          </a>
+        ))}
+      </nav>
+
+      {/* 2. COMPLETE STRUCTURED IDENTITY TABLE + 6 PERSONALITY INDEX METERS */}
+      <section id="identity-facts" className="encyclopedia-section">
+        <div className="section-header-bar">
+          <div>
+            <span className="eyebrow">
+              <span className="eyebrow-rule" />
+              البطاقة التعريفية والهوية الكاملة
+            </span>
+            <h2 className="section-title">البيانات الأساسية والرموز الثقافية لـ {sign.fullNameAr}</h2>
+          </div>
+        </div>
+
+        <div className="editorial-split-2">
+          <div className="editorial-pane">
+            <h3 className="font-serif" style={{ fontSize: "1.3rem", color: "var(--gold)", marginBottom: "0.85rem" }}>
+              جدول الهوية الشامل لـ {sign.fullNameAr}
+            </h3>
+            <div className="encyclopedia-table-wrap">
+              <table className="encyclopedia-table">
+                <tbody>
+                  <tr>
+                    <th>الاسم العربي والإنجليزي</th>
+                    <td>{sign.fullNameAr} — {sign.nameEn}</td>
+                  </tr>
+                  <tr>
+                    <th>الترتيب في دائرة الأبراج</th>
+                    <td>{enc.orderNumberAr}</td>
+                  </tr>
+                  <tr>
+                    <th>تاريخ الميلاد الدقيق</th>
+                    <td>{sign.dateRangeAr}</td>
+                  </tr>
+                  <tr>
+                    <th>العنصر والطبيعة</th>
+                    <td>{sign.element} · {sign.modalityAr}</td>
+                  </tr>
+                  <tr>
+                    <th>الكوكب الحاكم الرمزي</th>
+                    <td>{sign.rulingPlanetAr}</td>
+                  </tr>
+                  <tr>
+                    <th>البرج المقابل (المكمّل)</th>
+                    <td>
+                      <Link href={`/horoscope/${enc.oppositeSignSlug}`} style={{ color: "var(--gold)", fontWeight: 700 }}>
+                        {enc.oppositeSignNameAr} ←
+                      </Link>
+                    </td>
+                  </tr>
+                  <tr>
+                    <th>الاستقطاب الطاقي</th>
+                    <td>{enc.polarityAr}</td>
+                  </tr>
+                  <tr>
+                    <th>الحجر الكريم والمعدن</th>
+                    <td>{sign.gemstoneAr} · {enc.metalAr}</td>
+                  </tr>
+                  <tr>
+                    <th>الألوان المفضلة</th>
+                    <td>{sign.colorAr}</td>
+                  </tr>
+                  <tr>
+                    <th>الأرقام المميزة واليوم</th>
+                    <td>{enc.luckyNumbers.join(" · ")} — يوم {sign.luckyDayAr}</td>
+                  </tr>
+                  <tr>
+                    <th>الزهرة والارتباط الثقافي</th>
+                    <td>{enc.flowerAr} · {enc.bodyAssociationAr}</td>
+                  </tr>
+                  <tr>
+                    <th>الكلمة المفتاحية</th>
+                    <td><strong>«{enc.keywordAr}»</strong></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div className="editorial-pane" style={{ justifyContent: "space-between" }}>
+            <div>
+              <h3 className="font-serif" style={{ fontSize: "1.3rem", color: "var(--gold)", marginBottom: "0.5rem" }}>
+                مؤشرات شخصية {sign.fullNameAr} الستة
+              </h3>
+              <p style={{ fontSize: "0.88rem", color: "var(--ink-secondary)", marginBottom: "1.15rem" }}>
+                قراءة تحليلية ثقافية تبرز نقاط التميز الفطرية لدى مواليد {sign.fullNameAr} في القيادة والعاطفة والإبداع والعمل.
+              </p>
+
+              <div style={{ display: "flex", flexDirection: "column", gap: "0.95rem" }}>
+                {TRAIT_BARS.map((bar) => (
+                  <div key={bar.label}>
+                    <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.88rem", marginBottom: "0.35rem" }}>
+                      <strong>{bar.label}</strong>
+                      <strong style={{ color: "var(--gold)" }}>{bar.value}%</strong>
+                    </div>
+                    <div className="metric-bar-track" style={{ height: "8px", borderRadius: "9999px", overflow: "hidden" }}>
+                      <div className="metric-bar-fill" style={{ width: `${bar.value}%`, borderRadius: "9999px" }} />
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
-          </Link>
-        ))}
-      </div>
 
-      {/* FAQs */}
-      <div style={{ marginTop: "2.5rem", maxWidth: "860px" }}>
-        <span className="eyebrow">أسئلة شائعة</span>
-        {activeArticle.faqs.map((f) => (
+            <div className="encyclopedia-subcard" style={{ marginTop: "1.35rem" }}>
+              <span className="eyebrow" style={{ marginBottom: "0.45rem" }}>
+                <Compass size={14} /> التحليل النفسي العميق
+              </span>
+              {enc.deepPsychologyAr.map((para, idx) => (
+                <p key={idx} style={{ fontSize: "0.9rem", color: "var(--ink-secondary)", lineHeight: 1.85, marginBottom: idx === 0 ? "0.65rem" : 0 }}>
+                  {para}
+                </p>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 3. DETAILED STRENGTHS (8), CHALLENGES + GROWTH (6), & HIDDEN SECRETS (7) */}
+      <section id="psychology-traits" className="encyclopedia-section">
+        <div className="section-header-bar">
+          <div>
+            <span className="eyebrow">
+              <span className="eyebrow-rule" />
+              موسوعة الطباع · الصفات والمميزات والعيوب والأسرار
+            </span>
+            <h2 className="section-title">مميزات وعيوب وأسرار شخصية {sign.fullNameAr} بالتفصيل</h2>
+          </div>
+        </div>
+
+        <div className="editorial-split-3">
+          <div className="editorial-pane">
+            <h3 className="font-serif" style={{ fontSize: "1.3rem", color: "var(--gold)" }}>
+              أبرز 8 مميزات ونقاط قوة
+            </h3>
+            <ul className="encyclopedia-detail-list">
+              {enc.detailedStrengths.map((st) => (
+                <li key={st.title}>
+                  <strong>{st.title}:</strong> {st.detail}
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="editorial-pane">
+            <h3 className="font-serif" style={{ fontSize: "1.3rem", color: "var(--gold)" }}>
+              العيوب والتحديات وكيفية تطويرها
+            </h3>
+            <ul className="encyclopedia-detail-list">
+              {enc.detailedChallenges.map((ch) => (
+                <li key={ch.title}>
+                  <strong>{ch.title}:</strong> {ch.growthTip}
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="editorial-pane">
+            <h3 className="font-serif" style={{ fontSize: "1.3rem", color: "var(--gold)" }}>
+              أسرار خفية لا يعرفها الكثيرون عن {sign.fullNameAr}
+            </h3>
+            <ul className="encyclopedia-detail-list">
+              {enc.hiddenSecrets.map((sec) => (
+                <li key={sec}>{sec}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      {/* 4. DEDICATED MAN / WOMAN / CHILD PROFILES (HIGH-VOLUME ARABIC SEO PILLARS) */}
+      <section id="gender-profiles" className="encyclopedia-section">
+        <div className="section-header-bar">
+          <div>
+            <span className="eyebrow">
+              <Users size={14} /> ملفات الشخصية التفصيلية
+            </span>
+            <h2 className="section-title">رجل {sign.fullNameAr} وامرأة {sign.fullNameAr} وطفل {sign.fullNameAr}</h2>
+          </div>
+        </div>
+
+        <div className="editorial-split-3">
+          {/* Man Dossier */}
+          <div className="editorial-pane">
+            <span className="eyebrow">
+              <User size={14} /> ملف الرجل
+            </span>
+            <h3 className="font-serif" style={{ fontSize: "1.35rem", color: "var(--gold)" }}>
+              صفات رجل {sign.fullNameAr} بالتفصيل
+            </h3>
+            <p style={{ fontSize: "0.92rem", color: "var(--ink-secondary)", lineHeight: 1.85 }}>{enc.manDossier.overviewAr}</p>
+            <div className="encyclopedia-kv">
+              <strong>كيف تجذبين رجل {sign.nameAr}؟</strong>
+              <p>{enc.manDossier.howToAttractAr}</p>
+            </div>
+            <div className="encyclopedia-kv">
+              <strong>كيف تتعاملين معه وقت الغضب؟</strong>
+              <p>{enc.manDossier.whenAngryAr}</p>
+            </div>
+            <div className="encyclopedia-kv">
+              <strong>الشريكة المثالية له:</strong>
+              <p>{enc.manDossier.idealPartnerAr}</p>
+            </div>
+          </div>
+
+          {/* Woman Dossier */}
+          <div className="editorial-pane">
+            <span className="eyebrow">
+              <Sparkles size={14} /> ملف المرأة
+            </span>
+            <h3 className="font-serif" style={{ fontSize: "1.35rem", color: "var(--gold)" }}>
+              صفات امرأة وأنثى {sign.fullNameAr}
+            </h3>
+            <p style={{ fontSize: "0.92rem", color: "var(--ink-secondary)", lineHeight: 1.85 }}>{enc.womanDossier.overviewAr}</p>
+            <div className="encyclopedia-kv">
+              <strong>أناقتها وحضورها:</strong>
+              <p>{enc.womanDossier.styleAndPresenceAr}</p>
+            </div>
+            <div className="encyclopedia-kv">
+              <strong>مفاتيح كسب قلبها:</strong>
+              <p>{enc.womanDossier.howToWinHerHeartAr}</p>
+            </div>
+            <div className="encyclopedia-kv">
+              <strong>ما لا تتسامح معه أبداً:</strong>
+              <p>{enc.womanDossier.dealBreakersAr}</p>
+            </div>
+          </div>
+
+          {/* Child Dossier */}
+          <div className="editorial-pane">
+            <span className="eyebrow">
+              <Sun size={14} /> ملف الطفل والتربية
+            </span>
+            <h3 className="font-serif" style={{ fontSize: "1.35rem", color: "var(--gold)" }}>
+              صفات طفل {sign.fullNameAr} وكيفية تربيته
+            </h3>
+            <p style={{ fontSize: "0.92rem", color: "var(--ink-secondary)", lineHeight: 1.85 }}>{enc.childDossier.personalityAr}</p>
+            <div className="encyclopedia-kv">
+              <strong>دليل التربية الذكي للوالدين:</strong>
+              <p>{enc.childDossier.parentingGuideAr}</p>
+            </div>
+            <div className="encyclopedia-kv">
+              <strong>أفضل الأنشطة لتنمية مواهبه:</strong>
+              <ul style={{ paddingInlineStart: "1.15rem", marginTop: "0.35rem", display: "flex", flexDirection: "column", gap: "0.35rem" }}>
+                {enc.childDossier.idealActivitiesAr.map((act) => (
+                  <li key={act}>{act}</li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 5. THE 3 DECANS OF THE SIGN */}
+      <section id="decans" className="encyclopedia-section">
+        <div className="section-header-bar">
+          <div>
+            <span className="eyebrow">
+              <Layers size={14} /> التقسيم الفلكي الدقيق · العشريات الثلاث
+            </span>
+            <h2 className="section-title">الفرق بين العشرية الأولى والثانية والثالثة في {sign.fullNameAr}</h2>
+          </div>
+        </div>
+
+        <div className="editorial-split-3">
+          {enc.decans.map((dec) => (
+            <div key={dec.numberAr} className="editorial-pane">
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.5rem", flexWrap: "wrap" }}>
+                <span className="tag-pill tag-pill-gold">{dec.numberAr}</span>
+                <span style={{ fontSize: "0.8rem", color: "var(--ink-muted)" }}>{dec.dateRangeAr}</span>
+              </div>
+              <h3 className="font-serif" style={{ fontSize: "1.3rem", marginTop: "0.65rem" }}>
+                {dec.archetypeAr}
+              </h3>
+              <div style={{ fontSize: "0.82rem", color: "var(--gold)", marginBottom: "0.5rem" }}>
+                التأثير الرمزي الفرعي: {dec.subRulerAr}
+              </div>
+              <p style={{ fontSize: "0.91rem", color: "var(--ink-secondary)", lineHeight: 1.85, margin: 0 }}>
+                {dec.descriptionAr}
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* 6. LOVE, SIGNS OF LOVE, MARRIAGE, FRIENDSHIP, FAMILY & BEST GIFTS */}
+      <section id="love-relationships" className="encyclopedia-section">
+        <div className="section-header-bar">
+          <div>
+            <span className="eyebrow">
+              <Heart size={14} /> العاطفة والزواج والعلاقات الاجتماعية
+            </span>
+            <h2 className="section-title">{sign.fullNameAr} في الحب والزواج والصداقة وأفضل الهدايا</h2>
+          </div>
+        </div>
+
+        <div className="editorial-split-2">
+          <div className="editorial-pane">
+            <h3 className="font-serif" style={{ fontSize: "1.32rem", color: "var(--gold)" }}>
+              علامات وقوع {sign.fullNameAr} في الحب
+            </h3>
+            <p style={{ fontSize: "0.92rem", color: "var(--ink-secondary)", lineHeight: 1.85 }}>{sign.loveProfileAr}</p>
+            <ul style={{ listStyle: "none", display: "flex", flexDirection: "column", gap: "0.65rem", marginTop: "0.65rem" }}>
+              {enc.signsOfLove.map((item) => (
+                <li key={item} style={{ display: "flex", alignItems: "flex-start", gap: "0.55rem", fontSize: "0.91rem", color: "var(--ink-secondary)" }}>
+                  <CheckCircle2 size={17} style={{ color: "var(--gold)", flexShrink: 0, marginTop: "0.2rem" }} />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="editorial-pane" style={{ gap: "1rem" }}>
+            <div className="encyclopedia-kv">
+              <strong style={{ color: "var(--gold)" }}>في الزواج وتكوين الأسرة:</strong>
+              <p>{enc.marriageStyleAr}</p>
+            </div>
+            <div className="encyclopedia-kv">
+              <strong style={{ color: "var(--gold)" }}>في الصداقة والوفاء:</strong>
+              <p>{enc.friendshipStyleAr}</p>
+            </div>
+            <div className="encyclopedia-kv">
+              <strong style={{ color: "var(--gold)" }}>داخل العائلة وصلة الرحم:</strong>
+              <p>{enc.familyStyleAr}</p>
+            </div>
+            <div className="encyclopedia-subcard">
+              <strong style={{ color: "var(--gold)", display: "inline-flex", alignItems: "center", gap: "0.35rem", marginBottom: "0.45rem" }}>
+                <Gift size={15} /> أفضل 5 هدايا يعشقها مولود {sign.fullNameAr}:
+              </strong>
+              <ul style={{ paddingInlineStart: "1.15rem", display: "flex", flexDirection: "column", gap: "0.35rem", fontSize: "0.88rem", color: "var(--ink-secondary)" }}>
+                {enc.bestGifts.map((g) => (
+                  <li key={g}>{g}</li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 7. CAREER, MONEY & TOP 6 BEST PROFESSIONS */}
+      <section id="career-money" className="encyclopedia-section">
+        <div className="section-header-bar">
+          <div>
+            <span className="eyebrow">
+              <Briefcase size={14} /> النجاح المهني والعقلية المالية
+            </span>
+            <h2 className="section-title">العمل والمال وأفضل 6 مهن لمواليد {sign.fullNameAr}</h2>
+          </div>
+        </div>
+
+        <div className="editorial-split-2">
+          <div className="editorial-pane">
+            <h3 className="font-serif" style={{ fontSize: "1.3rem", color: "var(--gold)" }}>
+              أسلوب {sign.fullNameAr} في العمل والقيادة
+            </h3>
+            <p style={{ fontSize: "0.93rem", color: "var(--ink-secondary)", lineHeight: 1.85 }}>{enc.workStyleAr}</p>
+            <div className="encyclopedia-subcard" style={{ marginTop: "0.75rem" }}>
+              <strong style={{ color: "var(--gold)", display: "inline-flex", alignItems: "center", gap: "0.35rem", marginBottom: "0.4rem" }}>
+                <Wallet size={15} /> عقلية المال والادخار:
+              </strong>
+              <p style={{ fontSize: "0.9rem", color: "var(--ink-secondary)", lineHeight: 1.8, margin: 0 }}>{enc.moneyMindsetAr}</p>
+            </div>
+          </div>
+
+          <div className="editorial-pane">
+            <h3 className="font-serif" style={{ fontSize: "1.3rem", color: "var(--gold)", marginBottom: "0.75rem" }}>
+              أفضل 6 وظائف ومجالات يتألق فيها
+            </h3>
+            <div className="encyclopedia-professions-grid">
+              {enc.bestProfessions.map((prof) => (
+                <div key={prof.fieldAr} className="encyclopedia-mini-card">
+                  <strong style={{ color: "var(--ink-primary)", fontSize: "0.92rem", display: "block", marginBottom: "0.25rem" }}>
+                    {prof.fieldAr}
+                  </strong>
+                  <span style={{ fontSize: "0.82rem", color: "var(--ink-secondary)", lineHeight: 1.6 }}>{prof.whyAr}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 8. LIFESTYLE, STRESS MANAGEMENT & RECHARGE RITUALS */}
+      <section id="wellness-balance" className="encyclopedia-section">
+        <div className="section-header-bar">
+          <div>
+            <span className="eyebrow">
+              <Sparkles size={14} /> التوازن النفسي وأسلوب الحياة
+            </span>
+            <h2 className="section-title">مصادر التوتر وكيف يستعيد {sign.fullNameAr} طاقته الإيجابية</h2>
+          </div>
+        </div>
+
+        <div className="editorial-split-3">
+          <div className="editorial-pane">
+            <h3 className="font-serif" style={{ fontSize: "1.25rem", color: "var(--gold)" }}>ما الذي يرهق {sign.nameAr}؟</h3>
+            <ul className="encyclopedia-detail-list">
+              {enc.stressTriggers.map((t) => (
+                <li key={t}>{t}</li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="editorial-pane">
+            <h3 className="font-serif" style={{ fontSize: "1.25rem", color: "var(--gold)" }}>عادات يومية لشحن الطاقة والصفاء</h3>
+            <ul className="encyclopedia-detail-list">
+              {enc.rechargeRituals.map((r) => (
+                <li key={r}>{r}</li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="editorial-pane">
+            <h3 className="font-serif" style={{ fontSize: "1.25rem", color: "var(--gold)" }}>الهوايات والرياضات المثالية</h3>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "0.55rem", marginTop: "0.5rem" }}>
+              {enc.idealHobbies.map((h) => (
+                <span key={h} className="tag-pill tag-pill-gold" style={{ fontSize: "0.85rem", padding: "0.45rem 0.9rem" }}>
+                  {h}
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 9. FAMOUS ARAB & GLOBAL CELEBRITIES OF THIS SIGN */}
+      <section id="celebrities" className="encyclopedia-section">
+        <div className="section-header-bar">
+          <div>
+            <span className="eyebrow">
+              <Award size={14} /> شخصيات بارزة من نفس البرج
+            </span>
+            <h2 className="section-title">أشهر مشاهير {sign.fullNameAr} العرب والعالميين</h2>
+          </div>
+        </div>
+
+        <div className="hairline-grid-4">
+          {enc.famousPeople.map((person) => (
+            <div key={person.nameAr} className="hairline-cell" style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
+              <span className="celebrity-star-badge" aria-hidden="true">
+                <Star size={15} />
+              </span>
+              <div>
+                <strong className="font-serif" style={{ fontSize: "1.08rem", display: "block" }}>{person.nameAr}</strong>
+                <span style={{ fontSize: "0.8rem", color: "var(--ink-muted)" }}>{person.roleAr}</span>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* 10. DAILY HOROSCOPE & TOMORROW (10 PM) FULL ARTICLE + PERIODIC GUIDES */}
+      <section id="daily-horoscope" className="encyclopedia-section">
+        <div className="section-header-bar">
+          <div>
+            <span className="eyebrow">
+              <span className="eyebrow-rule" />
+              التحديث اليومي المباشر · نشر تلقائي 10 مساءً لليوم التالي
+            </span>
+            <h2 className="section-title">حظك اليوم ومقالة الغد الكاملة لـ {sign.fullNameAr}</h2>
+          </div>
+        </div>
+
+        <SignDailyPortalClient
+          sign={sign}
+          todayDaily={todayDaily}
+          tomorrowDaily={tomorrowDaily}
+          todayArticle={todayArticle}
+          tomorrowArticle={tomorrowArticle}
+          defaultTomorrow={pub.isTomorrowPublished}
+          nextPublishLabelAr={pub.nextPublishLabelAr}
+        />
+
+        {/* Periodic Self-Development Guides: Weekly / Monthly / Yearly */}
+        <div className="editorial-split-3" style={{ marginTop: "1.5rem" }}>
+          {(["weekly", "monthly", "yearly"] as const).map((period) => (
+            <div key={period} className="editorial-pane">
+              <span className="eyebrow">{periodic[period].timeframeAr}</span>
+              <h3 className="font-serif" style={{ fontSize: "1.28rem" }}>{periodic[period].titleAr}</h3>
+              <p style={{ fontSize: "0.9rem", color: "var(--ink-secondary)" }}>{periodic[period].summaryAr}</p>
+              <p style={{ fontSize: "0.86rem", color: "var(--ink-secondary)" }}>
+                <strong style={{ color: "var(--gold)" }}>العمل والمال: </strong>
+                {periodic[period].careerAr}
+              </p>
+              <p style={{ fontSize: "0.86rem", color: "var(--ink-secondary)" }}>
+                <strong style={{ color: "var(--gold)" }}>العاطفة: </strong>
+                {periodic[period].loveAr}
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* 11. ALL 12 COMPATIBILITY LINKS WITH 3D GLASS MEDALLIONS */}
+      <section id="compatibility" className="encyclopedia-section">
+        <div className="section-header-bar">
+          <div>
+            <span className="eyebrow">روابط التوافق التفصيلية</span>
+            <h2 className="section-title">توافق {sign.fullNameAr} مع جميع الأبراج الـ 12 في الحب والزواج</h2>
+          </div>
+        </div>
+
+        <div className="hairline-grid-4">
+          {ZODIAC_SIGNS.map((other) => {
+            const isBest = sign.bestMatches.includes(other.slug);
+            return (
+              <Link key={other.slug} href={`/compatibility/${sign.slug}-${other.slug}`} className="hairline-cell">
+                <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
+                  <img
+                    src={assetPath(getZodiacGlassImage(other.slug))}
+                    alt={`أيقونة ${other.fullNameAr} 3D`}
+                    style={{ width: "44px", height: "44px", borderRadius: "50%", objectFit: "contain" }}
+                  />
+                  <div>
+                    <strong className="font-serif" style={{ fontSize: "1.06rem", display: "block" }}>
+                      {sign.nameAr} و{other.nameAr}
+                      {isBest && (
+                        <span style={{ fontSize: "0.68rem", color: "var(--emerald)", marginInlineStart: "0.35rem", fontFamily: "var(--font-sans)" }}>
+                          ★ توافق عالٍ
+                        </span>
+                      )}
+                    </strong>
+                    <span style={{ fontSize: "0.78rem", color: "var(--gold)", display: "inline-flex", alignItems: "center", gap: "0.25rem" }}>
+                      اقرأ تقرير التوافق الكامل <ArrowLeft size={12} />
+                    </span>
+                  </div>
+                </div>
+              </Link>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* 12. ALL 30–31 DAILY BIRTHDAY PROFILES BELONGING TO THIS SIGN (MASSIVE INTERNAL SEO LINKING) */}
+      <section id="birthdays" className="encyclopedia-section">
+        <div className="section-header-bar">
+          <div>
+            <span className="eyebrow">
+              <Calendar size={14} /> موسوعة أيام الميلاد الخاصة بـ {sign.fullNameAr}
+            </span>
+            <h2 className="section-title">تحليل شخصية مواليد كل يوم من أيام {sign.fullNameAr}</h2>
+          </div>
+        </div>
+
+        <div className="birthday-chips-grid">
+          {birthdayLinks.map((b) => (
+            <Link key={b.mmdd} href={`/birthdays/${b.mmdd}`} className="birthday-day-chip">
+              <span>مواليد {b.labelAr}</span>
+              <ArrowLeft size={12} />
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* 13. COMPREHENSIVE 12-QUESTION GOOGLE FAQ SECTION */}
+      <section id="faqs" className="encyclopedia-section" style={{ maxWidth: "920px" }}>
+        <span className="eyebrow">الأسئلة الأكثر بحثاً في جوجل عن {sign.fullNameAr}</span>
+        <h2 className="section-title" style={{ marginBottom: "1.25rem" }}>
+          إجابات شاملة حول كل ما يخص {sign.fullNameAr}
+        </h2>
+        {combinedFaqs.map((f) => (
           <div key={f.q} className="faq-item">
             <h3 className="faq-q">{f.q}</h3>
             <p className="faq-a">{f.a}</p>
           </div>
         ))}
-      </div>
+      </section>
+
+      {/* 14. QUICK SWITCHER TO OTHER 11 COMPREHENSIVE SIGN ENCYCLOPEDIA FILES */}
+      <section className="encyclopedia-section">
+        <div className="section-header-bar">
+          <div>
+            <span className="eyebrow">تصفّح باقي ملفات الأبراج الشاملة</span>
+            <h2 className="section-title">ملفات الأبراج الاثني عشر في موسوعة أبراج</h2>
+          </div>
+        </div>
+        <div className="other-signs-ribbon">
+          {ZODIAC_SIGNS.map((s) => (
+            <Link
+              key={s.slug}
+              href={`/horoscope/${s.slug}`}
+              className={`other-sign-pill${s.slug === sign.slug ? " active" : ""}`}
+            >
+              <img
+                src={assetPath(getZodiacGlassImage(s.slug))}
+                alt={s.fullNameAr}
+                style={{ width: "30px", height: "30px", borderRadius: "50%", objectFit: "contain" }}
+              />
+              <span>{s.fullNameAr}</span>
+            </Link>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }

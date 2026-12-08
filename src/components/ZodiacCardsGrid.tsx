@@ -181,7 +181,7 @@ export function ZodiacCardsGrid({
                 </div>
 
                 <div className="zodiac-card-cta">
-                  <span>اقرأ المقالة الكاملة ({wc} كلمة)</span>
+                  <span>الملف الشامل والمقالة ({wc} كلمة)</span>
                   <ArrowLeft size={14} />
                 </div>
                 <span style={{ fontSize: "0.68rem", color: "var(--ink-muted)", textAlign: "center" }}>

@@ -1928,3 +1928,419 @@ img {
   }
 }
 
+/* ==========================================================================
+   3D OPTICAL GLASS ROTATING ASTRONOMICAL WHEEL (NIGHT & DAYLIGHT ROYAL BLUE)
+   ========================================================================== */
+@keyframes wheelOrbitSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes wheelCounterSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+.wheel-glass-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  padding: 6px;
+  background: radial-gradient(
+    circle at 32% 24%,
+    rgba(255, 255, 255, 0.22) 0%,
+    rgba(30, 82, 185, 0.28) 38%,
+    rgba(7, 22, 54, 0.62) 100%
+  );
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  border: 1.5px solid rgba(255, 255, 255, 0.28);
+  box-shadow:
+    0 24px 56px rgba(2, 10, 28, 0.58),
+    0 0 0 1px rgba(212, 175, 106, 0.22),
+    inset 0 2px 5px rgba(255, 255, 255, 0.36),
+    inset 0 -14px 32px rgba(3, 12, 34, 0.45);
+  transition: box-shadow 0.35s ease;
+}
+
+.wheel-glass-stage:hover {
+  box-shadow:
+    0 28px 64px rgba(2, 10, 28, 0.66),
+    0 0 0 1.5px rgba(212, 175, 106, 0.45),
+    inset 0 2px 6px rgba(255, 255, 255, 0.46),
+    inset 0 -14px 32px rgba(3, 12, 34, 0.42);
+}
+
+[data-theme="light"] .wheel-glass-stage {
+  background: radial-gradient(
+    circle at 30% 22%,
+    rgba(255, 255, 255, 0.94) 0%,
+    rgba(226, 237, 255, 0.82) 48%,
+    rgba(195, 215, 248, 0.72) 100%
+  );
+  border: 1.5px solid rgba(18, 62, 156, 0.28);
+  box-shadow:
+    0 22px 48px rgba(11, 39, 107, 0.16),
+    0 0 0 1px rgba(255, 255, 255, 0.85),
+    inset 0 3px 8px rgba(255, 255, 255, 0.95),
+    inset 0 -14px 28px rgba(18, 62, 156, 0.12);
+}
+
+.wheel-glass-bezel {
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  pointer-events: none;
+  background: conic-gradient(
+    from 215deg,
+    rgba(255, 255, 255, 0.45) 0deg,
+    rgba(212, 175, 106, 0.42) 65deg,
+    rgba(96, 165, 250, 0.16) 145deg,
+    rgba(255, 255, 255, 0.35) 225deg,
+    rgba(212, 175, 106, 0.45) 305deg,
+    rgba(255, 255, 255, 0.45) 360deg
+  );
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+  opacity: 0.75;
+}
+
+.wheel-glass-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  border-radius: 50%;
+  overflow: visible;
+}
+
+.wheel-orbit-spin {
+  transform-box: fill-box;
+  transform-origin: center center;
+  animation: wheelOrbitSpin 110s linear infinite;
+  will-change: transform;
+}
+
+.wheel-counter-spin {
+  transform-box: fill-box;
+  transform-origin: center center;
+  animation: wheelCounterSpin 110s linear infinite;
+  will-change: transform;
+}
+
+.wheel-glass-stage:hover .wheel-orbit-spin,
+.wheel-glass-stage:hover .wheel-counter-spin,
+.wheel-glass-stage.is-paused .wheel-orbit-spin,
+.wheel-glass-stage.is-paused .wheel-counter-spin {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wheel-orbit-spin,
+  .wheel-counter-spin {
+    animation: none;
+  }
+}
+
+.wheel-spin-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: 9999px;
+  border: 1px solid var(--hairline-strong);
+  background: var(--gold-soft);
+  color: var(--ink-primary);
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.wheel-spin-btn:hover {
+  border-color: var(--gold);
+  background: var(--gold-hover);
+}
+
+/* ==========================================================================
+   COMPREHENSIVE ZODIAC ENCYCLOPEDIA PILLAR PAGE (/horoscope/[sign])
+   ========================================================================== */
+.encyclopedia-hero-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-lg);
+  padding: clamp(1.35rem, 3vw, 2.2rem);
+  box-shadow: var(--shadow-elevated);
+}
+
+.encyclopedia-hero-main {
+  display: flex;
+  align-items: center;
+  gap: 1.45rem;
+  flex-wrap: wrap;
+}
+
+.encyclopedia-glass-badge {
+  width: 124px;
+  height: 124px;
+  border-radius: 50%;
+  padding: 6px;
+  flex-shrink: 0;
+  background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.24), rgba(14, 42, 98, 0.45));
+  border: 1.5px solid var(--hairline-strong);
+  box-shadow: 0 16px 36px rgba(4, 14, 38, 0.42), inset 0 2px 4px rgba(255, 255, 255, 0.32);
+}
+
+[data-theme="light"] .encyclopedia-glass-badge {
+  background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.95), rgba(208, 224, 250, 0.7));
+  box-shadow: 0 14px 30px rgba(11, 39, 107, 0.14);
+}
+
+.encyclopedia-glass-img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: contain;
+  display: block;
+}
+
+.encyclopedia-h1 {
+  font-size: clamp(1.75rem, 3.3vw, 2.65rem);
+  line-height: 1.24;
+  margin: 0;
+  color: var(--ink-primary);
+}
+
+.encyclopedia-motto {
+  font-family: var(--font-serif), "Amiri", serif;
+  font-size: 1.15rem;
+  color: var(--gold-bright);
+  margin: 0.55rem 0 0.85rem;
+}
+
+.encyclopedia-pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.encyclopedia-toc {
+  position: sticky;
+  top: 74px;
+  z-index: 40;
+  display: flex;
+  gap: 0.45rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 0.7rem 0.85rem;
+  margin-top: 1.25rem;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  border: 1px solid var(--hairline-strong);
+  box-shadow: var(--shadow-blue);
+}
+
+.encyclopedia-toc::-webkit-scrollbar {
+  display: none;
+}
+
+.encyclopedia-toc-link {
+  flex-shrink: 0;
+  padding: 0.4rem 0.85rem;
+  border-radius: 9999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  background: var(--bg-canvas);
+  border: 1px solid var(--hairline);
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+
+.encyclopedia-toc-link:hover {
+  color: var(--gold-bright);
+  border-color: var(--gold);
+  background: var(--gold-soft);
+}
+
+.encyclopedia-section {
+  margin-top: 2.35rem;
+  scroll-margin-top: 145px;
+}
+
+.encyclopedia-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.encyclopedia-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.89rem;
+}
+
+.encyclopedia-table th,
+.encyclopedia-table td {
+  padding: 0.68rem 0.75rem;
+  border-bottom: 1px solid var(--hairline);
+  text-align: start;
+  vertical-align: top;
+}
+
+.encyclopedia-table th {
+  width: 40%;
+  color: var(--ink-muted);
+  font-weight: 600;
+}
+
+.encyclopedia-table td {
+  color: var(--ink-primary);
+  font-weight: 500;
+}
+
+.encyclopedia-table tr:last-child th,
+.encyclopedia-table tr:last-child td {
+  border-bottom: none;
+}
+
+.encyclopedia-detail-list {
+  padding-inline-start: 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  font-size: 0.9rem;
+  color: var(--ink-secondary);
+  line-height: 1.75;
+}
+
+.encyclopedia-detail-list strong {
+  color: var(--ink-primary);
+}
+
+.encyclopedia-kv {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--hairline);
+  font-size: 0.89rem;
+  color: var(--ink-secondary);
+  line-height: 1.8;
+}
+
+.encyclopedia-kv strong {
+  display: block;
+  color: var(--ink-primary);
+  margin-bottom: 0.2rem;
+}
+
+.encyclopedia-kv p {
+  margin: 0;
+}
+
+.encyclopedia-subcard {
+  padding: 1rem 1.15rem;
+  border-radius: var(--radius-md);
+  background: var(--bg-canvas);
+  border: 1px solid var(--hairline);
+}
+
+.encyclopedia-professions-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.encyclopedia-mini-card {
+  padding: 0.85rem 0.95rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg-canvas);
+  border: 1px solid var(--hairline);
+}
+
+.celebrity-star-badge {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: var(--gold-soft);
+  border: 1px solid var(--hairline-strong);
+  color: var(--gold);
+}
+
+.birthday-chips-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 0.55rem;
+}
+
+.birthday-day-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.55rem 0.85rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  border: 1px solid var(--hairline);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  transition: all 0.2s ease;
+}
+
+.birthday-day-chip:hover {
+  border-color: var(--gold);
+  color: var(--gold-bright);
+  background: var(--gold-soft);
+}
+
+.other-signs-ribbon {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.other-sign-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.9rem;
+  border-radius: 9999px;
+  background: var(--bg-surface);
+  border: 1px solid var(--hairline);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  transition: all 0.2s ease;
+}
+
+.other-sign-pill:hover,
+.other-sign-pill.active {
+  border-color: var(--gold);
+  background: var(--gold-soft);
+  color: var(--ink-primary);
+}
+
+@media (max-width: 720px) {
+  .encyclopedia-professions-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .encyclopedia-glass-badge {
+    width: 96px;
+    height: 96px;
+  }
+  .encyclopedia-toc {
+    top: 62px;
+  }
+}
+
+

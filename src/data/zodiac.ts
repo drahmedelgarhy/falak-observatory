@@ -588,6 +588,10 @@ export function getZodiacImage(slug: string): string {
   return `/images/zodiac/${slug}.webp`;
 }
 
+export function getZodiacGlassImage(slug: string): string {
+  return `/images/zodiac-glass/${slug}.webp`;
+}
+
 function deterministicHash(seed: string): number {
   let h = 2166136261;
   for (let i = 0; i < seed.length; i++) {
