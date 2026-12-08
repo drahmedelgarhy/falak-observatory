@@ -1,4 +1,4 @@
-:HL["/falak-observatory/_next/static/chunks/08r-p45ctfc_b.css","style"]
+:HL["/falak-observatory/_next/static/chunks/3qg31_9ad5kjd.css","style"]
 :HL["/falak-observatory/_next/static/media/142d70d1a894e8a1-s.p.42x_n7yf15d0k.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/falak-observatory/_next/static/media/1f5d786b20a99255-s.p.0iritm8hg8q1a.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/falak-observatory/_next/static/media/35a31ebad3e15f14-s.p.0c7ha31nuacbu.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
@@ -13,8 +13,8 @@
 :HL["/falak-observatory/_next/static/media/bff24dc14ce4541e-s.p.1mou8v493x-u7.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/falak-observatory/_next/static/media/d3f51edb0ea1ba9a-s.p.1u_72eqgml40c.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/falak-observatory/_next/static/media/e5e3622652600e97-s.p.3bws0utn4kpyc.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
-:HL["/falak-observatory/images/abrag-logo.png","image"]
+:HL["/falak-observatory/images/abrag-wordmark-3d-glass.webp","image"]
 3:[["children",{"s":"__PAGE__","h":160}]]
 2:[["children",{"s":{"n":"slug","t":"d","k":"horse","s":[]},"h":96,"c":"$Q3"}]]
 1:[["children",{"s":"coffee-reading","h":64,"c":"$Q2"}]]
-0:{"b":"Ukk8J3SwJ6PzQ8OUMMnZh","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
+0:{"b":"ZX5J4FnR39CjJxo3NtwbZ","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
