@@ -4,9 +4,9 @@
  */
 
 export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://abrag.net";
-export const BRAND_NAME_AR = "أبراج نت";
+export const BRAND_NAME_AR = "أبراج";
 export const BRAND_DOMAIN = "abrag.net";
-export const BRAND_TAGLINE_AR = "دليلك اليومي الترفيهي للأبراج والنصائح القوية وتحليل الشخصية";
+export const BRAND_TAGLINE_AR = "المرصد العربي للأبراج اليومية والنصائح القوية والترفيه الثقافي";
 
 /** Unified professional image library shared across daily & evergreen articles */
 export const ARTICLE_IMAGE_LIBRARY = {

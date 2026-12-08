@@ -13,7 +13,7 @@ SPLASH_SRC = os.path.join(ROOT, "assets", "splash-master.jpg")
 RES_DIR = os.path.join(ROOT, "android", "app", "src", "main", "res")
 PUBLIC_ICON = os.path.join(ROOT, "public", "images", "app-icon.png")
 
-BG_COLOR = (4, 11, 26, 255)  # #040B1A Royal Sapphire Midnight Blue
+BG_COLOR = (6, 18, 36, 255)  # #061224 Midnight Royal Sapphire
 
 def make_round(img: Image.Image) -> Image.Image:
     size = img.size
@@ -62,15 +62,15 @@ def main():
         make_round(legacy).save(os.path.join(dpath, "ic_launcher_round.png"), "PNG")
         make_adaptive_foreground(icon, fg_px).save(os.path.join(dpath, "ic_launcher_foreground.png"), "PNG")
 
-    # 3. Royal Sapphire Blue Adaptive Icon Background & Theme Colors (#040B1A + #38BDF8)
+    # 3. Royal Sapphire & Gold Adaptive Icon Background & Theme Colors
     values_dir = os.path.join(RES_DIR, "values")
     os.makedirs(values_dir, exist_ok=True)
     with open(os.path.join(values_dir, "ic_launcher_background.xml"), "w", encoding="utf-8") as f:
-        f.write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#040B1A</color>\n</resources>\n')
+        f.write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#061224</color>\n</resources>\n')
     with open(os.path.join(values_dir, "colors.xml"), "w", encoding="utf-8") as f:
-        f.write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="colorPrimary">#040B1A</color>\n    <color name="colorPrimaryDark">#040B1A</color>\n    <color name="colorAccent">#38BDF8</color>\n</resources>\n')
+        f.write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="colorPrimary">#061224</color>\n    <color name="colorPrimaryDark">#061224</color>\n    <color name="colorAccent">#D4AF6A</color>\n</resources>\n')
     with open(os.path.join(values_dir, "strings.xml"), "w", encoding="utf-8") as f:
-        f.write("<?xml version='1.0' encoding='utf-8'?>\n<resources>\n    <string name=\"app_name\">أبراج نت — Abrag.net</string>\n    <string name=\"title_activity_main\">أبراج نت — Abrag.net</string>\n    <string name=\"package_name\">com.abrag.app</string>\n    <string name=\"custom_url_scheme\">com.abrag.app</string>\n</resources>\n")
+        f.write("<?xml version='1.0' encoding='utf-8'?>\n<resources>\n    <string name=\"app_name\">أبراج — Abrag</string>\n    <string name=\"title_activity_main\">أبراج — Abrag</string>\n    <string name=\"package_name\">com.abrag.app</string>\n    <string name=\"custom_url_scheme\">com.abrag.app</string>\n</resources>\n")
 
     # 4. Splash Screen Drawables (Portrait + Landscape + Default)
     splash_targets = [

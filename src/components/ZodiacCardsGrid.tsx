@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Calendar, Clock, ShieldCheck, Sparkles } from "lucide-react";
+import { ArrowLeft, Calendar, Clock, Sparkles } from "lucide-react";
 import { DailyHoroscopeRecord, ZODIAC_SIGNS, ZodiacElement, getZodiacImage } from "@/data/zodiac";
 import { assetPath } from "@/lib/asset-path";
 import { triggerHaptic } from "@/lib/native-bridge";
@@ -42,47 +42,41 @@ export function ZodiacCardsGrid({
           <div>
             <span className="eyebrow">
               <span className="eyebrow-rule" />
-              كروت الأبراج اليومية · 3D ANIME EDITION · abrag.net
+              بوابات الأبراج الاثني عشر · أبراج (abrag.net)
             </span>
-            <h2 className="section-title">اختر برجك لقراءة مقالة اليوم الكاملة (+750 كلمة)</h2>
+            <h2 className="section-title">اختر برجك لقراءة المقالة اليومية الكاملة</h2>
             <p className="section-subtitle">
-              اضغط على أي كارت برج للدخول إلى واجهة التحديث اليومي الكاملة (العاطفة، المال، العمل، الصحة، الصفات والأسرار) — محتوى ترفيهي ونصائح عملية قوية بدون أي تنبؤ مستقبلي.
+              مقالات حصرية متجددة يومياً (+945 كلمة لكل برج) في العاطفة والعمل والمال والصحة مع الصفات والعيوب والأسرار — نصائح ترفيهية وعملية قوية بدون تنبؤات مستقبلية.
             </p>
           </div>
 
-          <div style={{ display: "flex", flexDirection: "column", gap: "0.6rem", alignItems: "flex-end" }}>
-            <span className="zero-prediction-pill">
-              <ShieldCheck size={14} />
-              <span>ترفيه ونصائح عملية قوية · 0% تنبؤ مستقبلي</span>
-            </span>
-            <div style={{ display: "flex", gap: "0.45rem", flexWrap: "wrap" }}>
-              <button
-                type="button"
-                className={`filter-chip${dayMode === "today" ? " active" : ""}`}
-                onClick={() => {
-                  triggerHaptic("light");
-                  setDayMode("today");
-                }}
-              >
-                <Calendar size={13} style={{ display: "inline", marginInlineEnd: "0.3rem" }} />
-                اليوم ({todayDateArabic})
-              </button>
-              <button
-                type="button"
-                className={`filter-chip${dayMode === "tomorrow" ? " active" : ""}`}
-                onClick={() => {
-                  triggerHaptic("light");
-                  setDayMode("tomorrow");
-                }}
-              >
-                <Clock size={13} style={{ display: "inline", marginInlineEnd: "0.3rem" }} />
-                أبراج الغد — نشر 10 مساءً ({tomorrowDateArabic})
-              </button>
-            </div>
+          <div style={{ display: "flex", gap: "0.45rem", flexWrap: "wrap" }}>
+            <button
+              type="button"
+              className={`filter-chip${dayMode === "today" ? " active" : ""}`}
+              onClick={() => {
+                triggerHaptic("light");
+                setDayMode("today");
+              }}
+            >
+              <Calendar size={13} style={{ display: "inline", marginInlineEnd: "0.3rem" }} />
+              اليوم ({todayDateArabic})
+            </button>
+            <button
+              type="button"
+              className={`filter-chip${dayMode === "tomorrow" ? " active" : ""}`}
+              onClick={() => {
+                triggerHaptic("light");
+                setDayMode("tomorrow");
+              }}
+            >
+              <Clock size={13} style={{ display: "inline", marginInlineEnd: "0.3rem" }} />
+              أبراج الغد — نشر 10 مساءً ({tomorrowDateArabic})
+            </button>
           </div>
         </div>
 
-        {/* Auto-10PM Status + Element Filter Strip */}
+        {/* Quiet Editorial Strip: Auto 10 PM Schedule + Element Filters */}
         <div
           style={{
             display: "flex",
@@ -90,15 +84,15 @@ export function ZodiacCardsGrid({
             alignItems: "center",
             gap: "1rem",
             flexWrap: "wrap",
-            marginBottom: "1.4rem",
-            padding: "0.85rem 1.2rem",
-            borderRadius: "20px",
+            marginBottom: "1.35rem",
+            padding: "0.75rem 1.15rem",
+            borderRadius: "14px",
             background: "var(--bg-surface)",
             border: "1px solid var(--hairline)",
           }}
         >
-          <div style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem", fontSize: "0.84rem", color: "var(--ink-secondary)" }}>
-            <Sparkles size={15} style={{ color: "var(--gold)" }} />
+          <div style={{ display: "inline-flex", alignItems: "center", gap: "0.45rem", fontSize: "0.82rem", color: "var(--ink-secondary)" }}>
+            <Sparkles size={14} style={{ color: "var(--gold)" }} />
             <span>{nextPublishLabelAr}</span>
           </div>
 
@@ -110,17 +104,17 @@ export function ZodiacCardsGrid({
                 className={`filter-chip${elementFilter === el ? " active" : ""}`}
                 onClick={() => setElementFilter(el)}
               >
-                {el === "الكل" ? "كل الأبراج (12)" : `أبراج ${el}ة`}
+                {el === "الكل" ? "الأبراج الـ 12" : `الأبراج الـ${el}ة`}
               </button>
             ))}
           </div>
         </div>
 
-        {/* 12 Rounded 3D Anime Zodiac Cards */}
+        {/* 12 Museum-Grade Sculpted 3D Medallion Zodiac Cards */}
         <div className="zodiac-anime-grid">
           {visibleSigns.map((sign) => {
             const h = activeHoroscopes.find((item) => item.signSlug === sign.slug) || activeHoroscopes[0];
-            const wc = wordCountMap[sign.slug] || 820;
+            const wc = wordCountMap[sign.slug] || 950;
 
             return (
               <Link
@@ -132,31 +126,24 @@ export function ZodiacCardsGrid({
                 <div className="zodiac-anime-top">
                   <img
                     src={assetPath(getZodiacImage(sign.slug))}
-                    alt={`أيقونة ${sign.fullNameAr} 3D Anime`}
+                    alt={`ميدالية ${sign.fullNameAr} 3D`}
                     className="zodiac-anime-avatar"
                     loading="lazy"
                   />
                   <div style={{ minWidth: 0 }}>
-                    <span className="tag-pill tag-pill-gold" style={{ fontSize: "0.68rem", marginBottom: "0.3rem" }}>
+                    <span className="eyebrow" style={{ fontSize: "0.7rem", marginBottom: "0.2rem" }}>
                       {sign.element} · {sign.rulingPlanetAr}
                     </span>
-                    <h3 className="font-serif" style={{ fontSize: "1.28rem", fontWeight: 800, lineHeight: 1.2 }}>
+                    <h3 className="font-serif" style={{ fontSize: "1.45rem", fontWeight: 700, lineHeight: 1.2 }}>
                       {sign.fullNameAr}
                     </h3>
-                    <div style={{ fontSize: "0.75rem", color: "var(--ink-muted)", marginTop: "0.15rem" }}>
+                    <div style={{ fontSize: "0.74rem", color: "var(--ink-muted)", marginTop: "0.15rem" }}>
                       {sign.dateRangeAr}
                     </div>
                   </div>
                 </div>
 
-                <p
-                  style={{
-                    fontSize: "0.86rem",
-                    fontWeight: 700,
-                    color: "var(--gold-bright)",
-                    lineHeight: 1.45,
-                  }}
-                >
+                <p style={{ fontSize: "0.88rem", fontWeight: 600, color: "var(--gold)", lineHeight: 1.45 }}>
                   «{h.headline}»
                 </p>
 
@@ -164,7 +151,7 @@ export function ZodiacCardsGrid({
                   style={{
                     fontSize: "0.82rem",
                     color: "var(--ink-secondary)",
-                    lineHeight: 1.65,
+                    lineHeight: 1.68,
                     display: "-webkit-box",
                     WebkitLineClamp: 2,
                     WebkitBoxOrient: "vertical",
@@ -174,7 +161,6 @@ export function ZodiacCardsGrid({
                   {h.generalText}
                 </p>
 
-                {/* Daily 4 Aspects Snapshot */}
                 <div className="zodiac-scores-row">
                   <div className="zodiac-score-pill">
                     <span>العمل</span>
@@ -195,10 +181,8 @@ export function ZodiacCardsGrid({
                 </div>
 
                 <div className="zodiac-card-cta">
-                  <span>
-                    اقرأ المقالة الكاملة ({wc} كلمة)
-                  </span>
-                  <ArrowLeft size={15} />
+                  <span>اقرأ المقالة الكاملة ({wc} كلمة)</span>
+                  <ArrowLeft size={14} />
                 </div>
                 <span style={{ fontSize: "0.68rem", color: "var(--ink-muted)", textAlign: "center" }}>
                   تحديث {activeDateLabel}

@@ -7,7 +7,7 @@ import type { CapacitorConfig } from "@capacitor/cli";
  */
 const config: CapacitorConfig = {
   appId: "com.abrag.app",
-  appName: "أبراج نت — Abrag.net",
+  appName: "أبراج — Abrag",
   webDir: "out",
   server: {
     androidScheme: "https",
@@ -16,11 +16,11 @@ const config: CapacitorConfig = {
   ios: {
     contentInset: "automatic",
     preferredContentMode: "mobile",
-    backgroundColor: "#040B1A",
+    backgroundColor: "#061224",
     scheme: "abrag",
   },
   android: {
-    backgroundColor: "#040B1A",
+    backgroundColor: "#061224",
     allowMixedContent: false,
     captureInput: true,
     webContentsDebuggingEnabled: false,
@@ -28,19 +28,19 @@ const config: CapacitorConfig = {
   plugins: {
     LocalNotifications: {
       smallIcon: "ic_stat_abrag",
-      iconColor: "#38BDF8",
+      iconColor: "#D4AF6A",
       sound: "default",
     },
     SplashScreen: {
       launchShowDuration: 1500,
       launchAutoHide: true,
-      backgroundColor: "#040B1A",
+      backgroundColor: "#061224",
       androidScaleType: "CENTER_CROP",
       showSpinner: false,
     },
     StatusBar: {
       style: "DARK",
-      backgroundColor: "#040B1A",
+      backgroundColor: "#061224",
     },
   },
 };

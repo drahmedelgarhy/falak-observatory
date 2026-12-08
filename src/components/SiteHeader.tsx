@@ -47,12 +47,12 @@ interface SearchHit {
 
 const NAV_ITEMS = [
   { href: "/", label: "حظك اليوم" },
-  { href: "/compatibility", label: "التوافق" },
+  { href: "/compatibility", label: "توافق الأبراج" },
   { href: "/astrologers", label: "علماء الأبراج" },
-  { href: "/coffee-reading", label: "الفنجان" },
+  { href: "/coffee-reading", label: "قراءة الفنجان" },
   { href: "/face-reading", label: "ملامح الوجه" },
   { href: "/palm-reading", label: "كف اليد" },
-  { href: "/articles", label: "مكتبة المقالات" },
+  { href: "/articles", label: "المجلة" },
 ];
 
 function runLocalSearch(q: string): SearchHit[] {
@@ -64,15 +64,15 @@ function runLocalSearch(q: string): SearchHit[] {
     if (normalizeArabic(`${s.fullNameAr} ${s.nameAr} ${s.element} صفات عيوب مميزات اسرار`).includes(normQ)) {
       results.push({
         type: "zodiac",
-        typeLabelAr: "حظك اليوم ومقالة كاملة",
-        titleAr: `${s.fullNameAr} — حظك اليوم وصفاته وعيوبه وأسراره`,
+        typeLabelAr: "بوابة البرج",
+        titleAr: `${s.fullNameAr} — حظك اليوم وصفاته الكاملة`,
         excerptAr: s.overviewAr,
         href: `/horoscope/${s.slug}`,
       });
     }
   }
   for (const ex of FAMOUS_ASTROLOGERS) {
-    if (normalizeArabic(`${ex.nameAr} ${ex.nameEn} ${ex.specialtyAr} علماء الابراج`).includes(normQ)) {
+    if (normalizeArabic(`${ex.nameAr} ${ex.nameEn} ${ex.specialtyAr}`).includes(normQ)) {
       results.push({
         type: "astrologer",
         typeLabelAr: "علماء الأبراج",
@@ -86,7 +86,7 @@ function runLocalSearch(q: string): SearchHit[] {
     if (normalizeArabic(`${d.titleAr} ${d.symbolAr} ${d.keywords.join(" ")}`).includes(normQ)) {
       results.push({
         type: "dream",
-        typeLabelAr: "موسوعة الرموز والأحلام",
+        typeLabelAr: "موسوعة الرموز",
         titleAr: d.titleAr,
         excerptAr: d.excerptAr,
         href: `/dreams/${d.slug}`,
@@ -97,7 +97,7 @@ function runLocalSearch(q: string): SearchHit[] {
     if (normalizeArabic(`${c.nameAr} ${c.keywords.join(" ")} ${c.summaryAr}`).includes(normQ)) {
       results.push({
         type: "coffee",
-        typeLabelAr: "قراءة الفنجان الترفيهية",
+        typeLabelAr: "رموز الفنجان",
         titleAr: `رمز ${c.nameAr} في قراءة الفنجان الترفيهية`,
         excerptAr: c.summaryAr,
         href: `/coffee-reading/${c.slug}`,
@@ -122,6 +122,8 @@ export function SiteHeader({
   lunar,
   gregorianDate,
   hijriDate,
+  mercuryTransit,
+  venusTransit,
   totalPages,
 }: SiteHeaderProps) {
   const pathname = usePathname();
@@ -178,24 +180,32 @@ export function SiteHeader({
 
   return (
     <>
-      {/* Top Royal Blue Status & Daily 10 PM Publishing Ribbon */}
+      {/* Live Astronomical Ephemeris Telemetry Bar (Restored Authentic v1 Style) */}
       <div className="telemetry-bar">
         <div className="container telemetry-inner">
           <div className="telemetry-group">
             <span className="telemetry-item">
-              <Sparkles size={13} style={{ color: "var(--gold)" }} />
+              <img src={assetPath("/images/lunar-macro.jpg")} alt="طور القمر اليوم" className="telemetry-moon-thumb" />
               <span>
-                <strong className="telemetry-gold">{BRAND_DOMAIN}</strong> · نصائح ترفيهية وعملية بدون أي تنبؤ مستقبلي
+                القمر في <strong className="telemetry-gold">{lunar.moonSignNameAr}</strong> ({lunar.moonDegree}°)
               </span>
             </span>
             <span className="telemetry-divider" />
             <span className="telemetry-item">
-              نشر تلقائي يومي الساعة <strong className="telemetry-gold">10:00 مساءً</strong> لأبراج اليوم التالي
+              {lunar.phaseNameAr} · إضاءة <strong className="telemetry-gold">{lunar.illuminationPct}%</strong>
             </span>
-            <span className="telemetry-divider" />
-            <span className="telemetry-item">
-              القمر: <strong className="telemetry-gold">{lunar.phaseNameAr}</strong>
-            </span>
+            {mercuryTransit && (
+              <>
+                <span className="telemetry-divider" />
+                <span className="telemetry-item">{mercuryTransit}</span>
+              </>
+            )}
+            {venusTransit && (
+              <>
+                <span className="telemetry-divider" />
+                <span className="telemetry-item">{venusTransit}</span>
+              </>
+            )}
           </div>
 
           <div className="telemetry-group">
@@ -207,25 +217,25 @@ export function SiteHeader({
               </>
             )}
             <span className="telemetry-divider" />
-            <Link href="/admin" className="telemetry-item" style={{ color: "var(--gold)", fontWeight: 700 }}>
-              <span>منشئ المقالات المجاني ({totalPages.toLocaleString("ar-EG")} صفحة)</span>
+            <Link href="/admin" className="telemetry-item" style={{ color: "var(--gold)" }}>
+              <span>الموسوعة الحية: {totalPages.toLocaleString("ar-EG")} صفحة</span>
             </Link>
           </div>
         </div>
       </div>
 
-      {/* Main Sapphire Masthead with Custom Iconic Abrag.net Logo */}
+      {/* Main Royal Sapphire Masthead */}
       <header className="masthead">
         <div className="container masthead-inner">
           <Link href="/" className="brand-mark" id="falak-brand-link">
             <img
               src={assetPath(ARTICLE_IMAGE_LIBRARY.brandLogo)}
-              alt="شعار أبراج نت — abrag.net"
+              alt="شعار أبراج — abrag.net"
               className="brand-logo-img"
             />
             <div>
               <span className="brand-wordmark">{BRAND_NAME_AR}</span>
-              <span className="brand-tagline">{BRAND_DOMAIN} · حظك اليوم والترفيه الذكي</span>
+              <span className="brand-tagline">{BRAND_DOMAIN} · المرصد العربي للأبراج</span>
             </div>
           </Link>
 
@@ -250,23 +260,29 @@ export function SiteHeader({
               id="global-search-btn"
               className="search-trigger"
               onClick={() => setSearchOpen(true)}
-              aria-label="بحث في أبراج نت"
+              aria-label="بحث في الموسوعة"
             >
-              <span style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem" }}>
-                <Search size={15} strokeWidth={1.8} />
-                <span className="search-trigger-label">ابحث عن برجك أو خبير أبراج...</span>
+              <span style={{ display: "inline-flex", alignItems: "center", gap: "0.45rem" }}>
+                <Search size={15} strokeWidth={1.6} />
+                <span className="search-trigger-label">ابحث في الأبراج...</span>
               </span>
               <span className="kbd-hint">Ctrl K</span>
             </button>
 
-            <Link
-              href="/profile"
-              id="profile-nav-btn"
-              className="icon-btn"
-              title="ملفي الشخصي"
-              aria-label="ملفي الشخصي"
+            <button
+              type="button"
+              id="theme-toggle-btn"
+              className="theme-pill-btn"
+              onClick={toggleTheme}
+              title={theme === "dark" ? "التبديل إلى النسخة النهارية (الأبيض والأزرق الملكي)" : "التبديل إلى النسخة الليلية (الأزرق الملكي)"}
+              aria-label="تبديل النسخة الليلية والنهارية"
             >
-              <User size={16} strokeWidth={1.8} />
+              {theme === "dark" ? <Sun size={15} strokeWidth={1.7} /> : <Moon size={15} strokeWidth={1.7} />}
+              <span className="theme-pill-label">{theme === "dark" ? "نهاري" : "أزرق ملكي"}</span>
+            </button>
+
+            <Link href="/profile" id="profile-nav-btn" className="icon-btn" title="ملفي الشخصي" aria-label="ملفي الشخصي">
+              <User size={16} strokeWidth={1.6} />
             </Link>
 
             <Link
@@ -277,7 +293,7 @@ export function SiteHeader({
               aria-label="أبراج VIP"
               style={{ color: "var(--gold)" }}
             >
-              <Crown size={16} strokeWidth={1.8} />
+              <Crown size={16} strokeWidth={1.6} />
             </Link>
 
             <button
@@ -285,31 +301,20 @@ export function SiteHeader({
               id="push-notify-btn"
               className="icon-btn"
               onClick={handleEnablePush}
-              title={`تفعيل تنبيه مقالة الغد الساعة 10 مساءً لـ ${pinnedSignObj?.fullNameAr || "برجك"}`}
+              title={`تنبيه الساعة 10 مساءً لـ ${pinnedSignObj?.fullNameAr || "برجك"}`}
               aria-label="تفعيل تنبيهات حظك اليوم"
             >
-              <Bell size={16} strokeWidth={1.8} />
-            </button>
-
-            <button
-              type="button"
-              id="theme-toggle-btn"
-              className="icon-btn"
-              onClick={toggleTheme}
-              title={theme === "dark" ? "الوضع النهاري الأزرق الفاتح" : "الوضع الليلي الأزرق الملكي"}
-              aria-label="تبديل المظهر"
-            >
-              {theme === "dark" ? <Sun size={16} strokeWidth={1.8} /> : <Moon size={16} strokeWidth={1.8} />}
+              <Bell size={16} strokeWidth={1.6} />
             </button>
 
             <Link
               href="/admin"
-              className="btn-primary btn-sm"
-              style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem" }}
+              className="btn-outline btn-sm"
+              style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}
               id="admin-console-link"
             >
-              <Sparkles size={14} strokeWidth={1.8} />
-              <span>منشئ المقالات</span>
+              <Sparkles size={14} strokeWidth={1.6} />
+              <span>مصنع المقالات</span>
             </Link>
           </div>
         </div>
@@ -325,11 +330,11 @@ export function SiteHeader({
             zIndex: 130,
             background: "var(--bg-elevated)",
             border: "1px solid var(--gold)",
-            borderRadius: "20px",
-            padding: "0.95rem 1.25rem",
-            fontSize: "0.86rem",
+            borderRadius: "14px",
+            padding: "0.85rem 1.25rem",
+            fontSize: "0.85rem",
             color: "var(--ink-primary)",
-            boxShadow: "var(--shadow-blue)",
+            boxShadow: "var(--shadow-elevated)",
             maxWidth: "360px",
           }}
         >
@@ -349,7 +354,7 @@ export function SiteHeader({
                 display: "flex",
                 alignItems: "center",
                 gap: "0.75rem",
-                padding: "1.1rem 1.35rem",
+                padding: "1rem 1.25rem",
                 borderBottom: "1px solid var(--hairline)",
               }}
             >
@@ -359,7 +364,7 @@ export function SiteHeader({
                 autoFocus
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="ابحث عن برج (الأسد، العقرب...)، ماغي فرح، توافق، أو رمز فنجان..."
+                placeholder="ابحث عن برج (الأسد، العقرب...)، ماغي فرح، توافق، أو رمز..."
                 style={{
                   flex: 1,
                   background: "transparent",
@@ -374,21 +379,16 @@ export function SiteHeader({
               </button>
             </div>
 
-            <div style={{ maxHeight: "420px", overflowY: "auto", padding: "1.1rem 1.35rem" }}>
+            <div style={{ maxHeight: "420px", overflowY: "auto", padding: "1rem 1.25rem" }}>
               {!query.trim() && (
                 <div>
-                  <p style={{ fontSize: "0.82rem", color: "var(--ink-muted)", marginBottom: "0.85rem" }}>
-                    الأكثر بحثاً اليوم على {BRAND_DOMAIN}:
+                  <p style={{ fontSize: "0.8rem", color: "var(--ink-muted)", marginBottom: "0.85rem" }}>
+                    عمليات البحث الأكثر تداولاً على {BRAND_DOMAIN}:
                   </p>
                   <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
-                    {["برج الأسد", "برج العقرب", "ماغي فرح", "كارمن شماس", "عبير فؤاد", "برج الميزان", "المفتاح", "البحر"].map(
+                    {["برج الأسد", "برج العقرب", "ماغي فرح", "كارمن شماس", "عبير فؤاد", "الميزان", "المفتاح", "البحر"].map(
                       (term) => (
-                        <button
-                          key={term}
-                          type="button"
-                          className="filter-chip"
-                          onClick={() => setQuery(term)}
-                        >
+                        <button key={term} type="button" className="filter-chip" onClick={() => setQuery(term)}>
                           {term}
                         </button>
                       )
@@ -399,30 +399,26 @@ export function SiteHeader({
 
               {loading && (
                 <p style={{ fontSize: "0.88rem", color: "var(--gold)", paddingBlock: "1rem" }}>
-                  جارٍ البحث في مكتبة {BRAND_NAME_AR}...
+                  جارٍ البحث في موسوعة {BRAND_NAME_AR}...
                 </p>
               )}
 
               {!loading && query.trim() && hits.length === 0 && (
                 <p style={{ fontSize: "0.88rem", color: "var(--ink-secondary)", paddingBlock: "1rem" }}>
-                  لم نجد تطابقاً مباشراً لـ «{query}». جرّب تصفح{" "}
-                  <Link href="/articles" onClick={() => setSearchOpen(false)} style={{ color: "var(--gold)", textDecoration: "underline" }}>
-                    مكتبة المقالات
-                  </Link>{" "}
-                  أو استوديوهات الترفيه.
+                  لم نجد تطابقاً مباشراً لـ «{query}».
                 </p>
               )}
 
               {!loading && hits.length > 0 && (
-                <div style={{ display: "flex", flexDirection: "column", gap: "0.45rem" }}>
+                <div style={{ display: "flex", flexDirection: "column", gap: "0.4rem" }}>
                   {hits.map((hit, idx) => (
                     <Link
                       key={`${hit.href}-${idx}`}
                       href={hit.href}
                       onClick={() => setSearchOpen(false)}
                       style={{
-                        padding: "0.85rem 1rem",
-                        borderRadius: "16px",
+                        padding: "0.8rem 1rem",
+                        borderRadius: "12px",
                         border: "1px solid var(--hairline)",
                         background: "var(--bg-surface)",
                         display: "block",
@@ -432,17 +428,7 @@ export function SiteHeader({
                         <strong style={{ fontSize: "0.95rem", color: "var(--ink-primary)" }}>{hit.titleAr}</strong>
                         <span className="tag-pill tag-pill-gold">{hit.typeLabelAr}</span>
                       </div>
-                      <p
-                        style={{
-                          fontSize: "0.82rem",
-                          color: "var(--ink-secondary)",
-                          marginTop: "0.25rem",
-                          display: "-webkit-box",
-                          WebkitLineClamp: 2,
-                          WebkitBoxOrient: "vertical",
-                          overflow: "hidden",
-                        }}
-                      >
+                      <p style={{ fontSize: "0.82rem", color: "var(--ink-secondary)", marginTop: "0.25rem" }}>
                         {hit.excerptAr}
                       </p>
                     </Link>
@@ -454,27 +440,27 @@ export function SiteHeader({
         </div>
       )}
 
-      {/* Native Mobile Bottom Navigation Bar */}
+      {/* Mobile Bottom Navigation Bar */}
       <nav className="mobile-tabbar" aria-label="شريط التطبيق السفلي">
         <div className="mobile-tabbar-inner">
           <Link href="/" className={`mobile-tab-item${pathname === "/" ? " active" : ""}`}>
-            <Home size={19} strokeWidth={1.7} />
-            <span>الأبراج</span>
+            <Home size={19} strokeWidth={1.6} />
+            <span>الرئيسية</span>
           </Link>
           <Link href="/face-reading" className={`mobile-tab-item${pathname.startsWith("/face-reading") ? " active" : ""}`}>
-            <Smile size={19} strokeWidth={1.7} />
+            <Smile size={19} strokeWidth={1.6} />
             <span>الوجه</span>
           </Link>
           <Link href="/palm-reading" className={`mobile-tab-item${pathname.startsWith("/palm-reading") ? " active" : ""}`}>
-            <Hand size={19} strokeWidth={1.7} />
+            <Hand size={19} strokeWidth={1.6} />
             <span>الكف</span>
           </Link>
           <Link href="/compatibility" className={`mobile-tab-item${pathname.startsWith("/compatibility") ? " active" : ""}`}>
-            <HeartHandshake size={19} strokeWidth={1.7} />
+            <HeartHandshake size={19} strokeWidth={1.6} />
             <span>التوافق</span>
           </Link>
           <Link href="/profile" className={`mobile-tab-item${pathname.startsWith("/profile") ? " active" : ""}`}>
-            <User size={19} strokeWidth={1.7} />
+            <User size={19} strokeWidth={1.6} />
             <span>ملفي</span>
           </Link>
         </div>

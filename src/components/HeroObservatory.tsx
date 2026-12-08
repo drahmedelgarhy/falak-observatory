@@ -148,33 +148,32 @@ export function HeroObservatory({
           <div className="hero-col hero-col-reading">
             <div>
               <div className="hero-sign-top">
-                <div style={{ display: "flex", alignItems: "center", gap: "0.9rem" }}>
+                <div style={{ display: "flex", alignItems: "center", gap: "0.95rem" }}>
                   <img
                     src={assetPath(getZodiacImage(activeSign.slug))}
-                    alt={`أيقونة ${activeSign.fullNameAr} 3D Anime`}
+                    alt={`ميدالية ${activeSign.fullNameAr} 3D`}
                     style={{
-                      width: "74px",
-                      height: "74px",
-                      borderRadius: "22px",
-                      objectFit: "cover",
-                      border: "2px solid var(--gold)",
-                      boxShadow: "0 10px 24px rgba(37, 99, 235, 0.35)",
+                      width: "76px",
+                      height: "76px",
+                      borderRadius: "50%",
+                      objectFit: "contain",
+                      filter: "drop-shadow(0 8px 18px rgba(4, 12, 32, 0.45))",
                       flexShrink: 0,
                     }}
                   />
                   <div>
                     <span className="eyebrow">
                       <span className="eyebrow-rule" />
-                      {userName ? `أهلاً يا ${userName} · ` : "دليل اليوم الترفيهي · "}
+                      {userName ? `أهلاً يا ${userName} · ` : "المرصد اليومي · "}
                       {gregorianDate}
                     </span>
-                    <h2 className="hero-title" style={{ margin: 0 }}>{activeSign.fullNameAr}</h2>
+                    <h1 className="hero-title" style={{ margin: 0 }}>{activeSign.fullNameAr}</h1>
                     <div className="hero-date-range">
                       <span>{activeSign.dateRangeAr}</span>
                       <span>·</span>
-                      <span>{activeSign.element}</span>
+                      <span>العنصر: {activeSign.element}</span>
                       <span>·</span>
-                      <span>0% تنبؤ مستقبلي</span>
+                      <span>الحاكم: {activeSign.rulingPlanetAr}</span>
                     </div>
                   </div>
                 </div>

@@ -111,14 +111,13 @@ export function SignDailyPortalClient({
           <div style={{ display: "flex", alignItems: "center", gap: "1.1rem", flexWrap: "wrap" }}>
             <img
               src={assetPath(getZodiacImage(sign.slug))}
-              alt={`أيقونة ${sign.fullNameAr} 3D Anime`}
+              alt={`ميدالية ${sign.fullNameAr} 3D`}
               style={{
-                width: "110px",
-                height: "110px",
-                borderRadius: "28px",
-                objectFit: "cover",
-                border: "2.5px solid var(--gold)",
-                boxShadow: "0 14px 32px rgba(37, 99, 235, 0.4)",
+                width: "104px",
+                height: "104px",
+                borderRadius: "50%",
+                objectFit: "contain",
+                filter: "drop-shadow(0 12px 24px rgba(4, 12, 32, 0.45))",
               }}
             />
             <div style={{ flex: 1, minWidth: "200px" }}>

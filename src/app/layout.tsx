@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Cairo, Tajawal } from "next/font/google";
+import { Amiri, IBM_Plex_Sans_Arabic } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -10,16 +10,16 @@ import { getArabicDates, getLunarTelemetry, getPlanetaryPositions } from "@/lib/
 import { getPlatformStats } from "@/lib/db";
 import { ARTICLE_IMAGE_LIBRARY, BRAND_DOMAIN, BRAND_NAME_AR, SITE_URL } from "@/lib/abrag-config";
 
-const cairo = Cairo({
+const amiri = Amiri({
   subsets: ["arabic", "latin"],
-  weight: ["500", "600", "700", "800", "900"],
+  weight: ["400", "700"],
   variable: "--font-serif",
   display: "swap",
 });
 
-const tajawal = Tajawal({
+const ibmPlexArabic = IBM_Plex_Sans_Arabic({
   subsets: ["arabic", "latin"],
-  weight: ["400", "500", "700", "800"],
+  weight: ["300", "400", "500", "600", "700"],
   variable: "--font-sans",
   display: "swap",
 });
@@ -27,14 +27,14 @@ const tajawal = Tajawal({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: `${BRAND_NAME_AR} (${BRAND_DOMAIN}) — حظك اليوم والأبراج اليومية وتوافق الأبراج والترفيه بدون تنبؤات مستقبلية`,
+    default: `${BRAND_NAME_AR} (${BRAND_DOMAIN}) — المرصد العربي للأبراج اليومية والنصائح القوية والترفيه`,
     template: `%s | ${BRAND_NAME_AR}`,
   },
   description:
-    "منصة وتطبيق أبراج نت (abrag.net): حظك اليوم ونصائح الأبراج اليومية المحدثة كل يوم الساعة 10 مساءً، صفات وعيوب ومميزات وأسرار الأبراج، أشهر علماء الأبراج، توافق الأبراج، واستوديوهات الفنجان وملامح الوجه وكف اليد الترفيهية بدون أي تنبؤ مستقبلي.",
+    "منصة وتطبيق أبراج (abrag.net): حظك اليوم والأبراج اليومية المحدثة كل يوم الساعة 10 مساءً، خريطة السماء اللحظية، صفات وعيوب ومميزات وأسرار الأبراج، أشهر علماء الأبراج، توافق الأبراج، واستوديوهات الفنجان وملامح الوجه وكف اليد الترفيهية بدون تنبؤات مستقبلية.",
   keywords: [
+    "أبراج",
     "abrag.net",
-    "أبراج نت",
     "حظك اليوم",
     "الأبراج اليومية",
     "توافق الأبراج",
@@ -42,23 +42,23 @@ export const metadata: Metadata = {
     "عيوب ومميزات الأبراج",
     "أسرار الأبراج",
     "علماء الأبراج المشهورين",
-    "قراءة الفنجان الترفيهية",
+    "قراءة الفنجان",
     "تحليل ملامح الوجه",
-    "قراءة الكف الترفيهية",
+    "قراءة الكف",
   ],
   openGraph: {
     type: "website",
     locale: "ar_AR",
     siteName: `${BRAND_NAME_AR} — ${BRAND_DOMAIN}`,
-    title: `${BRAND_NAME_AR} (${BRAND_DOMAIN}) — دليلك اليومي الترفيهي للأبراج والنصائح القوية`,
+    title: `${BRAND_NAME_AR} (${BRAND_DOMAIN}) — المرصد العربي للأبراج اليومية`,
     description:
-      "مقالات حظك اليوم الكاملة (+750 كلمة)، أيقونات الأبراج ثلاثية الأبعاد، صفات وعيوب وأسرار الأبراج، واستوديوهات الفنجان والوجه والكف الترفيهية.",
-    images: [{ url: ARTICLE_IMAGE_LIBRARY.dailyHoroscopeCover, width: 1200, height: 675, alt: "منصة وتطبيق أبراج نت" }],
+      "خريطة السماء اللحظية، حظك اليوم الصوتي والمكتوب (+945 كلمة)، صفات وأسرار الأبراج، وأشهر علماء الأبراج بدون تنبؤات مستقبلية.",
+    images: [{ url: ARTICLE_IMAGE_LIBRARY.dailyHoroscopeCover, width: 1200, height: 675, alt: "منصة أبراج" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: `${BRAND_NAME_AR} (${BRAND_DOMAIN}) — حظك اليوم والأبراج اليومية`,
-    description: "نصائح يومية قوية، توافق الأبراج، صفات وأسرار الشخصيات، واستوديوهات ترفيهية بلا تنبؤات مستقبلية.",
+    title: `${BRAND_NAME_AR} (${BRAND_DOMAIN}) — المرصد العربي للأبراج اليومية`,
+    description: "حظك اليوم، خريطة الكواكب اللحظية، توافق الأبراج، واستوديوهات ترفيهية بلا تنبؤات مستقبلية.",
   },
   alternates: {
     canonical: SITE_URL,
@@ -67,8 +67,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#040B1A" },
-    { media: "(prefers-color-scheme: light)", color: "#EDF5FF" },
+    { media: "(prefers-color-scheme: dark)", color: "#061224" },
+    { media: "(prefers-color-scheme: light)", color: "#0B276B" },
   ],
   width: "device-width",
   initialScale: 1,
@@ -86,8 +86,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   const websiteSchema = {
     "@context": "https://schema.org",
     "@type": "WebSite",
-    name: `${BRAND_NAME_AR} — ${BRAND_DOMAIN}`,
-    alternateName: "أبراج نت للأبراج اليومية والترفيه وتحليل الشخصية",
+    name: BRAND_NAME_AR,
+    alternateName: `أبراج — ${BRAND_DOMAIN}`,
     url: SITE_URL,
     inLanguage: "ar",
     potentialAction: {
@@ -111,7 +111,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       lang="ar"
       dir="rtl"
       data-theme="dark"
-      className={`${cairo.variable} ${tajawal.variable}`}
+      className={`${amiri.variable} ${ibmPlexArabic.variable}`}
       suppressHydrationWarning
     >
       <body>
@@ -123,7 +123,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             lunar={lunar}
             gregorianDate={dates.gregorian}
             hijriDate={dates.hijri}
-            mercuryTransit={mercury ? `عطارد في ${mercury.signNameAr}` : ""}
+            mercuryTransit={mercury ? `عطارد في ${mercury.signNameAr}${mercury.retrograde ? " (تراجع)" : ""}` : ""}
             venusTransit={venus ? `الزهرة في ${venus.signNameAr}` : ""}
             totalPages={stats.totalIndexablePages}
           />
