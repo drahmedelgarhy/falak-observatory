@@ -367,12 +367,38 @@ export async function run10PmNextDayPublisher(overrideTargetDateIso?: string): P
     }
   }
 
+  // 3. Publish 2 fresh general zodiac/compatibility/personality articles for the target date (= 15 total/day!)
+  const { getAutoPublishedGeneralArticles } = await import("./free-article-engine");
+  const todaysGeneral = getAutoPublishedGeneralArticles(targetDateIso).slice(0, 2);
+  for (const genArt of todaysGeneral) {
+    minWordCount = Math.min(minWordCount, genArt.wordCount);
+    const ok = insertGeneratedArticle({
+      slug: genArt.slug,
+      category: "zodiac",
+      subcategory: genArt.categoryLabelAr,
+      titleAr: genArt.titleAr,
+      metaTitle: genArt.metaTitle,
+      metaDescription: genArt.metaDescription,
+      excerptAr: genArt.quickAnswerAr,
+      bodySections: genArt.sections,
+      faqs: genArt.faqs,
+      tags: genArt.tags,
+      normalizedText: normalizeArabic(`${genArt.titleAr} ${genArt.tags.join(" ")}`),
+      provider: "free_10pm_scheduler",
+      status: "published",
+    });
+    if (ok) {
+      articlesPublished++;
+      slugs.push(genArt.slug);
+    }
+  }
+
   logAutomationRun(
     "next_day_10pm_publish",
     "free_10pm_scheduler",
     "success",
     articlesPublished,
-    `نشر الساعة 10 مساءً التلقائي ليوم ${roundup.dateArabic}: ${articlesPublished} مقالة (+${minWordCount} كلمة)`
+    `نشر الساعة 10 مساءً التلقائي ليوم ${roundup.dateArabic}: ${articlesPublished} مقالة (12 برج + 1 شاملة + 2 عامة، +${minWordCount} كلمة)`
   );
 
   return {

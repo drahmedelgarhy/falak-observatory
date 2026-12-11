@@ -221,10 +221,11 @@ export function StoryCardGenerator({ initialSign = "leo", dateIso }: { initialSi
       const ctx = canvas.getContext("2d");
       if (!ctx) return null;
 
-      // Resolve real loaded Next.js fonts
+      // Resolve real loaded Next.js Tajawal font matching elmuslim.app typography
       const rootStyle = typeof window !== "undefined" ? getComputedStyle(document.body) : null;
-      const serifFont = rootStyle?.getPropertyValue("--font-serif").trim() || "Amiri, Georgia, serif";
-      const sansFont = rootStyle?.getPropertyValue("--font-sans").trim() || "'IBM Plex Sans Arabic', sans-serif";
+      const bodyFamily = rootStyle?.fontFamily?.trim() || "'Tajawal', sans-serif";
+      const serifFont = bodyFamily;
+      const sansFont = bodyFamily;
       const theme = STORY_THEMES[cardTheme];
 
       // 1. MULTI-STOP LUXURY ROYAL BACKGROUND

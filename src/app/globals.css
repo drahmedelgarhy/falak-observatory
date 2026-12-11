@@ -107,8 +107,8 @@ html {
 body {
   background-color: var(--bg-canvas);
   color: var(--ink-primary);
-  font-family: var(--font-sans), "IBM Plex Sans Arabic", system-ui, -apple-system, sans-serif;
-  line-height: 1.75;
+  font-family: var(--font-sans), "Tajawal", -apple-system, BlinkMacSystemFont, sans-serif;
+  line-height: 1.72;
   overflow-x: hidden;
   transition: background-color 0.32s ease, color 0.32s ease;
 }
@@ -131,9 +131,16 @@ img {
   display: block;
 }
 
-/* Monumental Editorial Display Typography (Amiri) */
+/* Silky Modern Editorial Display Typography (elmuslim.app Tajawal stack) */
 .font-serif {
-  font-family: var(--font-serif), "Amiri", Georgia, serif;
+  font-family: var(--font-sans), "Tajawal", sans-serif;
+  letter-spacing: -0.012em;
+}
+
+.tabular,
+.brand-tagline {
+  font-family: var(--font-num), "Plus Jakarta Sans", var(--font-sans), sans-serif;
+  font-variant-numeric: tabular-nums;
 }
 
 .eyebrow {
@@ -1934,9 +1941,15 @@ img {
   white-space: nowrap;
 }
 .search-trigger {
-  min-width: 170px !important;
-  max-width: 200px;
-  padding-inline: 0.8rem !important;
+  min-width: 205px !important;
+  max-width: 240px;
+  padding-inline: 0.85rem !important;
+  white-space: nowrap;
+}
+.search-trigger-label,
+.kbd-hint {
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 .masthead-actions {
   gap: 0.45rem !important;

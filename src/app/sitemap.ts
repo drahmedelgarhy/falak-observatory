@@ -7,6 +7,10 @@ import { EDITORIAL_ARTICLES, getAll366BirthdaySlugs } from "@/data/articles";
 import { FAMOUS_ASTROLOGERS } from "@/data/astrologers";
 import { getGeneratedArticles } from "@/lib/db";
 import { SITE_URL } from "@/lib/abrag-config";
+import {
+  getAutoPublishedDailySignArticles,
+  getAutoPublishedGeneralArticles,
+} from "@/lib/free-article-engine";
 
 export const dynamic = "force-static";
 
@@ -38,6 +42,24 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified: now,
       changeFrequency: "daily",
       priority: 0.96,
+    });
+  }
+
+  // 12 Auto-Published Standalone Daily Sign Articles + 2 New General Zodiac Articles/Day (15 articles/day total)
+  for (const d of getAutoPublishedDailySignArticles()) {
+    entries.push({
+      url: `${baseUrl}/articles/${d.slug}`,
+      lastModified: now,
+      changeFrequency: "daily",
+      priority: 0.92,
+    });
+  }
+  for (const g of getAutoPublishedGeneralArticles()) {
+    entries.push({
+      url: `${baseUrl}/articles/${g.slug}`,
+      lastModified: new Date(g.dateIso),
+      changeFrequency: "monthly",
+      priority: 0.86,
     });
   }
 

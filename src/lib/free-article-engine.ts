@@ -19,6 +19,7 @@ import {
   BRAND_NAME_AR,
   countArabicWords,
   formatArabicFullDate,
+  getPublishingWindow,
   sanitizeZeroPrediction,
   verifyZeroPrediction,
 } from "@/lib/abrag-config";
@@ -601,3 +602,92 @@ export function buildFreeEvergreenArticle(topic: BlueprintTopic): GeneratedLongA
     publishedRuleAr: `مقالة مجانية حصرية — مكتبة الـ 5,000 مقالة (${BRAND_DOMAIN})`,
   };
 }
+
+export const AUTO_PUBLISH_EPOCH_ISO = "2026-12-08";
+export const DAILY_GENERAL_ARTICLES_PER_DAY = 2;
+
+function addDaysIso(baseIso: string, deltaDays: number): string {
+  const dt = new Date(`${baseIso}T12:00:00Z`);
+  dt.setUTCDate(dt.getUTCDate() + deltaDays);
+  return dt.toISOString().slice(0, 10);
+}
+
+function diffDaysIso(fromIso: string, toIso: string): number {
+  const a = new Date(`${fromIso}T12:00:00Z`).getTime();
+  const b = new Date(`${toIso}T12:00:00Z`).getTime();
+  return Math.max(0, Math.floor((b - a) / 86_400_000));
+}
+
+/**
+ * Returns all 12 dedicated daily zodiac articles (≥ 750 words each) for the active publishing date
+ * (automatically advances to Tomorrow every night at 10:00 PM Cairo time).
+ */
+export function getAutoPublishedDailySignArticles(overrideDateIso?: string): GeneratedLongArticle[] {
+  const targetDateIso = overrideDateIso || getPublishingWindow().activeHeadlineDateIso;
+  return ZODIAC_SIGNS.map((sign) => buildFullDailyZodiacArticle(sign.slug, targetDateIso));
+}
+
+/**
+ * Deterministic Drip General Magazine Publisher:
+ * Unlocks +2 brand-new permanent general astrology/zodiac articles (≥ 750 words each, 0% future prediction)
+ * EVERY single day since launch (2026-12-08) from the 5,000-topic blueprint.
+ * Combined with 12 daily sign articles + 1 daily roundup = EXACTLY 15 articles published automatically every day!
+ */
+export function getAutoPublishedGeneralArticles(
+  overrideDateIso?: string,
+  perDay = DAILY_GENERAL_ARTICLES_PER_DAY
+): GeneratedLongArticle[] {
+  const activeDateIso = overrideDateIso || getPublishingWindow().activeHeadlineDateIso;
+  const daysElapsed = diffDaysIso(AUTO_PUBLISH_EPOCH_ISO, activeDateIso);
+  // Safe cap for static GitHub Pages builds while growing cleanly by +2 articles/day (+730/year)
+  const unlockedCount = Math.min(365 * perDay, (daysElapsed + 1) * perDay);
+  const blueprint = build5000ArticleBlueprint(unlockedCount);
+
+  return blueprint
+    .map((topic, idx) => {
+      const dayOffset = Math.floor(idx / perDay);
+      const pubIso = addDaysIso(AUTO_PUBLISH_EPOCH_ISO, dayOffset);
+      const art = buildFreeEvergreenArticle(topic);
+      return {
+        ...art,
+        dateIso: pubIso,
+        dateArabic: formatArabicFullDate(pubIso),
+        publishedRuleAr: `نشر تلقائي يومي الساعة 10:00 مساءً · ${formatArabicFullDate(pubIso)} (${BRAND_DOMAIN})`,
+      };
+    })
+    .reverse();
+}
+
+/** Resolve any auto-published daily sign article OR unlocked general zodiac article by slug */
+export function getAutoPublishedArticleBySlug(slug: string): GeneratedLongArticle | null {
+  const dailyMatch = slug.match(/^daily-([a-z]+)-(\d{4}-\d{2}-\d{2})$/);
+  if (dailyMatch) {
+    const [, signSlug, dateIso] = dailyMatch;
+    if (getSignBySlug(signSlug)) {
+      return buildFullDailyZodiacArticle(signSlug, dateIso);
+    }
+  }
+
+  const generalList = getAutoPublishedGeneralArticles();
+  const foundGeneral = generalList.find((a) => a.slug === slug);
+  if (foundGeneral) return foundGeneral;
+
+  return null;
+}
+
+export function getDailyAutoPublishingStats(overrideDateIso?: string) {
+  const win = getPublishingWindow();
+  const activeDateIso = overrideDateIso || win.activeHeadlineDateIso;
+  const generalPublished = getAutoPublishedGeneralArticles(activeDateIso);
+  return {
+    activeDateIso,
+    activeDateArabic: formatArabicFullDate(activeDateIso),
+    dailySignArticlesPerDay: 12,
+    dailyRoundupPerDay: 1,
+    dailyGeneralPerDay: DAILY_GENERAL_ARTICLES_PER_DAY,
+    totalArticlesPerDay: 12 + 1 + DAILY_GENERAL_ARTICLES_PER_DAY,
+    totalGeneralPublishedToDate: generalPublished.length,
+    totalBlueprintCapacity: 5000,
+  };
+}
+

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Amiri, IBM_Plex_Sans_Arabic } from "next/font/google";
+import { Plus_Jakarta_Sans, Tajawal } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -10,17 +10,17 @@ import { getArabicDates, getLunarTelemetry, getPlanetaryPositions } from "@/lib/
 import { getPlatformStats } from "@/lib/db";
 import { ARTICLE_IMAGE_LIBRARY, BRAND_DOMAIN, BRAND_NAME_AR, SITE_URL } from "@/lib/abrag-config";
 
-const amiri = Amiri({
+const tajawal = Tajawal({
   subsets: ["arabic", "latin"],
-  weight: ["400", "700"],
-  variable: "--font-serif",
+  weight: ["400", "500", "700", "800"],
+  variable: "--font-sans",
   display: "swap",
 });
 
-const ibmPlexArabic = IBM_Plex_Sans_Arabic({
-  subsets: ["arabic", "latin"],
-  weight: ["300", "400", "500", "600", "700"],
-  variable: "--font-sans",
+const plusJakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+  variable: "--font-num",
   display: "swap",
 });
 
@@ -111,7 +111,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       lang="ar"
       dir="rtl"
       data-theme="dark"
-      className={`${amiri.variable} ${ibmPlexArabic.variable}`}
+      className={`${tajawal.variable} ${plusJakarta.variable}`}
       suppressHydrationWarning
     >
       <body>
