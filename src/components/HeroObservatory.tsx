@@ -76,7 +76,7 @@ export function HeroObservatory({
   gregorianDate,
   dateIso,
 }: HeroObservatoryProps) {
-  const { pinnedSign, setPinnedSign } = useFalakTheme();
+  const { theme, pinnedSign, setPinnedSign } = useFalakTheme();
   const [selectedSlug, setSelectedSlug] = useState<string>("leo");
   const [userName, setUserName] = useState<string>("");
   const [periodTab, setPeriodTab] = useState<"daily" | "weekly" | "monthly" | "yearly">("daily");
@@ -150,14 +150,17 @@ export function HeroObservatory({
               <div className="hero-sign-top">
                 <div style={{ display: "flex", alignItems: "center", gap: "0.95rem" }}>
                   <img
-                    src={assetPath(getZodiacImage(activeSign.slug))}
+                    src={assetPath(getZodiacImage(activeSign.slug, theme))}
                     alt={`ميدالية ${activeSign.fullNameAr} 3D`}
                     style={{
                       width: "76px",
                       height: "76px",
                       borderRadius: "50%",
                       objectFit: "contain",
-                      filter: "drop-shadow(0 8px 18px rgba(4, 12, 32, 0.45))",
+                      filter:
+                        theme === "obsidian"
+                          ? "drop-shadow(0 10px 20px rgba(0, 0, 0, 0.72))"
+                          : "drop-shadow(0 8px 18px rgba(4, 12, 32, 0.45))",
                       flexShrink: 0,
                     }}
                   />
@@ -445,7 +448,7 @@ export function HeroObservatory({
                   }}
                 >
                   <img
-                    src={assetPath(getZodiacImage(sign.slug))}
+                    src={assetPath(getZodiacImage(sign.slug, theme))}
                     alt={sign.fullNameAr}
                     className="zodiac-mini-avatar"
                     loading="lazy"

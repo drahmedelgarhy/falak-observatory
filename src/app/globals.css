@@ -88,6 +88,49 @@
   color-scheme: light;
 }
 
+/* Classic Matte Obsidian & 3D Carved 24K Gold Edition (Concept 4) */
+[data-theme="obsidian"] {
+  --bg-canvas: #090a0d;
+  --bg-surface: #111318;
+  --bg-elevated: #171a21;
+  --bg-glass: rgba(9, 10, 13, 0.94);
+  --bg-subtle: rgba(212, 175, 106, 0.055);
+
+  --ink-primary: #f6f1e6;
+  --ink-secondary: #beb6a6;
+  --ink-muted: #8a8274;
+
+  /* Sculpted 24K Bullion Gold on Deep Matte Black Obsidian */
+  --gold: #d4af6a;
+  --gold-bright: #ebd096;
+  --gold-dim: #9c7b3e;
+  --gold-soft: rgba(212, 175, 106, 0.11);
+  --gold-hover: rgba(212, 175, 106, 0.21);
+
+  --blue-royal: #1d2028;
+  --blue-deep: #0b0c10;
+  --blue-cyan: #d4af6a;
+  --blue-glow: rgba(212, 175, 106, 0.14);
+
+  --hairline: rgba(212, 175, 106, 0.16);
+  --hairline-strong: rgba(212, 175, 106, 0.42);
+  --hairline-muted: rgba(246, 241, 230, 0.08);
+
+  --emerald: #52a47d;
+  --terracotta: #c87461;
+
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-card: 18px;
+  --radius-lg: 22px;
+  --radius-pill: 9999px;
+
+  --shadow-elevated: 0 24px 64px rgba(0, 0, 0, 0.74);
+  --shadow-blue: 0 12px 34px rgba(0, 0, 0, 0.56);
+  --hero-vignette: radial-gradient(ellipse 68% 55% at 50% 40%, rgba(212, 175, 106, 0.08), transparent 72%);
+  color-scheme: dark;
+}
+
 /* Reset & Base Typography */
 *,
 *::before,
@@ -2439,5 +2482,311 @@ img {
     top: 62px;
   }
 }
+
+/* ==========================================================================
+   TRI-THEME LUXURY SWITCHER (ROYAL SAPPHIRE | OBSIDIAN & 3D GOLD | DAYLIGHT)
+   ========================================================================== */
+.theme-switcher-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 36px;
+  padding: 3px;
+  border-radius: 9999px;
+  border: 1px solid var(--hairline-strong);
+  background: var(--bg-surface);
+  flex-shrink: 0;
+}
+
+[data-theme="light"] .masthead .theme-switcher-pill {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.24);
+}
+
+.theme-swatch-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.36rem;
+  height: 28px;
+  padding: 0 5px;
+  border-radius: 9999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-secondary);
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.theme-swatch-btn:hover {
+  background: var(--gold-soft);
+  color: var(--ink-primary);
+}
+
+.theme-swatch-btn.active {
+  padding-inline: 0.45rem 0.65rem;
+  background: var(--gold-soft);
+  border-color: var(--gold);
+  color: var(--ink-primary);
+}
+
+[data-theme="light"] .masthead .theme-swatch-btn {
+  color: #dce7fa;
+}
+
+[data-theme="light"] .masthead .theme-swatch-btn.active {
+  background: rgba(212, 175, 106, 0.24);
+  border-color: #e8cb92;
+  color: #ffffff;
+}
+
+.theme-swatch-label {
+  display: none;
+  line-height: 1;
+}
+
+.theme-swatch-btn.active .theme-swatch-label {
+  display: inline;
+}
+
+.theme-orb {
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: inline-block;
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.28);
+}
+
+.theme-orb-royal {
+  background: linear-gradient(135deg, #061430 0%, #1644a8 65%, #d4af6a 100%);
+  border-color: rgba(212, 175, 106, 0.65);
+}
+
+.theme-orb-obsidian {
+  background: linear-gradient(135deg, #07080b 0%, #1c1f27 55%, #d4af6a 100%);
+  border-color: #d4af6a;
+}
+
+.theme-orb-daylight {
+  background: linear-gradient(135deg, #ffffff 0%, #dbe8fc 62%, #0b276b 100%);
+  border-color: rgba(18, 62, 156, 0.55);
+}
+
+/* Keep desktop masthead airy with 3-theme pill (0px horizontal overflow on 1440px & 1366px) */
+@media (max-width: 1520px) {
+  .brand-tagline-col {
+    display: none;
+  }
+}
+
+.masthead-inner {
+  gap: 0.65rem !important;
+}
+
+.nav-links {
+  gap: 0.78rem !important;
+}
+
+.search-trigger {
+  min-width: 156px !important;
+  max-width: 192px;
+  padding-inline: 0.72rem !important;
+}
+
+@media (max-width: 1360px) {
+  .search-trigger {
+    min-width: 38px !important;
+    width: 38px !important;
+    padding-inline: 0 !important;
+    justify-content: center !important;
+  }
+  .search-trigger-label,
+  .kbd-hint {
+    display: none !important;
+  }
+}
+
+@media (max-width: 900px) {
+  .theme-switcher-pill {
+    height: 34px;
+    padding: 3px;
+    gap: 2px;
+  }
+  .theme-swatch-btn,
+  .theme-swatch-btn.active {
+    height: 26px;
+    padding: 0 4px !important;
+  }
+  .theme-swatch-btn.active .theme-swatch-label {
+    display: none !important;
+  }
+  .theme-orb {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .arch-tab {
+    padding: 0.5rem 0.35rem;
+    font-size: 0.73rem;
+  }
+}
+
+/* ==========================================================================
+   OBSIDIAN & 3D CARVED 24K GOLD EDITION ([data-theme="obsidian"] — CONCEPT 4)
+   Pure Matte Black Onyx Surfaces | Burnished 24K Gold Hairlines | Zero Blue
+   ========================================================================== */
+[data-theme="obsidian"] .telemetry-bar {
+  background: #060709;
+  color: #b7afa0;
+  border-bottom: 1px solid rgba(212, 175, 106, 0.16);
+}
+
+[data-theme="obsidian"] .telemetry-bar .telemetry-gold,
+[data-theme="obsidian"] .telemetry-bar a {
+  color: #e4c17a !important;
+}
+
+[data-theme="obsidian"] .masthead {
+  background: rgba(9, 10, 13, 0.94);
+  border-bottom: 1px solid rgba(212, 175, 106, 0.22);
+}
+
+[data-theme="obsidian"] .masthead .search-trigger,
+[data-theme="obsidian"] .masthead .icon-btn,
+[data-theme="obsidian"] .masthead .theme-switcher-pill {
+  background: #12141a;
+  border-color: rgba(212, 175, 106, 0.24);
+}
+
+[data-theme="obsidian"] .masthead .search-trigger:hover,
+[data-theme="obsidian"] .masthead .icon-btn:hover {
+  background: #1a1d25;
+  border-color: rgba(212, 175, 106, 0.62);
+  color: #f6f1e6;
+}
+
+[data-theme="obsidian"] .masthead .btn-outline {
+  background: rgba(212, 175, 106, 0.12) !important;
+  border-color: rgba(212, 175, 106, 0.45) !important;
+  color: #f5e6c4 !important;
+}
+
+[data-theme="obsidian"] .brand-emblem-3d-img,
+[data-theme="obsidian"] .brand-wordmark-3d-img,
+[data-theme="obsidian"] .brand-emblem-3d-footer,
+[data-theme="obsidian"] .brand-wordmark-3d-footer {
+  filter: drop-shadow(0 5px 14px rgba(0, 0, 0, 0.8));
+}
+
+[data-theme="obsidian"] .hero-grid {
+  background: linear-gradient(180deg, #12141a 0%, #0b0c10 100%) !important;
+  border-color: rgba(212, 175, 106, 0.34) !important;
+  box-shadow: 0 28px 68px rgba(0, 0, 0, 0.78);
+}
+
+[data-theme="obsidian"] .editorial-pane,
+[data-theme="obsidian"] .hairline-cell {
+  background: #111318 !important;
+  border-color: rgba(212, 175, 106, 0.16) !important;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.46);
+}
+
+[data-theme="obsidian"] .editorial-pane:hover,
+[data-theme="obsidian"] .hairline-cell:hover {
+  border-color: rgba(212, 175, 106, 0.42) !important;
+}
+
+[data-theme="obsidian"] .zodiac-anime-card {
+  background: linear-gradient(180deg, #14171e 0%, #0e1015 100%);
+  border-color: rgba(212, 175, 106, 0.18);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.56);
+}
+
+[data-theme="obsidian"] .zodiac-anime-card:hover {
+  border-color: #d4af6a;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(212, 175, 106, 0.24);
+}
+
+[data-theme="obsidian"] .zodiac-anime-avatar {
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.78));
+}
+
+[data-theme="obsidian"] .zodiac-mini-avatar {
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.72));
+}
+
+[data-theme="obsidian"] .btn-primary,
+[data-theme="obsidian"] .filter-chip.active,
+[data-theme="obsidian"] .arch-tab.active,
+[data-theme="obsidian"] .zodiac-anime-card:hover .zodiac-card-cta {
+  background: linear-gradient(135deg, #d4af6a 0%, #e7c885 100%) !important;
+  color: #090a0d !important;
+  border-color: #e7c885 !important;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5);
+}
+
+[data-theme="obsidian"] .mobile-tabbar {
+  background: rgba(11, 12, 16, 0.96);
+  border-top: 1px solid rgba(212, 175, 106, 0.24);
+  box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.65);
+}
+
+[data-theme="obsidian"] .mobile-tab-item {
+  color: #8a8274;
+}
+
+[data-theme="obsidian"] .mobile-tab-item.active,
+[data-theme="obsidian"] .mobile-tab-item:hover {
+  color: #e7c885;
+}
+
+[data-theme="obsidian"] .wheel-glass-stage {
+  background: radial-gradient(
+    circle at 32% 24%,
+    rgba(255, 244, 214, 0.11) 0%,
+    rgba(24, 26, 33, 0.86) 44%,
+    rgba(7, 8, 11, 0.97) 100%
+  );
+  border: 1.5px solid rgba(212, 175, 106, 0.36);
+  box-shadow:
+    0 26px 60px rgba(0, 0, 0, 0.82),
+    0 0 0 1px rgba(212, 175, 106, 0.24),
+    inset 0 2px 5px rgba(246, 232, 198, 0.22),
+    inset 0 -16px 34px rgba(0, 0, 0, 0.72);
+}
+
+[data-theme="obsidian"] .wheel-glass-stage:hover {
+  box-shadow:
+    0 30px 68px rgba(0, 0, 0, 0.88),
+    0 0 0 1.5px rgba(212, 175, 106, 0.54),
+    inset 0 2px 6px rgba(246, 232, 198, 0.28),
+    inset 0 -16px 34px rgba(0, 0, 0, 0.68);
+}
+
+[data-theme="obsidian"] .wheel-glass-bezel {
+  background: conic-gradient(
+    from 215deg,
+    rgba(248, 229, 186, 0.56) 0deg,
+    rgba(212, 175, 106, 0.52) 65deg,
+    rgba(56, 45, 24, 0.22) 145deg,
+    rgba(248, 229, 186, 0.42) 225deg,
+    rgba(212, 175, 106, 0.55) 305deg,
+    rgba(248, 229, 186, 0.56) 360deg
+  );
+}
+
+[data-theme="obsidian"] .encyclopedia-glass-badge {
+  background: radial-gradient(circle at 30% 25%, rgba(248, 229, 186, 0.14), rgba(14, 16, 21, 0.86));
+  border-color: rgba(212, 175, 106, 0.44);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.72), inset 0 2px 4px rgba(248, 229, 186, 0.18);
+}
+
 
 

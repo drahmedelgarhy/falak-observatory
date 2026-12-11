@@ -5,6 +5,7 @@ import { Pause, Play } from "lucide-react";
 import { PlanetPosition } from "@/lib/astronomy";
 import { ZODIAC_SIGNS, getZodiacGlassImage } from "@/data/zodiac";
 import { assetPath } from "@/lib/asset-path";
+import { useFalakTheme } from "./ThemeProvider";
 
 interface AstronomicalWheelProps {
   planets: PlanetPosition[];
@@ -36,6 +37,8 @@ function describeArcSector(
 }
 
 export function AstronomicalWheel({ planets, activeSignSlug, onSelectSign }: AstronomicalWheelProps) {
+  const { theme } = useFalakTheme();
+  const isObsidian = theme === "obsidian";
   const [hoveredPlanet, setHoveredPlanet] = useState<PlanetPosition | null>(null);
   const [hoveredSignSlug, setHoveredSignSlug] = useState<string | null>(null);
   const [isSpinPaused, setIsSpinPaused] = useState(false);
@@ -77,65 +80,109 @@ export function AstronomicalWheel({ planets, activeSignSlug, onSelectSign }: Ast
           aria-label="الدائرة الفلكية الزجاجية ثلاثية الأبعاد للأبراج الاثني عشر"
         >
           <defs>
-            {/* Optical Glass Surface Radial Gradient */}
+            {/* Optical Glass Surface Radial Gradient (Smoked Obsidian-Gold or Royal Sapphire) */}
             <radialGradient id="glassDialBody" cx="35%" cy="28%" r="72%">
-              <stop offset="0%" stopColor="#ffffff" stopOpacity="0.22" />
-              <stop offset="32%" stopColor="#60a5fa" stopOpacity="0.11" />
-              <stop offset="72%" stopColor="#0e2a63" stopOpacity="0.22" />
-              <stop offset="100%" stopColor="#041028" stopOpacity="0.34" />
+              {isObsidian ? (
+                <>
+                  <stop offset="0%" stopColor="#fff6de" stopOpacity="0.12" />
+                  <stop offset="30%" stopColor="#d4af6a" stopOpacity="0.06" />
+                  <stop offset="70%" stopColor="#14161c" stopOpacity="0.82" />
+                  <stop offset="100%" stopColor="#08090c" stopOpacity="0.96" />
+                </>
+              ) : (
+                <>
+                  <stop offset="0%" stopColor="#ffffff" stopOpacity="0.22" />
+                  <stop offset="32%" stopColor="#60a5fa" stopOpacity="0.11" />
+                  <stop offset="72%" stopColor="#0e2a63" stopOpacity="0.22" />
+                  <stop offset="100%" stopColor="#041028" stopOpacity="0.34" />
+                </>
+              )}
             </radialGradient>
 
             {/* Crystal Inner Chamber Depth */}
             <radialGradient id="glassInnerChamber" cx="42%" cy="35%" r="65%">
-              <stop offset="0%" stopColor="var(--gold)" stopOpacity="0.18" />
-              <stop offset="55%" stopColor="#3b82f6" stopOpacity="0.06" />
-              <stop offset="100%" stopColor="#061635" stopOpacity="0.22" />
+              {isObsidian ? (
+                <>
+                  <stop offset="0%" stopColor="var(--gold)" stopOpacity="0.16" />
+                  <stop offset="55%" stopColor="#171920" stopOpacity="0.62" />
+                  <stop offset="100%" stopColor="#07080b" stopOpacity="0.92" />
+                </>
+              ) : (
+                <>
+                  <stop offset="0%" stopColor="var(--gold)" stopOpacity="0.18" />
+                  <stop offset="55%" stopColor="#3b82f6" stopOpacity="0.06" />
+                  <stop offset="100%" stopColor="#061635" stopOpacity="0.22" />
+                </>
+              )}
             </radialGradient>
 
             {/* Curved Domed Watch Crystal Specular Glare */}
             <linearGradient id="glassDomeSheen" x1="15%" y1="5%" x2="72%" y2="70%">
-              <stop offset="0%" stopColor="#ffffff" stopOpacity="0.34" />
-              <stop offset="28%" stopColor="#dbeafe" stopOpacity="0.10" />
-              <stop offset="55%" stopColor="#ffffff" stopOpacity="0" />
-              <stop offset="100%" stopColor="#ffffff" stopOpacity="0.06" />
+              {isObsidian ? (
+                <>
+                  <stop offset="0%" stopColor="#fff5dc" stopOpacity="0.18" />
+                  <stop offset="28%" stopColor="#d4af6a" stopOpacity="0.06" />
+                  <stop offset="55%" stopColor="#ffffff" stopOpacity="0" />
+                  <stop offset="100%" stopColor="#d4af6a" stopOpacity="0.04" />
+                </>
+              ) : (
+                <>
+                  <stop offset="0%" stopColor="#ffffff" stopOpacity="0.34" />
+                  <stop offset="28%" stopColor="#dbeafe" stopOpacity="0.10" />
+                  <stop offset="55%" stopColor="#ffffff" stopOpacity="0" />
+                  <stop offset="100%" stopColor="#ffffff" stopOpacity="0.06" />
+                </>
+              )}
             </linearGradient>
 
             {/* Beveled Outer Crystal Rim Gradient */}
             <linearGradient id="glassRimBevel" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#ffffff" stopOpacity="0.72" />
-              <stop offset="26%" stopColor="var(--gold)" stopOpacity="0.58" />
-              <stop offset="55%" stopColor="#93c5fd" stopOpacity="0.32" />
-              <stop offset="82%" stopColor="var(--gold)" stopOpacity="0.65" />
-              <stop offset="100%" stopColor="#ffffff" stopOpacity="0.55" />
+              {isObsidian ? (
+                <>
+                  <stop offset="0%" stopColor="#f5dfb0" stopOpacity="0.78" />
+                  <stop offset="26%" stopColor="#d4af6a" stopOpacity="0.72" />
+                  <stop offset="55%" stopColor="#5e4921" stopOpacity="0.45" />
+                  <stop offset="82%" stopColor="#ebd096" stopOpacity="0.76" />
+                  <stop offset="100%" stopColor="#d4af6a" stopOpacity="0.58" />
+                </>
+              ) : (
+                <>
+                  <stop offset="0%" stopColor="#ffffff" stopOpacity="0.72" />
+                  <stop offset="26%" stopColor="var(--gold)" stopOpacity="0.58" />
+                  <stop offset="55%" stopColor="#93c5fd" stopOpacity="0.32" />
+                  <stop offset="82%" stopColor="var(--gold)" stopOpacity="0.65" />
+                  <stop offset="100%" stopColor="#ffffff" stopOpacity="0.55" />
+                </>
+              )}
             </linearGradient>
 
             {/* Active Crystal Wedge Gradient */}
             <radialGradient id="activeCrystalWedge" cx="50%" cy="50%" r="60%">
-              <stop offset="0%" stopColor="var(--gold)" stopOpacity="0.34" />
-              <stop offset="100%" stopColor="var(--gold)" stopOpacity="0.12" />
+              <stop offset="0%" stopColor="var(--gold)" stopOpacity={isObsidian ? "0.38" : "0.34"} />
+              <stop offset="100%" stopColor="var(--gold)" stopOpacity={isObsidian ? "0.14" : "0.12"} />
             </radialGradient>
 
             {/* 3D Crystal Cabochon Center Jewel */}
             <radialGradient id="centerCrystalCore" cx="35%" cy="28%" r="70%">
-              <stop offset="0%" stopColor="#ffffff" stopOpacity="0.35" />
-              <stop offset="26%" stopColor="var(--bg-elevated)" stopOpacity="0.92" />
-              <stop offset="100%" stopColor="var(--bg-canvas)" stopOpacity="0.98" />
+              <stop offset="0%" stopColor={isObsidian ? "#f5e3be" : "#ffffff"} stopOpacity={isObsidian ? "0.22" : "0.35"} />
+              <stop offset="26%" stopColor="var(--bg-elevated)" stopOpacity="0.95" />
+              <stop offset="100%" stopColor="var(--bg-canvas)" stopOpacity="0.99" />
             </radialGradient>
 
             {/* 3D Glass Planet Orb Gradient */}
             <radialGradient id="glassPlanetOrb" cx="32%" cy="28%" r="68%">
-              <stop offset="0%" stopColor="#ffffff" stopOpacity="0.55" />
-              <stop offset="35%" stopColor="var(--bg-elevated)" stopOpacity="0.92" />
-              <stop offset="100%" stopColor="var(--bg-canvas)" stopOpacity="0.98" />
+              <stop offset="0%" stopColor={isObsidian ? "#f5e3be" : "#ffffff"} stopOpacity={isObsidian ? "0.36" : "0.55"} />
+              <stop offset="35%" stopColor="var(--bg-elevated)" stopOpacity="0.94" />
+              <stop offset="100%" stopColor="var(--bg-canvas)" stopOpacity="0.99" />
             </radialGradient>
 
             {/* Soft 3D Glass Drop Shadow for Medallions */}
             <filter id="crystalMedallionShadow" x="-30%" y="-30%" width="160%" height="160%">
-              <feDropShadow dx="0" dy="3" stdDeviation="3.2" floodColor="#02081a" floodOpacity="0.55" />
+              <feDropShadow dx="0" dy="3" stdDeviation="3.2" floodColor={isObsidian ? "#000000" : "#02081a"} floodOpacity={isObsidian ? "0.75" : "0.55"} />
             </filter>
 
             <filter id="activeCrystalGlow" x="-40%" y="-40%" width="180%" height="180%">
-              <feDropShadow dx="0" dy="0" stdDeviation="4.5" floodColor="#d4af6a" floodOpacity="0.72" />
+              <feDropShadow dx="0" dy="0" stdDeviation="4.5" floodColor="#d4af6a" floodOpacity="0.78" />
             </filter>
 
             {/* Circular Clip Path centered at (0,0) for counter-rotating 3D glass medallions */}
@@ -146,7 +193,7 @@ export function AstronomicalWheel({ planets, activeSignSlug, onSelectSign }: Ast
 
           {/* Base Frosted Optical Glass Disc */}
           <circle cx={cx} cy={cy} r="234" fill="url(#glassDialBody)" stroke="url(#glassRimBevel)" strokeWidth="2.4" />
-          <circle cx={cx} cy={cy} r="228" fill="none" stroke="rgba(255, 255, 255, 0.24)" strokeWidth="0.9" />
+          <circle cx={cx} cy={cy} r="228" fill="none" stroke={isObsidian ? "rgba(212, 175, 106, 0.24)" : "rgba(255, 255, 255, 0.24)"} strokeWidth="0.9" />
 
           {/* SLOWLY ROTATING 3D CRYSTAL ZODIAC RING */}
           <g className="wheel-orbit-spin">
@@ -197,9 +244,19 @@ export function AstronomicalWheel({ planets, activeSignSlug, onSelectSign }: Ast
                   {/* Translucent Frosted Glass Sector */}
                   <path
                     d={describeArcSector(cx, cy, 130, 215, start, end)}
-                    fill={isActive ? "url(#activeCrystalWedge)" : isHovered ? "rgba(255, 255, 255, 0.08)" : "rgba(255, 255, 255, 0.025)"}
-                    stroke={isActive ? "var(--gold)" : "rgba(255, 255, 255, 0.22)"}
-                    strokeOpacity={isActive ? 0.95 : 0.55}
+                    fill={
+                      isActive
+                        ? "url(#activeCrystalWedge)"
+                        : isHovered
+                        ? isObsidian
+                          ? "rgba(212, 175, 106, 0.11)"
+                          : "rgba(255, 255, 255, 0.08)"
+                        : isObsidian
+                        ? "rgba(212, 175, 106, 0.025)"
+                        : "rgba(255, 255, 255, 0.025)"
+                    }
+                    stroke={isActive ? "var(--gold)" : isObsidian ? "rgba(212, 175, 106, 0.28)" : "rgba(255, 255, 255, 0.22)"}
+                    strokeOpacity={isActive ? 0.95 : 0.62}
                     strokeWidth={isActive ? 1.45 : 0.7}
                   />
 
@@ -220,7 +277,7 @@ export function AstronomicalWheel({ planets, activeSignSlug, onSelectSign }: Ast
                           paintOrder: "stroke",
                           stroke: "var(--bg-canvas)",
                           strokeWidth: "2.4px",
-                          strokeOpacity: 0.35,
+                          strokeOpacity: 0.45,
                         }}
                       >
                         {sign.nameAr}
@@ -239,13 +296,13 @@ export function AstronomicalWheel({ planets, activeSignSlug, onSelectSign }: Ast
                         cx="0"
                         cy="0"
                         r={isActive || isHovered ? 21.5 : 20}
-                        fill="rgba(255, 255, 255, 0.14)"
-                        stroke={isActive ? "var(--gold-bright)" : "rgba(255, 255, 255, 0.55)"}
+                        fill={isObsidian ? "rgba(212, 175, 106, 0.14)" : "rgba(255, 255, 255, 0.14)"}
+                        stroke={isActive ? "var(--gold-bright)" : isObsidian ? "rgba(212, 175, 106, 0.62)" : "rgba(255, 255, 255, 0.55)"}
                         strokeWidth={isActive ? 1.6 : 0.95}
                       />
-                      {/* Genuine 3D Optical Glass Medallion Asset */}
+                      {/* Genuine 3D Optical Glass / Obsidian-Gold Medallion Asset */}
                       <image
-                        href={assetPath(getZodiacGlassImage(sign.slug))}
+                        href={assetPath(getZodiacGlassImage(sign.slug, theme))}
                         x={isActive || isHovered ? -20 : -19}
                         y={isActive || isHovered ? -20 : -19}
                         width={isActive || isHovered ? 40 : 38}
@@ -260,8 +317,8 @@ export function AstronomicalWheel({ planets, activeSignSlug, onSelectSign }: Ast
                         rx="9"
                         ry="4.2"
                         transform="rotate(-24)"
-                        fill="#ffffff"
-                        fillOpacity="0.22"
+                        fill={isObsidian ? "#fff3d1" : "#ffffff"}
+                        fillOpacity={isObsidian ? "0.16" : "0.22"}
                         pointerEvents="none"
                       />
                     </g>
@@ -280,9 +337,9 @@ export function AstronomicalWheel({ planets, activeSignSlug, onSelectSign }: Ast
             stroke="url(#glassRimBevel)"
             strokeWidth="1.5"
           />
-          <circle cx={cx} cy={cy} r="106" fill="none" stroke="rgba(255, 255, 255, 0.18)" strokeWidth="0.85" strokeDasharray="3 4" />
-          <circle cx={cx} cy={cy} r="72" fill="none" stroke="rgba(255, 255, 255, 0.14)" strokeWidth="0.75" />
-          <circle cx={cx} cy={cy} r="42" fill="none" stroke="var(--gold)" strokeOpacity="0.45" strokeWidth="0.95" />
+          <circle cx={cx} cy={cy} r="106" fill="none" stroke={isObsidian ? "rgba(212, 175, 106, 0.24)" : "rgba(255, 255, 255, 0.18)"} strokeWidth="0.85" strokeDasharray="3 4" />
+          <circle cx={cx} cy={cy} r="72" fill="none" stroke={isObsidian ? "rgba(212, 175, 106, 0.18)" : "rgba(255, 255, 255, 0.14)"} strokeWidth="0.75" />
+          <circle cx={cx} cy={cy} r="42" fill="none" stroke="var(--gold)" strokeOpacity="0.48" strokeWidth="0.95" />
 
           {/* Harmonic Crystal Aspect Chords */}
           {aspectLines.map((line, i) => (

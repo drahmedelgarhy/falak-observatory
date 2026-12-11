@@ -8,6 +8,7 @@ import { GeneratedLongArticle } from "@/lib/free-article-engine";
 import { assetPath } from "@/lib/asset-path";
 import { triggerHaptic } from "@/lib/native-bridge";
 import { BookmarkButton } from "./BookmarkButton";
+import { useFalakTheme } from "./ThemeProvider";
 
 interface SignDailyPortalClientProps {
   sign: ZodiacSign;
@@ -28,6 +29,7 @@ export function SignDailyPortalClient({
   defaultTomorrow,
   nextPublishLabelAr,
 }: SignDailyPortalClientProps) {
+  const { theme } = useFalakTheme();
   const [dayMode, setDayMode] = useState<"today" | "tomorrow">(defaultTomorrow ? "tomorrow" : "today");
 
   useEffect(() => {
@@ -105,19 +107,22 @@ export function SignDailyPortalClient({
         <p className="quick-answer-text">{article.quickAnswerAr}</p>
       </div>
 
-      {/* Interactive Daily Sign Dashboard (3D Anime Avatar + Live Daily Scores) */}
+      {/* Interactive Daily Sign Dashboard (3D Sculpted Medallion + Live Daily Scores) */}
       <div className="editorial-split-2" style={{ marginTop: "1.25rem" }}>
         <div className="editorial-pane">
           <div style={{ display: "flex", alignItems: "center", gap: "1.1rem", flexWrap: "wrap" }}>
             <img
-              src={assetPath(getZodiacImage(sign.slug))}
+              src={assetPath(getZodiacImage(sign.slug, theme))}
               alt={`ميدالية ${sign.fullNameAr} 3D`}
               style={{
                 width: "104px",
                 height: "104px",
                 borderRadius: "50%",
                 objectFit: "contain",
-                filter: "drop-shadow(0 12px 24px rgba(4, 12, 32, 0.45))",
+                filter:
+                  theme === "obsidian"
+                    ? "drop-shadow(0 12px 24px rgba(0, 0, 0, 0.72))"
+                    : "drop-shadow(0 12px 24px rgba(4, 12, 32, 0.45))",
               }}
             />
             <div style={{ flex: 1, minWidth: "200px" }}>

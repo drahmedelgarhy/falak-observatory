@@ -2,34 +2,60 @@
 
 import React, { createContext, useContext, useEffect, useState } from "react";
 
-type Theme = "dark" | "light";
+export type Theme = "dark" | "light" | "obsidian";
 
 interface ThemeContextValue {
   theme: Theme;
+  setTheme: (next: Theme) => void;
   toggleTheme: () => void;
   pinnedSign: string;
   setPinnedSign: (slug: string) => void;
 }
 
+const THEME_META_COLORS: Record<Theme, string> = {
+  dark: "#061224",
+  obsidian: "#090a0d",
+  light: "#0b276b",
+};
+
+const THEME_ORDER: Theme[] = ["dark", "obsidian", "light"];
+
 const ThemeContext = createContext<ThemeContextValue>({
   theme: "dark",
+  setTheme: () => {},
   toggleTheme: () => {},
   pinnedSign: "leo",
   setPinnedSign: () => {},
 });
 
+function applyThemeToDocument(next: Theme) {
+  if (typeof document === "undefined") return;
+  document.documentElement.setAttribute("data-theme", next);
+  try {
+    let meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    if (!meta) {
+      meta = document.createElement("meta");
+      meta.name = "theme-color";
+      document.head.appendChild(meta);
+    }
+    meta.content = THEME_META_COLORS[next];
+  } catch {
+    // ignore DOM errors
+  }
+}
+
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setTheme] = useState<Theme>("dark");
+  const [theme, setThemeState] = useState<Theme>("dark");
   const [pinnedSign, setPinnedSignState] = useState<string>("leo");
 
   useEffect(() => {
     try {
       const savedTheme = localStorage.getItem("falak_theme") as Theme | null;
-      if (savedTheme === "light" || savedTheme === "dark") {
-        setTheme(savedTheme);
-        document.documentElement.setAttribute("data-theme", savedTheme);
+      if (savedTheme === "light" || savedTheme === "dark" || savedTheme === "obsidian") {
+        setThemeState(savedTheme);
+        applyThemeToDocument(savedTheme);
       } else {
-        document.documentElement.setAttribute("data-theme", "dark");
+        applyThemeToDocument("dark");
       }
       const savedSign = localStorage.getItem("falak_pinned_sign");
       if (savedSign) setPinnedSignState(savedSign);
@@ -38,10 +64,21 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
+  const setTheme = (next: Theme) => {
+    setThemeState(next);
+    applyThemeToDocument(next);
+    try {
+      localStorage.setItem("falak_theme", next);
+    } catch {
+      // ignore
+    }
+  };
+
   const toggleTheme = () => {
-    setTheme((prev) => {
-      const next: Theme = prev === "dark" ? "light" : "dark";
-      document.documentElement.setAttribute("data-theme", next);
+    setThemeState((prev) => {
+      const idx = THEME_ORDER.indexOf(prev);
+      const next: Theme = THEME_ORDER[(idx + 1) % THEME_ORDER.length];
+      applyThemeToDocument(next);
       try {
         localStorage.setItem("falak_theme", next);
       } catch {
@@ -61,7 +98,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <ThemeContext.Provider value={{ theme, toggleTheme, pinnedSign, setPinnedSign }}>
+    <ThemeContext.Provider value={{ theme, setTheme, toggleTheme, pinnedSign, setPinnedSign }}>
       {children}
     </ThemeContext.Provider>
   );

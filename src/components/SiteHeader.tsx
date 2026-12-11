@@ -9,11 +9,9 @@ import {
   Hand,
   HeartHandshake,
   Home,
-  Moon,
   Search,
   Smile,
   Sparkles,
-  Sun,
   User,
   X,
 } from "lucide-react";
@@ -127,7 +125,7 @@ export function SiteHeader({
   totalPages,
 }: SiteHeaderProps) {
   const pathname = usePathname();
-  const { theme, toggleTheme, pinnedSign } = useFalakTheme();
+  const { theme, setTheme, pinnedSign } = useFalakTheme();
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [hits, setHits] = useState<SearchHit[]>([]);
@@ -274,17 +272,52 @@ export function SiteHeader({
               <span className="kbd-hint">Ctrl K</span>
             </button>
 
-            <button
-              type="button"
+            <div
               id="theme-toggle-btn"
-              className="theme-pill-btn"
-              onClick={toggleTheme}
-              title={theme === "dark" ? "التبديل إلى النسخة النهارية (الأبيض والأزرق الملكي)" : "التبديل إلى النسخة الليلية (الأزرق الملكي)"}
-              aria-label="تبديل النسخة الليلية والنهارية"
+              className="theme-switcher-pill"
+              role="radiogroup"
+              aria-label="اختيار نسق الموقع"
             >
-              {theme === "dark" ? <Sun size={15} strokeWidth={1.7} /> : <Moon size={15} strokeWidth={1.7} />}
-              <span className="theme-pill-label">{theme === "dark" ? "نهاري" : "أزرق ملكي"}</span>
-            </button>
+              <button
+                type="button"
+                id="theme-btn-dark"
+                role="radio"
+                aria-checked={theme === "dark"}
+                className={`theme-swatch-btn${theme === "dark" ? " active" : ""}`}
+                onClick={() => setTheme("dark")}
+                title="النسخة الملكية (الأزرق الملكي والذهب)"
+                aria-label="نسخة الأزرق الملكي"
+              >
+                <span className="theme-orb theme-orb-royal" aria-hidden="true" />
+                <span className="theme-swatch-label">ملكي</span>
+              </button>
+              <button
+                type="button"
+                id="theme-btn-obsidian"
+                role="radio"
+                aria-checked={theme === "obsidian"}
+                className={`theme-swatch-btn${theme === "obsidian" ? " active" : ""}`}
+                onClick={() => setTheme("obsidian")}
+                title="نسخة الأوبسيديان الكلاسيكي والذهب المنحوت 3D"
+                aria-label="نسخة الأوبسيديان والذهب"
+              >
+                <span className="theme-orb theme-orb-obsidian" aria-hidden="true" />
+                <span className="theme-swatch-label">أوبسيديان</span>
+              </button>
+              <button
+                type="button"
+                id="theme-btn-light"
+                role="radio"
+                aria-checked={theme === "light"}
+                className={`theme-swatch-btn${theme === "light" ? " active" : ""}`}
+                onClick={() => setTheme("light")}
+                title="النسخة النهارية (اللؤلؤي والأزرق الملكي)"
+                aria-label="النسخة النهارية"
+              >
+                <span className="theme-orb theme-orb-daylight" aria-hidden="true" />
+                <span className="theme-swatch-label">نهاري</span>
+              </button>
+            </div>
 
             <Link href="/profile" id="profile-nav-btn" className="icon-btn" title="ملفي الشخصي" aria-label="ملفي الشخصي">
               <User size={16} strokeWidth={1.6} />

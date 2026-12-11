@@ -114,6 +114,13 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       className={`${tajawal.variable} ${plusJakarta.variable}`}
       suppressHydrationWarning
     >
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var t=localStorage.getItem('falak_theme');if(t==='dark'||t==='light'||t==='obsidian'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}})();`,
+          }}
+        />
+      </head>
       <body>
         <JsonLd data={websiteSchema} />
         <JsonLd data={orgSchema} />

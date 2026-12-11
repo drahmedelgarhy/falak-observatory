@@ -5,8 +5,9 @@ import { Check, Copy, Download, Share2, Sparkles, User } from "lucide-react";
 import { ZODIAC_SIGNS, buildDailyHoroscope, getSignBySlug, type ZodiacElement } from "@/data/zodiac";
 import { ARTICLE_IMAGE_LIBRARY, BRAND_DOMAIN, BRAND_NAME_AR, formatArabicFullDate } from "@/lib/abrag-config";
 import { assetPath } from "@/lib/asset-path";
+import { useFalakTheme } from "./ThemeProvider";
 
-type StoryThemeId = "royal-night" | "royal-cobalt" | "royal-pearl";
+type StoryThemeId = "royal-night" | "obsidian-gold" | "royal-cobalt" | "royal-pearl";
 type StoryModeId = "daily" | "quote" | "identity";
 
 interface ThemePalette {
@@ -24,12 +25,13 @@ interface ThemePalette {
   pillFill: string;
   ringTrack: string;
   isLight: boolean;
+  isObsidian?: boolean;
 }
 
 const STORY_THEMES: Record<StoryThemeId, ThemePalette> = {
   "royal-night": {
     id: "royal-night",
-    labelAr: "الأزرق الملكي الليلي × ذهب 24K",
+    labelAr: "الأزرق الملكي × ذهب 24K",
     swatch: "linear-gradient(135deg, #040D22 0%, #0D2D72 60%, #D4AF6A 100%)",
     bgStops: ["#030918", "#07183B", "#0E2F72"],
     gold: "#E4BE6D",
@@ -43,9 +45,26 @@ const STORY_THEMES: Record<StoryThemeId, ThemePalette> = {
     ringTrack: "rgba(182, 208, 250, 0.16)",
     isLight: false,
   },
+  "obsidian-gold": {
+    id: "obsidian-gold",
+    labelAr: "الأوبسيديان × الذهب المنحوت 3D",
+    swatch: "linear-gradient(135deg, #07080B 0%, #171A21 56%, #D4AF6A 100%)",
+    bgStops: ["#07080B", "#0D0F14", "#151820"],
+    gold: "#D4AF6A",
+    goldLight: "#F3D999",
+    goldDark: "#9A7734",
+    ink: "#F6F1E6",
+    inkMuted: "#BEB5A3",
+    glassFill: "rgba(17, 19, 24, 0.78)",
+    glassBorder: "rgba(212, 175, 106, 0.44)",
+    pillFill: "rgba(23, 26, 33, 0.85)",
+    ringTrack: "rgba(212, 175, 106, 0.16)",
+    isLight: false,
+    isObsidian: true,
+  },
   "royal-cobalt": {
     id: "royal-cobalt",
-    labelAr: "الكوبالت الملكي المضيء × الماس",
+    labelAr: "الكوبالت المضيء × الماس",
     swatch: "linear-gradient(135deg, #0B276B 0%, #1953D4 65%, #8EE8FF 100%)",
     bgStops: ["#071A4B", "#0E338C", "#184EC7"],
     gold: "#F2CF7E",
@@ -61,7 +80,7 @@ const STORY_THEMES: Record<StoryThemeId, ThemePalette> = {
   },
   "royal-pearl": {
     id: "royal-pearl",
-    labelAr: "اللؤلؤي النهاري × الأزرق الملكي",
+    labelAr: "اللؤلؤي النهاري × الملكي",
     swatch: "linear-gradient(135deg, #FFFFFF 0%, #E7F0FD 58%, #0B276B 100%)",
     bgStops: ["#FFFFFF", "#F2F6FD", "#E2ECFB"],
     gold: "#B8882C",
@@ -162,6 +181,7 @@ function wrapArabicLines(ctx: CanvasRenderingContext2D, text: string, maxWidth: 
 }
 
 export function StoryCardGenerator({ initialSign = "leo", dateIso }: { initialSign?: string; dateIso: string }) {
+  const { theme: siteTheme } = useFalakTheme();
   const [signSlug, setSignSlug] = useState(initialSign);
   const [cardTheme, setCardTheme] = useState<StoryThemeId>("royal-night");
   const [cardMode, setCardMode] = useState<StoryModeId>("daily");
@@ -172,6 +192,13 @@ export function StoryCardGenerator({ initialSign = "leo", dateIso }: { initialSi
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const imgCacheRef = useRef<Map<string, HTMLImageElement | null>>(new Map());
+
+  // Sync story card palette smoothly when user switches global site theme
+  useEffect(() => {
+    if (siteTheme === "obsidian") setCardTheme("obsidian-gold");
+    else if (siteTheme === "light") setCardTheme("royal-pearl");
+    else setCardTheme("royal-night");
+  }, [siteTheme]);
 
   // Sync ?sign=... from homepage or sign page CTA automatically
   useEffect(() => {
@@ -208,10 +235,15 @@ export function StoryCardGenerator({ initialSign = "leo", dateIso }: { initialSi
         await document.fonts.ready;
       }
 
+      const medallionPath =
+        cardTheme === "obsidian-gold"
+          ? `/images/zodiac-obsidian/${sign.slug}.webp`
+          : `/images/zodiac-glass/${sign.slug}.webp`;
+
       const [emblemImg, wordmarkImg, zodiacGlassImg] = await Promise.all([
         getCachedImage(ARTICLE_IMAGE_LIBRARY.brandEmblemGlass),
         getCachedImage(ARTICLE_IMAGE_LIBRARY.brandWordmarkGlass),
-        getCachedImage(`/images/zodiac-glass/${sign.slug}.webp`),
+        getCachedImage(medallionPath),
       ]);
 
       const W = 1080;
@@ -228,7 +260,7 @@ export function StoryCardGenerator({ initialSign = "leo", dateIso }: { initialSi
       const sansFont = bodyFamily;
       const theme = STORY_THEMES[cardTheme];
 
-      // 1. MULTI-STOP LUXURY ROYAL BACKGROUND
+      // 1. MULTI-STOP LUXURY ROYAL / OBSIDIAN BACKGROUND
       const bgGrad = ctx.createLinearGradient(0, 0, W, H);
       bgGrad.addColorStop(0, theme.bgStops[0]);
       bgGrad.addColorStop(0.52, theme.bgStops[1]);
@@ -239,8 +271,18 @@ export function StoryCardGenerator({ initialSign = "leo", dateIso }: { initialSi
       // Subtle top cosmic spotlight + element-colored 3D medallion aura
       const auraCenterY = cardMode === "daily" ? 512 : 538;
       const auraGrad = ctx.createRadialGradient(540, auraCenterY, 40, 540, auraCenterY, 460);
-      auraGrad.addColorStop(0, getElementAura(sign.element, theme.isLight));
-      auraGrad.addColorStop(0.55, theme.isLight ? "rgba(11, 39, 107, 0.06)" : "rgba(38, 118, 255, 0.14)");
+      auraGrad.addColorStop(
+        0,
+        theme.isObsidian ? "rgba(212, 175, 106, 0.24)" : getElementAura(sign.element, theme.isLight)
+      );
+      auraGrad.addColorStop(
+        0.55,
+        theme.isObsidian
+          ? "rgba(212, 175, 106, 0.08)"
+          : theme.isLight
+          ? "rgba(11, 39, 107, 0.06)"
+          : "rgba(38, 118, 255, 0.14)"
+      );
       auraGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
       ctx.fillStyle = auraGrad;
       ctx.fillRect(0, 0, W, H);
@@ -823,12 +865,12 @@ export function StoryCardGenerator({ initialSign = "leo", dateIso }: { initialSi
           </div>
         </div>
 
-        {/* 3 Official Brand Theme Swatches */}
+        {/* 4 Official Brand Theme Swatches (Including Obsidian & 3D Gold) */}
         <div>
           <span style={{ display: "block", fontSize: "0.78rem", color: "var(--ink-muted)", marginBottom: "0.45rem" }}>
-            ألوان وهوية البطاقة (متطابقة مع ألوان الموقع)
+            ألوان وهوية البطاقة (متطابقة مع نسخ الموقع الثلاث)
           </span>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: "0.6rem" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "0.6rem" }}>
             {(Object.values(STORY_THEMES) as ThemePalette[]).map((t) => {
               const active = cardTheme === t.id;
               return (

@@ -584,11 +584,17 @@ export function getSignSecrets(slug: string): string[] {
   return ZODIAC_SECRETS[slug] || ZODIAC_SECRETS.leo;
 }
 
-export function getZodiacImage(slug: string): string {
+export function getZodiacImage(slug: string, theme?: string): string {
+  if (theme === "obsidian") {
+    return `/images/zodiac-obsidian/${slug}.webp`;
+  }
   return `/images/zodiac/${slug}.webp`;
 }
 
-export function getZodiacGlassImage(slug: string): string {
+export function getZodiacGlassImage(slug: string, theme?: string): string {
+  if (theme === "obsidian") {
+    return `/images/zodiac-obsidian-glass/${slug}.webp`;
+  }
   return `/images/zodiac-glass/${slug}.webp`;
 }
 

@@ -6,6 +6,7 @@ import { ArrowLeft, Calendar, Clock, Sparkles } from "lucide-react";
 import { DailyHoroscopeRecord, ZODIAC_SIGNS, ZodiacElement, getZodiacImage } from "@/data/zodiac";
 import { assetPath } from "@/lib/asset-path";
 import { triggerHaptic } from "@/lib/native-bridge";
+import { useFalakTheme } from "./ThemeProvider";
 
 interface ZodiacCardsGridProps {
   todayDateArabic: string;
@@ -26,6 +27,7 @@ export function ZodiacCardsGrid({
   nextPublishLabelAr,
   wordCountMap,
 }: ZodiacCardsGridProps) {
+  const { theme } = useFalakTheme();
   const [dayMode, setDayMode] = useState<"today" | "tomorrow">(isTomorrowPublished ? "tomorrow" : "today");
   const [elementFilter, setElementFilter] = useState<"الكل" | ZodiacElement>("الكل");
 
@@ -125,7 +127,7 @@ export function ZodiacCardsGrid({
               >
                 <div className="zodiac-anime-top">
                   <img
-                    src={assetPath(getZodiacImage(sign.slug))}
+                    src={assetPath(getZodiacImage(sign.slug, theme))}
                     alt={`ميدالية ${sign.fullNameAr} 3D`}
                     className="zodiac-anime-avatar"
                     loading="lazy"
