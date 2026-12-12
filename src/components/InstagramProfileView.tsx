@@ -6,10 +6,12 @@ import {
   Bookmark,
   Camera,
   CheckCircle2,
+  ExternalLink,
   Film,
   Grid3x3,
   Heart,
   HeartHandshake,
+  Link2,
   MessageCircle,
   Play,
   Plus,
@@ -27,6 +29,7 @@ import {
   CommunityMember,
   CommunityPost,
   FriendRequestRecord,
+  ProfileLink,
   getCommunityMemberHref,
   getCommunityPostHref,
 } from "@/data/community-seed";
@@ -42,6 +45,7 @@ import {
   loadSavedPostIds,
   removeFriend,
   sendFriendRequest,
+  syncFromFirestore,
   toggleLikePost,
   uploadProfileAvatar,
 } from "@/lib/community-store";
@@ -81,9 +85,10 @@ export function InstagramProfileView({ targetUsername }: InstagramProfileViewPro
   const [avatarBusy, setAvatarBusy] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
-  // Edit profile form
+  // Edit profile form (Avatar, Display Name, Bio, Clickable Links, Sun/Rising Sign)
   const [editName, setEditName] = useState("");
   const [editBio, setEditBio] = useState("");
+  const [editLinks, setEditLinks] = useState<ProfileLink[]>([]);
   const [editSign, setEditSign] = useState("leo");
   const [editRising, setEditRising] = useState("libra");
 
@@ -104,6 +109,7 @@ export function InstagramProfileView({ targetUsername }: InstagramProfileViewPro
 
   useEffect(() => {
     syncAll();
+    void syncFromFirestore();
     window.addEventListener("abrag:community-updated", syncAll);
     window.addEventListener("abrag:journal-updated", syncAll);
     window.addEventListener("abrag:bookmarks-updated", syncAll);
@@ -165,7 +171,8 @@ export function InstagramProfileView({ targetUsername }: InstagramProfileViewPro
   const openEdit = () => {
     if (!profileMember) return;
     setEditName(profileMember.displayName);
-    setEditBio(profileMember.bio);
+    setEditBio(profileMember.bio || "");
+    setEditLinks(profileMember.links && profileMember.links.length > 0 ? [...profileMember.links] : []);
     setEditSign(profileMember.signSlug);
     setEditRising(profileMember.risingSignSlug);
     setEditModalOpen(true);
@@ -175,7 +182,8 @@ export function InstagramProfileView({ targetUsername }: InstagramProfileViewPro
     e.preventDefault();
     await updateProfile({
       displayName: editName.trim() || profileMember?.displayName || "عضو أبراج",
-      bio: editBio.trim(),
+      bio: editBio.trim().slice(0, 300),
+      links: editLinks,
       signSlug: editSign,
       risingSignSlug: editRising,
     });
@@ -432,10 +440,44 @@ export function InstagramProfileView({ targetUsername }: InstagramProfileViewPro
             )}
           </div>
 
-          {/* Arabic Bio */}
-          <p style={{ fontSize: "0.94rem", color: "var(--ink-secondary)", lineHeight: 1.75, maxWidth: "60ch" }}>
-            {profileMember.bio}
-          </p>
+          {/* Bio */}
+          {profileMember.bio ? (
+            <p
+              style={{
+                fontSize: "0.94rem",
+                color: "var(--ink-secondary)",
+                lineHeight: 1.75,
+                maxWidth: "60ch",
+                whiteSpace: "pre-line",
+                margin: 0,
+              }}
+            >
+              {profileMember.bio}
+            </p>
+          ) : isOwnProfile ? (
+            <button type="button" className="profile-inline-add-btn" onClick={openEdit}>
+              + أضف نبذة تعريفية (بايو) وروابط لبروفايلك
+            </button>
+          ) : null}
+
+          {/* Clickable Profile Links (Website, YouTube, Instagram, etc.) */}
+          {profileMember.links && profileMember.links.length > 0 && (
+            <div className="profile-links-row" aria-label="روابط البروفايل">
+              {profileMember.links.map((lk, i) => (
+                <a
+                  key={`${lk.url}-${i}`}
+                  href={lk.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="profile-link-chip"
+                >
+                  <Link2 size={13} />
+                  <span>{lk.label}</span>
+                  <ExternalLink size={11} style={{ opacity: 0.7 }} />
+                </a>
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
@@ -780,28 +822,153 @@ export function InstagramProfileView({ targetUsername }: InstagramProfileViewPro
         </div>
       )}
 
-      {/* EDIT PROFILE MODAL */}
+      {/* EDIT PROFILE MODAL (Avatar + Name + Bio + Clickable Links + Signs) */}
       {editModalOpen && (
         <div className="modal-backdrop" onClick={() => setEditModalOpen(false)}>
-          <div className="modal-panel" onClick={(e) => e.stopPropagation()} style={{ maxWidth: "480px", padding: "1.5rem" }}>
+          <div
+            className="modal-panel"
+            onClick={(e) => e.stopPropagation()}
+            style={{ maxWidth: "520px", maxHeight: "90vh", overflowY: "auto", padding: "1.5rem" }}
+          >
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem" }}>
-              <h2 className="font-serif" style={{ fontSize: "1.4rem" }}>تعديل الملف الشخصي</h2>
+              <h2 className="font-serif" style={{ fontSize: "1.4rem", margin: 0 }}>تعديل الملف الشخصي</h2>
               <button type="button" className="icon-btn" onClick={() => setEditModalOpen(false)} aria-label="إغلاق">
                 <X size={16} />
               </button>
             </div>
-            <form onSubmit={handleSaveProfile} style={{ display: "flex", flexDirection: "column", gap: "0.85rem" }}>
-              <div>
-                <label style={{ display: "block", fontSize: "0.8rem", color: "var(--ink-muted)", marginBottom: "0.3rem" }}>الاسم الظاهر</label>
-                <input type="text" className="arch-input" value={editName} onChange={(e) => setEditName(e.target.value)} required />
+
+            <form onSubmit={handleSaveProfile} style={{ display: "flex", flexDirection: "column", gap: "0.95rem" }}>
+              {/* 1. Avatar Change Row */}
+              <div className="profile-edit-avatar-row">
+                <ResolvedImage
+                  src={profileMember.avatarUrl}
+                  alt={profileMember.displayName}
+                  className="profile-edit-avatar-preview"
+                />
+                <div style={{ flex: 1 }}>
+                  <strong style={{ display: "block", fontSize: "0.9rem" }}>{profileMember.displayName}</strong>
+                  <span style={{ fontSize: "0.75rem", color: "var(--ink-muted)" }} dir="ltr">
+                    @{profileMember.username}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  className="btn-outline btn-sm"
+                  onClick={() => avatarInputRef.current?.click()}
+                  disabled={avatarBusy}
+                >
+                  <Camera size={14} />
+                  <span>{avatarBusy ? "جارٍ الرفع..." : "تغيير الصورة"}</span>
+                </button>
               </div>
+
+              {/* 2. Display Name */}
               <div>
-                <label style={{ display: "block", fontSize: "0.8rem", color: "var(--ink-muted)", marginBottom: "0.3rem" }}>النبذة التعريفية (Bio)</label>
-                <textarea rows={3} className="arch-input" value={editBio} onChange={(e) => setEditBio(e.target.value)} />
+                <label htmlFor="edit-profile-name" style={{ display: "block", fontSize: "0.8rem", fontWeight: 700, color: "var(--ink-secondary)", marginBottom: "0.3rem" }}>
+                  الاسم
+                </label>
+                <input
+                  id="edit-profile-name"
+                  type="text"
+                  maxLength={80}
+                  className="arch-input"
+                  value={editName}
+                  onChange={(e) => setEditName(e.target.value)}
+                  required
+                />
               </div>
+
+              {/* 3. Multiline Bio */}
+              <div>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.3rem" }}>
+                  <label htmlFor="edit-profile-bio" style={{ fontSize: "0.8rem", fontWeight: 700, color: "var(--ink-secondary)" }}>
+                    النبذة التعريفية (البايو)
+                  </label>
+                  <span style={{ fontSize: "0.72rem", color: "var(--ink-muted)" }}>
+                    {editBio.length} / 300
+                  </span>
+                </div>
+                <textarea
+                  id="edit-profile-bio"
+                  rows={3}
+                  maxLength={300}
+                  className="arch-input"
+                  placeholder="اكتب نبذة قصيرة عنك..."
+                  value={editBio}
+                  onChange={(e) => setEditBio(e.target.value)}
+                />
+              </div>
+
+              {/* 4. Profile Links Editor (up to 5 clickable links) */}
+              <div className="profile-links-editor">
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                  <label style={{ fontSize: "0.8rem", fontWeight: 700, color: "var(--ink-secondary)", display: "inline-flex", alignItems: "center", gap: "0.35rem" }}>
+                    <Link2 size={14} />
+                    <span>الروابط (حتى 5 روابط)</span>
+                  </label>
+                  {editLinks.length < 5 && (
+                    <button
+                      type="button"
+                      id="add-profile-link-btn"
+                      className="btn-outline btn-sm"
+                      style={{ padding: "0.28rem 0.65rem", fontSize: "0.75rem" }}
+                      onClick={() => setEditLinks((prev) => [...prev, { label: "", url: "" }])}
+                    >
+                      <Plus size={13} />
+                      <span>إضافة رابط</span>
+                    </button>
+                  )}
+                </div>
+
+                {editLinks.length === 0 ? (
+                  <p style={{ fontSize: "0.76rem", color: "var(--ink-muted)", margin: 0 }}>
+                    أضف رابط موقعك، قناتك على يوتيوب، إنستغرام، أو أي رابط خارجي يظهر في بروفايلك.
+                  </p>
+                ) : (
+                  editLinks.map((lk, idx) => (
+                    <div key={idx} className="profile-link-edit-row">
+                      <input
+                        type="text"
+                        className="arch-input profile-link-label-input"
+                        placeholder="العنوان (مثال: موقعي)"
+                        maxLength={40}
+                        value={lk.label}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setEditLinks((prev) => prev.map((item, i) => (i === idx ? { ...item, label: val } : item)));
+                        }}
+                      />
+                      <input
+                        type="text"
+                        dir="ltr"
+                        className="arch-input"
+                        placeholder="https://abrag.net"
+                        value={lk.url}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setEditLinks((prev) => prev.map((item, i) => (i === idx ? { ...item, url: val } : item)));
+                        }}
+                      />
+                      <button
+                        type="button"
+                        className="icon-btn"
+                        style={{ width: "34px", height: "34px" }}
+                        onClick={() => setEditLinks((prev) => prev.filter((_, i) => i !== idx))}
+                        aria-label="حذف الرابط"
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    </div>
+                  ))
+                )}
+              </div>
+
+              {/* 5. Zodiac Signs */}
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.65rem" }}>
                 <div>
-                  <label style={{ display: "block", fontSize: "0.8rem", color: "var(--ink-muted)", marginBottom: "0.3rem" }}>البرج الشمسي</label>
+                  <label style={{ display: "block", fontSize: "0.8rem", fontWeight: 700, color: "var(--ink-secondary)", marginBottom: "0.3rem" }}>
+                    البرج الشمسي
+                  </label>
                   <select className="arch-select" value={editSign} onChange={(e) => setEditSign(e.target.value)}>
                     {ZODIAC_SIGNS.map((s) => (
                       <option key={s.slug} value={s.slug}>{s.symbol} {s.fullNameAr}</option>
@@ -809,7 +976,9 @@ export function InstagramProfileView({ targetUsername }: InstagramProfileViewPro
                   </select>
                 </div>
                 <div>
-                  <label style={{ display: "block", fontSize: "0.8rem", color: "var(--ink-muted)", marginBottom: "0.3rem" }}>البرج الطالع</label>
+                  <label style={{ display: "block", fontSize: "0.8rem", fontWeight: 700, color: "var(--ink-secondary)", marginBottom: "0.3rem" }}>
+                    البرج الطالع
+                  </label>
                   <select className="arch-select" value={editRising} onChange={(e) => setEditRising(e.target.value)}>
                     {ZODIAC_SIGNS.map((s) => (
                       <option key={s.slug} value={s.slug}>{s.symbol} {s.fullNameAr}</option>
@@ -817,7 +986,8 @@ export function InstagramProfileView({ targetUsername }: InstagramProfileViewPro
                   </select>
                 </div>
               </div>
-              <button type="submit" className="btn-primary" style={{ justifyContent: "center", marginTop: "0.35rem" }}>
+
+              <button type="submit" id="save-profile-btn" className="btn-primary" style={{ justifyContent: "center", marginTop: "0.25rem" }}>
                 حفظ التغييرات
               </button>
             </form>

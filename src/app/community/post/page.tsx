@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { CommunityPost } from "@/data/community-seed";
-import { loadPosts } from "@/lib/community-store";
+import { loadPosts, syncFromFirestore } from "@/lib/community-store";
 import { CommunityPostDetailClient } from "@/components/CommunityPostDetailClient";
 
 export default function DynamicCommunityPostPage() {
@@ -11,11 +11,26 @@ export default function DynamicCommunityPostPage() {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
+    let active = true;
     const slug = new URLSearchParams(window.location.search).get("slug") || "";
-    const all = loadPosts();
-    const found = all.find((p) => p.slug === slug) || all[0] || null;
-    setPost(found);
-    setReady(true);
+    const resolve = () => {
+      const all = loadPosts();
+      return all.find((p) => p.slug === slug) || null;
+    };
+    const localFound = resolve();
+    if (localFound) {
+      setPost(localFound);
+      setReady(true);
+    } else {
+      void syncFromFirestore().then(() => {
+        if (!active) return;
+        setPost(resolve());
+        setReady(true);
+      });
+    }
+    return () => {
+      active = false;
+    };
   }, []);
 
   if (!ready) {

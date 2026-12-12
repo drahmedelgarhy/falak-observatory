@@ -137,7 +137,7 @@ service cloud.firestore {
     // ---------------------------------------------------------------
     function isValidPrivateUser(uid, data) {
       return hasOnlyAllowedFields([
-          'uid', 'username', 'displayName', 'email', 'avatarUrl', 'bio',
+          'uid', 'username', 'displayName', 'email', 'avatarUrl', 'bio', 'links', 'customProfile',
           'signSlug', 'risingSignSlug', 'isAdmin', 'verified', 'joinedAt', 'friends'
         ])
         && hasRequiredFields([
@@ -150,6 +150,8 @@ service cloud.firestore {
         && isValidEmail(data.email)
         && isSafeMediaString(data.avatarUrl, 250000)
         && (!('bio' in data) || (data.bio is string && data.bio.size() <= 400))
+        && (!('links' in data) || (data.links is list && data.links.size() <= 5))
+        && (!('customProfile' in data) || data.customProfile is bool)
         && data.signSlug is string && data.signSlug.size() >= 2 && data.signSlug.size() <= 20
         && data.risingSignSlug is string && data.risingSignSlug.size() >= 2 && data.risingSignSlug.size() <= 20
         && data.isAdmin is bool
@@ -161,7 +163,7 @@ service cloud.firestore {
 
     function isValidPublicUser(uid, data) {
       return hasOnlyAllowedFields([
-          'uid', 'username', 'displayName', 'avatarUrl', 'bio',
+          'uid', 'username', 'displayName', 'avatarUrl', 'bio', 'links', 'customProfile',
           'signSlug', 'risingSignSlug', 'isAdmin', 'verified', 'joinedAt', 'friends'
         ])
         && hasRequiredFields([
@@ -174,6 +176,8 @@ service cloud.firestore {
         && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80
         && isSafeMediaString(data.avatarUrl, 250000)
         && (!('bio' in data) || (data.bio is string && data.bio.size() <= 400))
+        && (!('links' in data) || (data.links is list && data.links.size() <= 5))
+        && (!('customProfile' in data) || data.customProfile is bool)
         && data.signSlug is string && data.signSlug.size() >= 2 && data.signSlug.size() <= 20
         && data.risingSignSlug is string && data.risingSignSlug.size() >= 2 && data.risingSignSlug.size() <= 20
         && data.isAdmin is bool

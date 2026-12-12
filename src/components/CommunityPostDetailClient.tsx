@@ -2,8 +2,8 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Check, Crown, Heart, MessageCircle, Share2, UserCheck, UserPlus } from "lucide-react";
-import { CommunityPost, getCommunityMemberHref } from "@/data/community-seed";
+import { ArrowRight, Check, Heart, MessageCircle, Share2, UserCheck, UserPlus } from "lucide-react";
+import { CommunityPost, getCommunityMemberHref, getCommunityPostHref } from "@/data/community-seed";
 import {
   acceptFriendRequest,
   addCommentToPost,
@@ -40,7 +40,7 @@ export function CommunityPostDetailClient({ initialPost }: { initialPost: Commun
 
   const handleCopy = async () => {
     try {
-      await navigator.clipboard.writeText(`https://${BRAND_DOMAIN}/community/post/${post.slug}`);
+      await navigator.clipboard.writeText(`https://${BRAND_DOMAIN}${getCommunityPostHref(post.slug)}`);
       setCopied(true);
       setTimeout(() => setCopied(false), 2400);
     } catch {

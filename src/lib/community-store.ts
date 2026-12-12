@@ -19,6 +19,10 @@ import {
   CommunityMember,
   CommunityPost,
   FriendRequestRecord,
+  LEGACY_FAKE_MEMBER_USERNAMES,
+  LEGACY_FAKE_POST_IDS,
+  LEGACY_FAKE_REQUEST_IDS,
+  ProfileLink,
   SEED_FRIEND_REQUESTS,
   SEED_MEMBERS,
   SEED_POSTS,
@@ -46,6 +50,26 @@ function normalizeDisplayName(name: string, email?: string): string {
   return cleaned;
 }
 
+export function sanitizeProfileLinks(links?: ProfileLink[]): ProfileLink[] {
+  if (!Array.isArray(links)) return [];
+  const out: ProfileLink[] = [];
+  for (const item of links) {
+    const rawUrl = (item?.url || "").trim();
+    if (!rawUrl) continue;
+    const normalizedUrl = /^https?:\/\//i.test(rawUrl) ? rawUrl : `https://${rawUrl}`;
+    try {
+      const parsed = new URL(normalizedUrl);
+      if (parsed.protocol !== "https:" && parsed.protocol !== "http:") continue;
+      const cleanLabel = (item?.label || "").trim().slice(0, 40) || parsed.hostname.replace(/^www\./, "");
+      out.push({ label: cleanLabel, url: parsed.toString().slice(0, 300) });
+      if (out.length >= 5) break;
+    } catch {
+      // ignore invalid url
+    }
+  }
+  return out;
+}
+
 export function loadMembers(): CommunityMember[] {
   if (typeof window === "undefined") return SEED_MEMBERS;
   try {
@@ -56,11 +80,24 @@ export function loadMembers(): CommunityMember[] {
     const map = new Map<string, CommunityMember>();
     for (const s of SEED_MEMBERS) map.set(s.username.toLowerCase(), s);
     for (const m of parsed) {
+      const uname = (m.username || "").toLowerCase();
+      if (!uname || LEGACY_FAKE_MEMBER_USERNAMES.has(uname)) continue;
       const cleanedName = normalizeDisplayName(m.displayName || "", m.email);
-      const cleanedBio = m.bio?.startsWith("مؤسس منصة أبراج")
-        ? "محتوى يومي مميز عن الأبراج، الريلز الفلكية، ونصائح الطاقة العملية."
-        : (m.bio || "").replace(/✨/g, "").trim();
-      map.set(m.username.toLowerCase(), { ...m, displayName: cleanedName, bio: cleanedBio });
+      const cleanedBio =
+        m.bio?.startsWith("مؤسس منصة أبراج") ||
+        m.bio === "محتوى يومي مميز عن الأبراج، الريلز الفلكية، ونصائح الطاقة العملية."
+          ? ""
+          : (m.bio || "").replace(/✨/g, "").trim();
+      const cleanedFriends = (m.friends || []).filter(
+        (f) => !LEGACY_FAKE_MEMBER_USERNAMES.has(f.toLowerCase())
+      );
+      map.set(uname, {
+        ...m,
+        displayName: cleanedName,
+        bio: cleanedBio,
+        links: sanitizeProfileLinks(m.links),
+        friends: cleanedFriends,
+      });
     }
     return Array.from(map.values());
   } catch {
@@ -86,15 +123,21 @@ export function loadPosts(): CommunityPost[] {
     const parsed = JSON.parse(raw) as CommunityPost[];
     if (!Array.isArray(parsed) || parsed.length === 0) return SEED_POSTS;
     const map = new Map<string, CommunityPost>();
-    for (const s of SEED_POSTS) map.set(s.id, s);
     for (const p of parsed) {
+      if (!p?.id || LEGACY_FAKE_POST_IDS.has(p.id)) continue;
+      if (LEGACY_FAKE_MEMBER_USERNAMES.has((p.authorUsername || "").toLowerCase())) continue;
       map.set(p.id, {
         ...p,
         authorName: normalizeDisplayName(p.authorName || "", p.authorEmail),
-        comments: (p.comments || []).map((c) => ({
-          ...c,
-          authorName: normalizeDisplayName(c.authorName || "", c.authorIsAdmin ? "ahmed.elgarhy10@gmail.com" : undefined),
-        })),
+        comments: (p.comments || [])
+          .filter((c) => !LEGACY_FAKE_MEMBER_USERNAMES.has((c.authorUsername || "").toLowerCase()))
+          .map((c) => ({
+            ...c,
+            authorName: normalizeDisplayName(
+              c.authorName || "",
+              c.authorIsAdmin ? "ahmed.elgarhy10@gmail.com" : undefined
+            ),
+          })),
       });
     }
     return Array.from(map.values()).sort(
@@ -121,7 +164,14 @@ export function loadFriendRequests(): FriendRequestRecord[] {
     const raw = localStorage.getItem(REQUESTS_KEY);
     if (!raw) return SEED_FRIEND_REQUESTS;
     const parsed = JSON.parse(raw) as FriendRequestRecord[];
-    return Array.isArray(parsed) ? parsed : SEED_FRIEND_REQUESTS;
+    if (!Array.isArray(parsed)) return SEED_FRIEND_REQUESTS;
+    return parsed.filter(
+      (r) =>
+        r?.id &&
+        !LEGACY_FAKE_REQUEST_IDS.has(r.id) &&
+        !LEGACY_FAKE_MEMBER_USERNAMES.has((r.fromUsername || "").toLowerCase()) &&
+        !LEGACY_FAKE_MEMBER_USERNAMES.has((r.toUsername || "").toLowerCase())
+    );
   } catch {
     return SEED_FRIEND_REQUESTS;
   }
@@ -143,7 +193,7 @@ export function loadSavedPostIds(): string[] {
     const raw = localStorage.getItem(SAVED_POSTS_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw) as string[];
-    return Array.isArray(parsed) ? parsed : [];
+    return Array.isArray(parsed) ? parsed.filter((id) => !LEGACY_FAKE_POST_IDS.has(id)) : [];
   } catch {
     return [];
   }
@@ -179,6 +229,8 @@ async function persistUserToFirestore(member: CommunityMember): Promise<void> {
     displayName: member.displayName,
     avatarUrl: member.avatarUrl,
     bio: member.bio || "",
+    links: sanitizeProfileLinks(member.links),
+    customProfile: Boolean(member.customProfile),
     signSlug: member.signSlug,
     risingSignSlug: member.risingSignSlug,
     isAdmin: member.isAdmin,
@@ -214,7 +266,7 @@ export async function syncFromFirestore(): Promise<void> {
           authorEmail: raw.authorEmail || "",
           comments: Array.isArray(raw.comments) ? raw.comments : [],
           likedBy: Array.isArray(raw.likedBy) ? raw.likedBy : [],
-          tags: Array.isArray(raw.tags) ? raw.tags : ["مجتمع_أبراج"],
+          tags: Array.isArray(raw.tags) ? raw.tags : ["أبراج"],
         } as CommunityPost;
       });
       const local = loadPosts();
@@ -235,6 +287,7 @@ export async function syncFromFirestore(): Promise<void> {
         return {
           ...raw,
           email: raw.email || "",
+          links: sanitizeProfileLinks(raw.links),
           friends: Array.isArray(raw.friends) ? raw.friends : [],
         } as CommunityMember;
       });
@@ -242,8 +295,10 @@ export async function syncFromFirestore(): Promise<void> {
       const map = new Map<string, CommunityMember>();
       for (const m of localMembers) map.set(m.username.toLowerCase(), m);
       for (const m of remoteUsers) {
-        const prev = map.get((m.username || "").toLowerCase());
-        map.set((m.username || "").toLowerCase(), {
+        const uname = (m.username || "").toLowerCase();
+        if (!uname || LEGACY_FAKE_MEMBER_USERNAMES.has(uname)) continue;
+        const prev = map.get(uname);
+        map.set(uname, {
           ...m,
           email: prev?.email || m.email || "",
         });
@@ -251,7 +306,7 @@ export async function syncFromFirestore(): Promise<void> {
       saveMembers(Array.from(map.values()));
     }
   } catch {
-    // Fallback cleanly to local/seed data
+    // Fallback cleanly to local data
   }
 }
 
@@ -285,11 +340,11 @@ export async function ensureMemberProfile(params: {
 
   if (existing) {
     const resolvedName =
-      params.preferIncomingIdentity && incomingCleanName
+      !existing.customProfile && params.preferIncomingIdentity && incomingCleanName
         ? incomingCleanName
         : normalizeDisplayName(existing.displayName, params.email);
     const resolvedAvatar =
-      params.preferIncomingIdentity && params.avatarUrl && existing.avatarUrl.startsWith("/images/")
+      !existing.customProfile && params.preferIncomingIdentity && params.avatarUrl && existing.avatarUrl.startsWith("/images/")
         ? params.avatarUrl
         : existing.avatarUrl;
 
@@ -298,6 +353,7 @@ export async function ensureMemberProfile(params: {
       uid: params.uid,
       displayName: resolvedName,
       avatarUrl: resolvedAvatar,
+      links: sanitizeProfileLinks(existing.links),
       isAdmin,
       verified: isAdmin || existing.verified,
     };
@@ -314,15 +370,15 @@ export async function ensureMemberProfile(params: {
     displayName: incomingCleanName || (isAdmin ? "Ahmed Elgarhy" : "عضو أبراج"),
     email: params.email,
     avatarUrl: params.avatarUrl || `/images/zodiac/${params.signSlug || "leo"}.webp`,
-    bio: isAdmin
-      ? "محتوى يومي مميز عن الأبراج، الريلز الفلكية، ونصائح الطاقة العملية."
-      : "عضو في مجتمع أبراج التفاعلي، أشارك خواطر الأبراج وصور يومي.",
+    bio: "",
+    links: [],
+    customProfile: false,
     signSlug: params.signSlug || "leo",
     risingSignSlug: "libra",
     isAdmin,
     verified: isAdmin,
     joinedAt: new Date().toISOString(),
-    friends: ["ahmedelgarhy"],
+    friends: [],
   };
 
   saveMembers([created, ...members]);
@@ -332,13 +388,18 @@ export async function ensureMemberProfile(params: {
 
 export async function updateMemberProfileDetails(
   username: string,
-  updates: Partial<Pick<CommunityMember, "displayName" | "bio" | "signSlug" | "risingSignSlug" | "avatarUrl">>
+  updates: Partial<Pick<CommunityMember, "displayName" | "bio" | "links" | "signSlug" | "risingSignSlug" | "avatarUrl">>
 ): Promise<CommunityMember | null> {
   const members = loadMembers();
   const target = members.find((m) => m.username.toLowerCase() === username.toLowerCase());
   if (!target) return null;
 
-  const updated: CommunityMember = { ...target, ...updates };
+  const updated: CommunityMember = {
+    ...target,
+    ...updates,
+    links: updates.links !== undefined ? sanitizeProfileLinks(updates.links) : sanitizeProfileLinks(target.links),
+    customProfile: true,
+  };
   const nextMembers = members.map((m) =>
     m.username.toLowerCase() === username.toLowerCase() ? updated : m
   );

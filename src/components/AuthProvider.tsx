@@ -60,7 +60,7 @@ interface AuthContextValue {
   signOut: () => Promise<void>;
   refreshMember: () => void;
   updateProfile: (
-    updates: Partial<Pick<CommunityMember, "displayName" | "bio" | "signSlug" | "risingSignSlug" | "avatarUrl">>
+    updates: Partial<Pick<CommunityMember, "displayName" | "bio" | "links" | "signSlug" | "risingSignSlug" | "avatarUrl">>
   ) => Promise<void>;
   saveFirebaseConfigAndReload: (cfg: AbragFirebaseConfig) => void;
   disconnectFirebaseConfig: () => void;
@@ -378,11 +378,23 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const updateProfile = useCallback(
     async (
-      updates: Partial<Pick<CommunityMember, "displayName" | "bio" | "signSlug" | "risingSignSlug" | "avatarUrl">>
+      updates: Partial<
+        Pick<CommunityMember, "displayName" | "bio" | "links" | "signSlug" | "risingSignSlug" | "avatarUrl">
+      >
     ) => {
       if (!user) return;
       const updated = await updateMemberProfileDetails(user.username, updates);
       if (updated) {
+        const fb = getFirebaseServices();
+        if (fb?.auth.currentUser && updates.displayName) {
+          try {
+            await firebaseUpdateProfile(fb.auth.currentUser, {
+              displayName: updated.displayName,
+            });
+          } catch {
+            // ignore if offline
+          }
+        }
         setMember(updated);
         const nextSession: AuthSessionUser = {
           ...user,
