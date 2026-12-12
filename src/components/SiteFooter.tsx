@@ -58,10 +58,11 @@ export function SiteFooter({ totalPages }: { totalPages: number }) {
           </div>
 
           <div>
-            <h3 className="footer-heading">التطبيق والامتثال ومنشئ المقالات</h3>
+            <h3 className="footer-heading">المجتمع والحساب والامتثال</h3>
             <ul className="footer-links">
-              <li><Link href="/admin">منشئ المقالات المجاني (جدولة 10 مساءً)</Link></li>
-              <li><Link href="/profile">ملفي الشخصي ودفتر القراءات</Link></li>
+              <li><Link href="/community">مجتمع أبراج التفاعلي والريلز</Link></li>
+              <li><Link href="/profile">ملفي الشخصي (نمط إنستغرام) والأصدقاء</Link></li>
+              <li><Link href="/tools#story-card">استوديو بطاقات الستوري 3D</Link></li>
               <li><Link href="/vip">باقة أبراج VIP بلس</Link></li>
               <li><Link href="/about">عن {BRAND_DOMAIN} وفريق التحرير</Link></li>
               <li><Link href="/privacy">سياسة الخصوصية</Link></li>

@@ -70,8 +70,8 @@ export default function DailyHoroscopesRoundupPage() {
             <ShieldCheck size={14} />
             <span>{featured.wordCount} كلمة · 0% تنبؤ مستقبلي</span>
           </span>
-          <Link href="/admin" className="btn-outline btn-sm">
-            <Clock size={14} /> منشئ المقالات المجاني
+          <Link href="/community" className="btn-outline btn-sm">
+            <Clock size={14} /> شارك برجك في المجتمع
           </Link>
         </div>
       </div>

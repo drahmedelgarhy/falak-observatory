@@ -5,6 +5,7 @@ import { DREAM_ENTRIES } from "@/data/dreams";
 import { COFFEE_SYMBOLS } from "@/data/coffee-symbols";
 import { EDITORIAL_ARTICLES, getAll366BirthdaySlugs } from "@/data/articles";
 import { FAMOUS_ASTROLOGERS } from "@/data/astrologers";
+import { SEED_MEMBERS, SEED_POSTS } from "@/data/community-seed";
 import { getGeneratedArticles } from "@/lib/db";
 import { SITE_URL } from "@/lib/abrag-config";
 import {
@@ -20,6 +21,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const entries: MetadataRoute.Sitemap = [
     { url: `${baseUrl}/`, lastModified: now, changeFrequency: "daily", priority: 1.0 },
+    { url: `${baseUrl}/community`, lastModified: now, changeFrequency: "hourly", priority: 0.96 },
     { url: `${baseUrl}/daily-horoscopes`, lastModified: now, changeFrequency: "daily", priority: 0.98 },
     { url: `${baseUrl}/astrologers`, lastModified: now, changeFrequency: "weekly", priority: 0.95 },
     { url: `${baseUrl}/face-reading`, lastModified: now, changeFrequency: "weekly", priority: 0.92 },
@@ -34,6 +36,26 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${baseUrl}/privacy`, lastModified: now, changeFrequency: "yearly", priority: 0.5 },
     { url: `${baseUrl}/terms`, lastModified: now, changeFrequency: "yearly", priority: 0.5 },
   ];
+
+  // Community Posts & Official Reels (Google SEO DiscussionForumPosting / VideoObject)
+  for (const post of SEED_POSTS) {
+    entries.push({
+      url: `${baseUrl}/community/post/${post.slug}`,
+      lastModified: new Date(post.createdAt),
+      changeFrequency: "weekly",
+      priority: 0.9,
+    });
+  }
+
+  // Public Community Member Instagram-style Profiles
+  for (const m of SEED_MEMBERS) {
+    entries.push({
+      url: `${baseUrl}/community/member/${m.username}`,
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 0.84,
+    });
+  }
 
   // 12 Zodiac Sign Daily Portals (+750-word articles refreshed nightly at 10 PM)
   for (const sign of ZODIAC_SIGNS) {

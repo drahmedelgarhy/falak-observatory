@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans, Tajawal } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/ThemeProvider";
+import { AuthProvider } from "@/components/AuthProvider";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { NativeAppRuntime } from "@/components/NativeAppRuntime";
@@ -27,14 +28,15 @@ const plusJakarta = Plus_Jakarta_Sans({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: `${BRAND_NAME_AR} (${BRAND_DOMAIN}) — المرصد العربي للأبراج اليومية والنصائح القوية والترفيه`,
+    default: `${BRAND_NAME_AR} (${BRAND_DOMAIN}) — المرصد العربي للأبراج اليومية والمجتمع التفاعلي`,
     template: `%s | ${BRAND_NAME_AR}`,
   },
   description:
-    "منصة وتطبيق أبراج (abrag.net): حظك اليوم والأبراج اليومية المحدثة كل يوم الساعة 10 مساءً، خريطة السماء اللحظية، صفات وعيوب ومميزات وأسرار الأبراج، أشهر علماء الأبراج، توافق الأبراج، واستوديوهات الفنجان وملامح الوجه وكف اليد الترفيهية بدون تنبؤات مستقبلية.",
+    "منصة وتطبيق أبراج (abrag.net): حظك اليوم والأبراج اليومية المحدثة كل يوم الساعة 10 مساءً، مجتمع أبراج التفاعلي والريلز، خريطة السماء اللحظية، صفات وأسرار الأبراج، وتوافق الأبراج بدون تنبؤات مستقبلية.",
   keywords: [
     "أبراج",
     "abrag.net",
+    "مجتمع أبراج",
     "حظك اليوم",
     "الأبراج اليومية",
     "توافق الأبراج",
@@ -50,15 +52,15 @@ export const metadata: Metadata = {
     type: "website",
     locale: "ar_AR",
     siteName: `${BRAND_NAME_AR} — ${BRAND_DOMAIN}`,
-    title: `${BRAND_NAME_AR} (${BRAND_DOMAIN}) — المرصد العربي للأبراج اليومية`,
+    title: `${BRAND_NAME_AR} (${BRAND_DOMAIN}) — المرصد العربي للأبراج اليومية والمجتمع`,
     description:
-      "خريطة السماء اللحظية، حظك اليوم الصوتي والمكتوب (+945 كلمة)، صفات وأسرار الأبراج، وأشهر علماء الأبراج بدون تنبؤات مستقبلية.",
+      "خريطة السماء اللحظية، حظك اليوم الصوتي والمكتوب (+945 كلمة)، مجتمع أبراج التفاعلي، صفات وأسرار الأبراج، وأشهر علماء الأبراج بدون تنبؤات مستقبلية.",
     images: [{ url: ARTICLE_IMAGE_LIBRARY.dailyHoroscopeCover, width: 1200, height: 675, alt: "منصة أبراج" }],
   },
   twitter: {
     card: "summary_large_image",
     title: `${BRAND_NAME_AR} (${BRAND_DOMAIN}) — المرصد العربي للأبراج اليومية`,
-    description: "حظك اليوم، خريطة الكواكب اللحظية، توافق الأبراج، واستوديوهات ترفيهية بلا تنبؤات مستقبلية.",
+    description: "حظك اليوم، مجتمع أبراج التفاعلي، خريطة الكواكب اللحظية، وتوافق الأبراج بلا تنبؤات مستقبلية.",
   },
   alternates: {
     canonical: SITE_URL,
@@ -125,17 +127,19 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <JsonLd data={websiteSchema} />
         <JsonLd data={orgSchema} />
         <ThemeProvider>
-          <NativeAppRuntime />
-          <SiteHeader
-            lunar={lunar}
-            gregorianDate={dates.gregorian}
-            hijriDate={dates.hijri}
-            mercuryTransit={mercury ? `عطارد في ${mercury.signNameAr}${mercury.retrograde ? " (تراجع)" : ""}` : ""}
-            venusTransit={venus ? `الزهرة في ${venus.signNameAr}` : ""}
-            totalPages={stats.totalIndexablePages}
-          />
-          <main>{children}</main>
-          <SiteFooter totalPages={stats.totalIndexablePages} />
+          <AuthProvider>
+            <NativeAppRuntime />
+            <SiteHeader
+              lunar={lunar}
+              gregorianDate={dates.gregorian}
+              hijriDate={dates.hijri}
+              mercuryTransit={mercury ? `عطارد في ${mercury.signNameAr}${mercury.retrograde ? " (تراجع)" : ""}` : ""}
+              venusTransit={venus ? `الزهرة في ${venus.signNameAr}` : ""}
+              totalPages={stats.totalIndexablePages}
+            />
+            <main>{children}</main>
+            <SiteFooter totalPages={stats.totalIndexablePages} />
+          </AuthProvider>
         </ThemeProvider>
       </body>
     </html>

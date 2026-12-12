@@ -1,0 +1,41 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwnerAdmin() {
+      return request.auth != null
+        && request.auth.token.email != null
+        && request.auth.token.email.lower() == 'ahmed.elgarhy10@gmail.com';
+    }
+
+    // Profile Avatars: Images ONLY (max 5MB)
+    match /avatars/{uid}/{fileName} {
+      allow read: if true;
+      allow write: if isSignedIn()
+        && (request.auth.uid == uid || isOwnerAdmin())
+        && request.resource.contentType.matches('image/.*')
+        && request.resource.size < 5 * 1024 * 1024;
+    }
+
+    // Community Member Post Photos: Images ONLY (max 10MB) — videos strictly blocked for regular users
+    match /posts/{uid}/{fileName} {
+      allow read: if true;
+      allow write: if isSignedIn()
+        && (request.auth.uid == uid || isOwnerAdmin())
+        && request.resource.contentType.matches('image/.*')
+        && request.resource.size < 10 * 1024 * 1024;
+    }
+
+    // Official Abrag Reels Direct Video Uploads: STRICTLY EXCLUSIVE to ahmed.elgarhy10@gmail.com (max 250MB)
+    match /reels/{fileName} {
+      allow read: if true;
+      allow write: if isOwnerAdmin()
+        && request.resource.contentType.matches('video/.*')
+        && request.resource.size < 250 * 1024 * 1024;
+    }
+  }
+}

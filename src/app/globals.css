@@ -2788,5 +2788,1001 @@ img {
   box-shadow: 0 16px 36px rgba(0, 0, 0, 0.72), inset 0 2px 4px rgba(248, 229, 186, 0.18);
 }
 
+/* ==========================================================================
+   FLAGSHIP HARMONIOUS MASTHEAD, SINGLE THEME PALETTE POPOVER & AUTH MENU
+   Balanced across 1920px, 1440px, 1280px, 1024px, 768px, and 390px
+   ========================================================================== */
+.masthead-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.15rem !important;
+  height: 74px;
+}
+
+.masthead-nav-center {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+}
+
+.nav-links {
+  gap: 1.35rem !important;
+}
+
+.nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  font-size: 0.9rem !important;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.nav-dropdown-trigger {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.nav-live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 8px var(--gold);
+  display: inline-block;
+}
+
+.masthead-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem !important;
+  flex-shrink: 0;
+}
+
+.search-trigger {
+  min-width: 144px !important;
+  max-width: 175px;
+  height: 38px !important;
+  padding-inline: 0.78rem !important;
+  justify-content: space-between;
+}
+
+/* Single Professional Theme Palette Button (Replaces 3 side-by-side color dots) */
+.theme-palette-trigger {
+  position: relative;
+  width: 38px !important;
+  height: 38px !important;
+  border-radius: 11px !important;
+  transition: all 0.22s ease;
+}
+
+.theme-palette-trigger.active,
+.theme-palette-trigger:hover {
+  border-color: var(--gold) !important;
+  color: var(--gold-bright) !important;
+}
+
+.theme-active-dot {
+  position: absolute;
+  bottom: 4px;
+  inset-inline-end: 4px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1.5px solid var(--gold);
+  box-shadow: 0 0 0 1.5px var(--bg-canvas);
+}
+
+[data-theme="light"] .masthead .theme-active-dot {
+  box-shadow: 0 0 0 1.5px #0b276b;
+}
+
+/* Auth Sign-In Pill & Authenticated User Avatar Chip */
+.auth-signin-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  height: 38px;
+  padding-inline: 0.9rem;
+  border-radius: 11px;
+  border: 1px solid var(--hairline-strong);
+  background: var(--gold-soft);
+  color: var(--ink-primary);
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.22s ease;
+}
+
+.auth-signin-pill:hover {
+  background: var(--gold-hover);
+  border-color: var(--gold);
+}
+
+[data-theme="light"] .masthead .auth-signin-pill {
+  background: rgba(212, 175, 106, 0.18);
+  border-color: rgba(232, 203, 146, 0.55);
+  color: #ffffff;
+}
+
+.account-chip-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  height: 38px;
+  padding: 3px 4px 3px 10px;
+  border-radius: 9999px;
+  border: 1px solid var(--hairline-strong);
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.22s ease;
+}
+
+.account-chip-btn.is-admin {
+  border-color: var(--gold);
+  background: var(--gold-soft);
+}
+
+[data-theme="light"] .masthead .account-chip-btn {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(232, 203, 146, 0.5);
+  color: #ffffff;
+}
+
+.account-chip-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1.5px solid var(--gold);
+  flex-shrink: 0;
+}
+
+.account-chip-name {
+  max-width: 90px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.admin-header-badge {
+  height: 36px;
+  padding-inline: 0.78rem !important;
+  font-size: 0.78rem !important;
+  white-space: nowrap;
+}
+
+/* Luxury Frosted Header Popovers (Theme Picker, Studios, Account Menu) */
+.header-popover {
+  position: absolute;
+  top: calc(100% + 10px);
+  inset-inline-end: 0;
+  z-index: 120;
+  min-width: 272px;
+  padding: 0.55rem;
+  border-radius: 16px;
+  background: var(--bg-surface);
+  border: 1px solid var(--hairline-strong);
+  box-shadow: var(--shadow-elevated);
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  color: var(--ink-primary);
+}
+
+.studios-popover {
+  inset-inline-end: auto;
+  inset-inline-start: 0;
+  min-width: 264px;
+}
+
+.account-popover {
+  min-width: 245px;
+}
+
+.popover-header-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--gold);
+  padding: 0.35rem 0.65rem 0.45rem;
+  border-bottom: 1px solid var(--hairline);
+  margin-bottom: 0.2rem;
+}
+
+.theme-popover-option,
+.popover-menu-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.6rem 0.7rem;
+  border-radius: 11px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-primary);
+  font-size: 0.83rem;
+  cursor: pointer;
+  text-align: start;
+  transition: all 0.18s ease;
+}
+
+.theme-popover-option:hover,
+.popover-menu-item:hover {
+  background: var(--gold-soft);
+  border-color: var(--hairline);
+}
+
+.theme-popover-option.active {
+  background: var(--gold-soft);
+  border-color: var(--gold);
+}
+
+.theme-popover-swatch {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  border: 2px solid var(--gold);
+  box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.25), 0 4px 10px rgba(0, 0, 0, 0.28);
+}
+
+.popover-item-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: var(--bg-canvas);
+  border: 1px solid var(--hairline);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--gold);
+  flex-shrink: 0;
+}
+
+/* Mobile / Tablet Menu Drawer */
+.mobile-menu-trigger {
+  display: none !important;
+}
+
+.mobile-nav-drawer {
+  border-top: 1px solid var(--hairline);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-elevated);
+}
+
+[data-theme="light"] .mobile-nav-drawer {
+  background: #0b276b;
+  color: #ffffff;
+}
+
+.mobile-drawer-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: 10px;
+  border: 1px solid var(--hairline);
+  background: var(--bg-canvas);
+  color: var(--ink-primary);
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+[data-theme="light"] .mobile-drawer-link {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+}
+
+/* Multi-Screen Responsive Masthead Breakpoints */
+@media (max-width: 1260px) {
+  .nav-links {
+    gap: 0.9rem !important;
+  }
+  .search-trigger {
+    min-width: 38px !important;
+    width: 38px !important;
+    padding-inline: 0 !important;
+    justify-content: center !important;
+  }
+  .search-trigger-label,
+  .kbd-hint {
+    display: none !important;
+  }
+}
+
+@media (max-width: 1040px) {
+  .masthead-nav-center {
+    display: none !important;
+  }
+  .mobile-menu-trigger {
+    display: inline-flex !important;
+  }
+}
+
+@media (max-width: 900px) {
+  .masthead-inner {
+    height: 62px;
+    gap: 0.45rem !important;
+  }
+  .account-chip-name,
+  .admin-header-badge span {
+    display: none;
+  }
+  .account-chip-btn {
+    padding: 3px;
+    height: 34px;
+  }
+  .account-chip-avatar {
+    width: 26px;
+    height: 26px;
+  }
+  .auth-signin-pill {
+    height: 34px;
+    padding-inline: 0.65rem;
+    font-size: 0.78rem;
+  }
+  .theme-palette-trigger,
+  .mobile-menu-trigger {
+    width: 34px !important;
+    height: 34px !important;
+  }
+  .admin-header-badge {
+    height: 34px;
+    padding-inline: 0.55rem !important;
+  }
+  .header-popover {
+    min-width: min(280px, calc(100vw - 24px));
+  }
+}
+
+/* ==========================================================================
+   INTERACTIVE COMMUNITY HUB (/community) & VERTICAL 9:16 REELS CINEMA
+   ========================================================================== */
+.community-stories-bar {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 1rem 1.2rem;
+  border-radius: var(--radius-card);
+  background: var(--bg-surface);
+  border: 1px solid var(--hairline);
+}
+
+.community-stories-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.community-story-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  width: 78px;
+  flex-shrink: 0;
+  text-align: center;
+}
+
+.community-story-ring {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  padding: 3px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--gold) 0%, var(--gold-bright) 55%, var(--blue-cyan) 100%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.22s ease;
+}
+
+.community-story-ring.is-admin {
+  background: linear-gradient(135deg, #d4af6a 0%, #fff0c2 50%, #a57a28 100%);
+  box-shadow: 0 0 18px rgba(212, 175, 106, 0.38);
+}
+
+.community-story-item:hover .community-story-ring {
+  transform: scale(1.06);
+}
+
+.community-story-avatar {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2.5px solid var(--bg-surface);
+  background: var(--bg-canvas);
+}
+
+.community-story-crown {
+  position: absolute;
+  bottom: -2px;
+  inset-inline-end: -2px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--gold);
+  color: #090a0d;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--bg-surface);
+}
+
+.community-story-name {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+  width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.community-story-sign {
+  font-size: 0.67rem;
+  color: var(--ink-muted);
+}
+
+/* Official Admin 9:16 Vertical Reels Strip */
+.community-reels-section {
+  padding: 1.25rem;
+  border-radius: var(--radius-card);
+  background: var(--bg-surface);
+  border: 1px solid var(--hairline-strong);
+}
+
+.community-reels-track {
+  display: flex;
+  gap: 1rem;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  padding-bottom: 0.35rem;
+}
+
+.community-reel-card {
+  position: relative;
+  width: 205px;
+  aspect-ratio: 9 / 16;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1.5px solid rgba(212, 175, 106, 0.38);
+  background: #090a0d;
+  cursor: pointer;
+  flex-shrink: 0;
+  text-align: start;
+  padding: 0;
+  transition: transform 0.25s ease, border-color 0.25s ease;
+}
+
+.community-reel-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--gold);
+}
+
+.community-reel-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.community-reel-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.25) 0%, rgba(0, 0, 0, 0.08) 40%, rgba(0, 0, 0, 0.88) 100%);
+}
+
+.community-reel-top {
+  position: absolute;
+  top: 10px;
+  inset-inline: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 2;
+}
+
+.community-reel-play-badge {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(9, 10, 13, 0.68);
+  border: 1px solid rgba(212, 175, 106, 0.65);
+  color: #ebd096;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.community-reel-bottom {
+  position: absolute;
+  bottom: 12px;
+  inset-inline: 12px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.community-reel-title {
+  font-size: 0.84rem;
+  line-height: 1.4;
+  color: #ffffff;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Main Community 2-Column Layout */
+.community-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 330px;
+  gap: 1.35rem;
+  align-items: start;
+}
+
+.community-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+  position: sticky;
+  top: 90px;
+}
+
+.community-post-card {
+  border-radius: var(--radius-card);
+  background: var(--bg-surface);
+  border: 1px solid var(--hairline);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding-top: 1.15rem;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.14);
+}
+
+.community-post-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-inline: 1.2rem;
+  flex-wrap: wrap;
+}
+
+.community-post-author {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-width: 0;
+}
+
+.community-post-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1.5px solid var(--gold);
+  flex-shrink: 0;
+  background: var(--bg-canvas);
+}
+
+.community-post-photo-wrap {
+  width: 100%;
+  background: var(--bg-canvas);
+  border-top: 1px solid var(--hairline);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.community-post-photo {
+  width: 100%;
+  max-height: 520px;
+  object-fit: cover;
+  display: block;
+}
+
+.community-reel-inline-stage {
+  display: flex;
+  justify-content: center;
+  padding: 1rem;
+  background: radial-gradient(circle at 50% 50%, rgba(212, 175, 106, 0.10), #07080b 75%);
+  border-top: 1px solid var(--hairline);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.reel-player-frame {
+  width: 100%;
+  max-width: 310px;
+  aspect-ratio: 9 / 16;
+  margin-inline: auto;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1.5px solid rgba(212, 175, 106, 0.48);
+  background: #000000;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.62);
+}
+
+.reel-player-frame iframe,
+.reel-player-frame video {
+  width: 100%;
+  height: 100%;
+  border: none;
+  object-fit: cover;
+  display: block;
+}
+
+.community-post-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.65rem 1.2rem;
+  border-top: 1px solid var(--hairline);
+}
+
+.community-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.42rem 0.72rem;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-secondary);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.community-action-btn:hover {
+  background: var(--gold-soft);
+  color: var(--ink-primary);
+}
+
+.community-action-btn.is-liked {
+  color: #e2556b;
+}
+
+.community-action-btn.is-saved {
+  color: var(--gold);
+}
+
+.community-comments-box {
+  padding: 0.85rem 1.2rem 1.1rem;
+  background: var(--bg-canvas);
+  border-top: 1px solid var(--hairline);
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.community-comment-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+}
+
+.community-comment-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid var(--hairline-strong);
+  flex-shrink: 0;
+  background: var(--bg-surface);
+}
+
+.community-comment-bubble {
+  flex: 1;
+  padding: 0.55rem 0.8rem;
+  border-radius: 12px;
+  background: var(--bg-surface);
+  border: 1px solid var(--hairline);
+}
+
+/* ==========================================================================
+   INSTAGRAM-STYLE MEMBER PROFILE (/profile & /community/member/[username])
+   ========================================================================== */
+.ig-profile-header {
+  display: grid;
+  grid-template-columns: 168px minmax(0, 1fr);
+  gap: 2rem;
+  align-items: center;
+  padding: clamp(1.35rem, 3vw, 2.2rem);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  border: 1px solid var(--hairline-strong);
+  box-shadow: var(--shadow-elevated);
+}
+
+.ig-avatar-col {
+  display: flex;
+  justify-content: center;
+}
+
+.ig-avatar-ring {
+  position: relative;
+  width: 142px;
+  height: 142px;
+  padding: 4px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--gold) 0%, var(--gold-bright) 52%, var(--blue-cyan) 100%);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.32);
+}
+
+.ig-avatar-ring.is-admin {
+  background: linear-gradient(135deg, #d4af6a 0%, #fff2c6 50%, #9b7328 100%);
+  box-shadow: 0 14px 36px rgba(212, 175, 106, 0.36);
+}
+
+.ig-avatar-img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 4px solid var(--bg-surface);
+  background: var(--bg-canvas);
+}
+
+.ig-avatar-edit-badge {
+  position: absolute;
+  bottom: 4px;
+  inset-inline-end: 4px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--gold);
+  color: #090a0d;
+  border: 2.5px solid var(--bg-surface);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+  transition: transform 0.2s ease;
+}
+
+.ig-avatar-edit-badge:hover {
+  transform: scale(1.08);
+}
+
+.ig-info-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.ig-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  flex-wrap: wrap;
+}
+
+.ig-action-buttons {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.ig-stats-row {
+  display: flex;
+  align-items: center;
+  gap: 1.75rem;
+  padding-block: 0.55rem;
+  border-top: 1px solid var(--hairline);
+  border-bottom: 1px solid var(--hairline);
+  flex-wrap: wrap;
+}
+
+.ig-stat-item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: var(--ink-secondary);
+  font-size: 0.88rem;
+}
+
+.ig-stat-item strong {
+  font-size: 1.2rem;
+  color: var(--ink-primary);
+}
+
+.ig-tabs-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-bottom: 1px solid var(--hairline);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.ig-tabs-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.ig-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.8rem 1.2rem;
+  background: transparent;
+  border: none;
+  border-bottom: 2.5px solid transparent;
+  color: var(--ink-muted);
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+
+.ig-tab-btn:hover {
+  color: var(--ink-primary);
+}
+
+.ig-tab-btn.active {
+  color: var(--gold);
+  border-bottom-color: var(--gold);
+}
+
+/* Authentic Instagram 3-Column Square Grid */
+.ig-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.9rem;
+}
+
+.ig-grid-tile {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--hairline);
+  background: var(--bg-surface);
+  cursor: pointer;
+  padding: 0;
+  text-align: start;
+  transition: transform 0.22s ease, border-color 0.22s ease;
+}
+
+.ig-grid-tile:hover {
+  border-color: var(--gold);
+  transform: translateY(-2px);
+}
+
+.ig-tile-media {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.ig-tile-text-card {
+  width: 100%;
+  height: 100%;
+  padding: 1.15rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.45rem;
+  background: radial-gradient(circle at 25% 20%, var(--gold-soft), var(--bg-surface) 75%);
+}
+
+.ig-tile-type-badge {
+  position: absolute;
+  top: 10px;
+  inset-inline-start: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: 9999px;
+  background: rgba(9, 10, 13, 0.78);
+  border: 1px solid rgba(212, 175, 106, 0.55);
+  color: #ebd096;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.ig-tile-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(5, 8, 16, 0.62);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.35rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.ig-tile-overlay span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.ig-grid-tile:hover .ig-tile-overlay {
+  opacity: 1;
+}
+
+/* Responsive Community & Instagram Profile Breakpoints */
+@media (max-width: 1020px) {
+  .community-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .community-sidebar {
+    position: static;
+  }
+}
+
+@media (max-width: 760px) {
+  .ig-profile-header {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.2rem;
+    text-align: center;
+  }
+  .ig-avatar-ring {
+    width: 108px;
+    height: 108px;
+  }
+  .ig-top-row,
+  .ig-stats-row,
+  .ig-action-buttons {
+    justify-content: center;
+  }
+  .ig-tabs-bar {
+    justify-content: flex-start;
+    gap: 0.25rem;
+  }
+  .ig-tab-btn {
+    padding: 0.7rem 0.78rem;
+    font-size: 0.78rem;
+  }
+  .ig-grid-3 {
+    gap: 0.45rem;
+  }
+  .ig-grid-tile {
+    border-radius: 10px;
+  }
+  .ig-tile-text-card {
+    padding: 0.65rem;
+  }
+  .ig-tile-text-card strong {
+    font-size: 0.8rem !important;
+  }
+  .ig-tile-text-card p {
+    display: none !important;
+  }
+  .composer-title-row {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+
+
 
 

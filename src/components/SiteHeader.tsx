@@ -1,30 +1,42 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   Bell,
+  Check,
+  ChevronDown,
+  Coffee,
   Crown,
+  Film,
   Hand,
   HeartHandshake,
   Home,
+  LogIn,
+  LogOut,
+  Menu,
+  Palette,
   Search,
+  ShieldCheck,
   Smile,
   Sparkles,
   User,
+  Users,
   X,
 } from "lucide-react";
 import { LunarTelemetry, normalizeArabic } from "@/lib/astronomy";
 import { assetPath } from "@/lib/asset-path";
 import { ARTICLE_IMAGE_LIBRARY, BRAND_DOMAIN, BRAND_NAME_AR } from "@/lib/abrag-config";
-import { useFalakTheme } from "./ThemeProvider";
+import { Theme, useFalakTheme } from "./ThemeProvider";
+import { useAbragAuth } from "./AuthProvider";
 import { subscribeDailyHoroscopePush } from "@/lib/native-bridge";
 import { ZODIAC_SIGNS, getSignBySlug } from "@/data/zodiac";
 import { DREAM_ENTRIES } from "@/data/dreams";
 import { COFFEE_SYMBOLS } from "@/data/coffee-symbols";
 import { EDITORIAL_ARTICLES } from "@/data/articles";
 import { FAMOUS_ASTROLOGERS } from "@/data/astrologers";
+import { ResolvedImage } from "./ResolvedMedia";
 
 interface SiteHeaderProps {
   lunar: LunarTelemetry;
@@ -43,14 +55,50 @@ interface SearchHit {
   href: string;
 }
 
-const NAV_ITEMS = [
+const PRIMARY_NAV = [
   { href: "/", label: "حظك اليوم" },
+  { href: "/community", label: "المجتمع", highlight: true },
   { href: "/compatibility", label: "توافق الأبراج" },
   { href: "/astrologers", label: "علماء الأبراج" },
-  { href: "/coffee-reading", label: "قراءة الفنجان" },
-  { href: "/face-reading", label: "ملامح الوجه" },
-  { href: "/palm-reading", label: "كف اليد" },
   { href: "/articles", label: "المجلة" },
+];
+
+const STUDIOS_MENU = [
+  { href: "/coffee-reading", label: "قراءة الفنجان", sub: "رموز تراثية وترفيهية", icon: Coffee },
+  { href: "/face-reading", label: "تحليل ملامح الوجه", sub: "فراسة ثقافية ممتعة", icon: Smile },
+  { href: "/palm-reading", label: "قراءة كف اليد", sub: "تحليل خطوط الكف الترفيهي", icon: Hand },
+  { href: "/tools#story-card", label: "بطاقات الستوري 3D", sub: "تصميم 1080×1920 للمشاركة", icon: Sparkles },
+  { href: "/dreams", label: "موسوعة الأحلام والرموز", sub: "معاني الرموز التراثية", icon: Film },
+];
+
+const THEME_OPTIONS: {
+  id: Theme;
+  nameAr: string;
+  descAr: string;
+  swatchStyle: string;
+  ringColor: string;
+}[] = [
+  {
+    id: "dark",
+    nameAr: "الأزرق الملكي الليلي",
+    descAr: "ياقوت ليلي عميق × ذهب 24K",
+    swatchStyle: "linear-gradient(135deg, #061430 0%, #1542a6 62%, #d4af6a 100%)",
+    ringColor: "#d4af6a",
+  },
+  {
+    id: "obsidian",
+    nameAr: "الأوبسيديان والذهب المنحوت 3D",
+    descAr: "أسود مطفي كلاسيكي × عملات ذهبية",
+    swatchStyle: "linear-gradient(135deg, #07080b 0%, #1b1e26 56%, #d4af6a 100%)",
+    ringColor: "#ebd096",
+  },
+  {
+    id: "light",
+    nameAr: "اللؤلؤي النهاري",
+    descAr: "أبيض نقي مشرق × أزرق ملكي",
+    swatchStyle: "linear-gradient(135deg, #ffffff 0%, #dbe8fc 60%, #0b276b 100%)",
+    ringColor: "#123e9c",
+  },
 ];
 
 function runLocalSearch(q: string): SearchHit[] {
@@ -126,13 +174,37 @@ export function SiteHeader({
 }: SiteHeaderProps) {
   const pathname = usePathname();
   const { theme, setTheme, pinnedSign } = useFalakTheme();
+  const { user, isAdmin, openAuthModal, signOut } = useAbragAuth();
+
   const [searchOpen, setSearchOpen] = useState(false);
+  const [themeMenuOpen, setThemeMenuOpen] = useState(false);
+  const [studiosMenuOpen, setStudiosMenuOpen] = useState(false);
+  const [accountMenuOpen, setAccountMenuOpen] = useState(false);
+  const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
+
   const [query, setQuery] = useState("");
   const [hits, setHits] = useState<SearchHit[]>([]);
   const [loading, setLoading] = useState(false);
   const [pushToast, setPushToast] = useState<string | null>(null);
 
+  const themeWrapRef = useRef<HTMLDivElement>(null);
+  const studiosWrapRef = useRef<HTMLLIElement>(null);
+  const accountWrapRef = useRef<HTMLDivElement>(null);
+
   const pinnedSignObj = getSignBySlug(pinnedSign);
+  const isStudioRoute =
+    pathname.startsWith("/coffee-reading") ||
+    pathname.startsWith("/face-reading") ||
+    pathname.startsWith("/palm-reading") ||
+    pathname.startsWith("/dreams") ||
+    pathname.startsWith("/tools");
+
+  useEffect(() => {
+    setThemeMenuOpen(false);
+    setStudiosMenuOpen(false);
+    setAccountMenuOpen(false);
+    setMobileDrawerOpen(false);
+  }, [pathname]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -141,10 +213,24 @@ export function SiteHeader({
         setSearchOpen((v) => !v);
       } else if (e.key === "Escape") {
         setSearchOpen(false);
+        setThemeMenuOpen(false);
+        setStudiosMenuOpen(false);
+        setAccountMenuOpen(false);
+        setMobileDrawerOpen(false);
       }
     };
+    const onClickOutside = (e: MouseEvent) => {
+      const target = e.target as Node;
+      if (themeWrapRef.current && !themeWrapRef.current.contains(target)) setThemeMenuOpen(false);
+      if (studiosWrapRef.current && !studiosWrapRef.current.contains(target)) setStudiosMenuOpen(false);
+      if (accountWrapRef.current && !accountWrapRef.current.contains(target)) setAccountMenuOpen(false);
+    };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    document.addEventListener("mousedown", onClickOutside);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("mousedown", onClickOutside);
+    };
   }, []);
 
   useEffect(() => {
@@ -176,9 +262,11 @@ export function SiteHeader({
     setTimeout(() => setPushToast(null), 4000);
   };
 
+  const activeThemeObj = THEME_OPTIONS.find((t) => t.id === theme) || THEME_OPTIONS[0];
+
   return (
     <>
-      {/* Live Astronomical Ephemeris Telemetry Bar (Restored Authentic v1 Style) */}
+      {/* Live Astronomical Ephemeris Telemetry Bar */}
       <div className="telemetry-bar">
         <div className="container telemetry-inner">
           <div className="telemetry-group">
@@ -215,16 +303,21 @@ export function SiteHeader({
               </>
             )}
             <span className="telemetry-divider" />
-            <Link href="/admin" className="telemetry-item" style={{ color: "var(--gold)" }}>
+            <Link
+              href={isAdmin ? "/admin" : "/articles"}
+              className="telemetry-item"
+              style={{ color: "var(--gold)" }}
+            >
               <span>الموسوعة الحية: {totalPages.toLocaleString("ar-EG")} صفحة</span>
             </Link>
           </div>
         </div>
       </div>
 
-      {/* Main Royal Sapphire Masthead */}
+      {/* Main Harmonious Flagship Masthead */}
       <header className="masthead">
         <div className="container masthead-inner">
+          {/* Brand Identity Lockup */}
           <Link href="/" className="brand-mark" id="falak-brand-link" aria-label="أبراج — abrag.net الرئيسية">
             <img
               src={assetPath(ARTICLE_IMAGE_LIBRARY.brandEmblemGlass)}
@@ -236,28 +329,66 @@ export function SiteHeader({
               alt="شعار أبراج 3D الزجاجي — abrag.net"
               className="brand-wordmark-3d-img"
             />
-            <div className="brand-tagline-col">
-              <span className="brand-tagline">{BRAND_DOMAIN}</span>
-              <span className="brand-tagline-sub">المرصد العربي للأبراج</span>
-            </div>
           </Link>
 
-          <nav aria-label="التنقل الرئيسي">
+          {/* Clean, Airy Center Navigation (6 balanced links across all desktop sizes) */}
+          <nav aria-label="التنقل الرئيسي" className="masthead-nav-center">
             <ul className="nav-links">
-              {NAV_ITEMS.map((item) => {
+              {PRIMARY_NAV.map((item) => {
                 const isActive = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
                 return (
                   <li key={item.href}>
                     <Link href={item.href} className={`nav-link${isActive ? " active" : ""}`}>
                       {item.label}
+                      {item.highlight && <span className="nav-live-dot" aria-hidden="true" />}
                     </Link>
                   </li>
                 );
               })}
+
+              {/* Studios Dropdown keeps desktop header ultra-clean & symmetric */}
+              <li ref={studiosWrapRef} style={{ position: "relative" }}>
+                <button
+                  type="button"
+                  className={`nav-link nav-dropdown-trigger${isStudioRoute ? " active" : ""}`}
+                  onClick={() => setStudiosMenuOpen((v) => !v)}
+                  aria-expanded={studiosMenuOpen}
+                >
+                  <span>الاستوديوهات</span>
+                  <ChevronDown size={14} style={{ transition: "transform 0.2s", transform: studiosMenuOpen ? "rotate(180deg)" : "none" }} />
+                </button>
+
+                {studiosMenuOpen && (
+                  <div className="header-popover studios-popover" role="menu">
+                    {STUDIOS_MENU.map((st) => {
+                      const IconComp = st.icon;
+                      return (
+                        <Link
+                          key={st.href}
+                          href={st.href}
+                          className="popover-menu-item"
+                          role="menuitem"
+                          onClick={() => setStudiosMenuOpen(false)}
+                        >
+                          <span className="popover-item-icon">
+                            <IconComp size={15} />
+                          </span>
+                          <span>
+                            <strong style={{ display: "block", fontSize: "0.84rem" }}>{st.label}</strong>
+                            <span style={{ fontSize: "0.72rem", color: "var(--ink-muted)" }}>{st.sub}</span>
+                          </span>
+                        </Link>
+                      );
+                    })}
+                  </div>
+                )}
+              </li>
             </ul>
           </nav>
 
+          {/* Harmonious Left-Side Actions (RTL) */}
           <div className="masthead-actions">
+            {/* Compact Search */}
             <button
               type="button"
               id="global-search-btn"
@@ -265,97 +396,236 @@ export function SiteHeader({
               onClick={() => setSearchOpen(true)}
               aria-label="بحث في الموسوعة"
             >
-              <span style={{ display: "inline-flex", alignItems: "center", gap: "0.45rem" }}>
-                <Search size={15} strokeWidth={1.6} />
-                <span className="search-trigger-label">ابحث في الأبراج...</span>
+              <span style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem" }}>
+                <Search size={15} strokeWidth={1.7} />
+                <span className="search-trigger-label">بحث...</span>
               </span>
               <span className="kbd-hint">Ctrl K</span>
             </button>
 
-            <div
-              id="theme-toggle-btn"
-              className="theme-switcher-pill"
-              role="radiogroup"
-              aria-label="اختيار نسق الموقع"
-            >
+            {/* SINGLE Professional Theme Palette Icon Button + 3-Theme Popover */}
+            <div ref={themeWrapRef} style={{ position: "relative" }}>
               <button
                 type="button"
-                id="theme-btn-dark"
-                role="radio"
-                aria-checked={theme === "dark"}
-                className={`theme-swatch-btn${theme === "dark" ? " active" : ""}`}
-                onClick={() => setTheme("dark")}
-                title="النسخة الملكية (الأزرق الملكي والذهب)"
-                aria-label="نسخة الأزرق الملكي"
+                id="theme-menu-btn"
+                className={`icon-btn theme-palette-trigger${themeMenuOpen ? " active" : ""}`}
+                onClick={() => {
+                  setThemeMenuOpen((v) => !v);
+                  setAccountMenuOpen(false);
+                }}
+                title={`نسق الموقع الحالي: ${activeThemeObj.nameAr} — اضغط لتغيير النسخة`}
+                aria-label="اختيار نسق وألوان الموقع"
+                aria-expanded={themeMenuOpen}
+                aria-haspopup="menu"
               >
-                <span className="theme-orb theme-orb-royal" aria-hidden="true" />
-                <span className="theme-swatch-label">ملكي</span>
+                <Palette size={16} strokeWidth={1.75} />
+                <span
+                  className="theme-active-dot"
+                  style={{ background: activeThemeObj.swatchStyle, borderColor: activeThemeObj.ringColor }}
+                  aria-hidden="true"
+                />
               </button>
-              <button
-                type="button"
-                id="theme-btn-obsidian"
-                role="radio"
-                aria-checked={theme === "obsidian"}
-                className={`theme-swatch-btn${theme === "obsidian" ? " active" : ""}`}
-                onClick={() => setTheme("obsidian")}
-                title="نسخة الأوبسيديان الكلاسيكي والذهب المنحوت 3D"
-                aria-label="نسخة الأوبسيديان والذهب"
-              >
-                <span className="theme-orb theme-orb-obsidian" aria-hidden="true" />
-                <span className="theme-swatch-label">أوبسيديان</span>
-              </button>
-              <button
-                type="button"
-                id="theme-btn-light"
-                role="radio"
-                aria-checked={theme === "light"}
-                className={`theme-swatch-btn${theme === "light" ? " active" : ""}`}
-                onClick={() => setTheme("light")}
-                title="النسخة النهارية (اللؤلؤي والأزرق الملكي)"
-                aria-label="النسخة النهارية"
-              >
-                <span className="theme-orb theme-orb-daylight" aria-hidden="true" />
-                <span className="theme-swatch-label">نهاري</span>
-              </button>
+
+              {themeMenuOpen && (
+                <div id="theme-popover-menu" className="header-popover theme-popover" role="menu">
+                  <div className="popover-header-label">اختر نسخة وهوية الموقع</div>
+                  {THEME_OPTIONS.map((opt) => {
+                    const selected = theme === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        id={`theme-opt-${opt.id}`}
+                        role="menuitemradio"
+                        aria-checked={selected}
+                        className={`theme-popover-option${selected ? " active" : ""}`}
+                        onClick={() => {
+                          setTheme(opt.id);
+                          setThemeMenuOpen(false);
+                        }}
+                      >
+                        <span
+                          className="theme-popover-swatch"
+                          style={{ background: opt.swatchStyle, borderColor: opt.ringColor }}
+                          aria-hidden="true"
+                        />
+                        <span style={{ flex: 1, textAlign: "start" }}>
+                          <strong style={{ display: "block", fontSize: "0.84rem", color: "var(--ink-primary)" }}>
+                            {opt.nameAr}
+                          </strong>
+                          <span style={{ fontSize: "0.71rem", color: "var(--ink-muted)" }}>{opt.descAr}</span>
+                        </span>
+                        {selected && <Check size={15} style={{ color: "var(--gold)", flexShrink: 0 }} />}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
             </div>
 
-            <Link href="/profile" id="profile-nav-btn" className="icon-btn" title="ملفي الشخصي" aria-label="ملفي الشخصي">
-              <User size={16} strokeWidth={1.6} />
-            </Link>
+            {/* EXCLUSIVE ADMIN DASHBOARD BUTTON — ONLY VISIBLE TO ahmed.elgarhy10@gmail.com */}
+            {isAdmin && (
+              <Link
+                href="/admin"
+                id="admin-console-link"
+                className="btn-primary btn-sm admin-header-badge"
+                title="لوحة التحكم الإدارية (حساب المالك)"
+              >
+                <ShieldCheck size={14} strokeWidth={2} />
+                <span>لوحة الإدارة</span>
+              </Link>
+            )}
 
-            <Link
-              href="/vip"
-              id="vip-nav-btn"
-              className="icon-btn"
-              title="أبراج VIP بلس"
-              aria-label="أبراج VIP"
-              style={{ color: "#e8cb92" }}
-            >
-              <Crown size={16} strokeWidth={1.6} />
-            </Link>
+            {/* Google Sign-In / Authenticated Account Menu */}
+            <div ref={accountWrapRef} style={{ position: "relative" }}>
+              {user ? (
+                <button
+                  type="button"
+                  id="auth-account-btn"
+                  className={`account-chip-btn${isAdmin ? " is-admin" : ""}`}
+                  onClick={() => {
+                    setAccountMenuOpen((v) => !v);
+                    setThemeMenuOpen(false);
+                  }}
+                  aria-expanded={accountMenuOpen}
+                  aria-label="قائمة حسابي"
+                >
+                  <ResolvedImage
+                    src={user.avatarUrl}
+                    alt={user.displayName}
+                    className="account-chip-avatar"
+                  />
+                  <span className="account-chip-name">{user.displayName.split(" ")[0]}</span>
+                  {isAdmin && <Crown size={12} style={{ color: "var(--gold)", flexShrink: 0 }} />}
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  id="auth-account-btn"
+                  className="auth-signin-pill"
+                  onClick={() => openAuthModal()}
+                  aria-label="تسجيل الدخول بحساب جوجل"
+                >
+                  <LogIn size={15} strokeWidth={1.75} />
+                  <span className="auth-signin-label">دخول</span>
+                </button>
+              )}
 
+              {accountMenuOpen && user && (
+                <div className="header-popover account-popover" role="menu">
+                  <div style={{ padding: "0.65rem 0.75rem", borderBottom: "1px solid var(--hairline)", marginBottom: "0.35rem" }}>
+                    <strong style={{ display: "block", fontSize: "0.86rem", color: "var(--ink-primary)" }}>
+                      {user.displayName}
+                    </strong>
+                    <span style={{ fontSize: "0.72rem", color: "var(--ink-muted)" }} dir="ltr">
+                      {user.email}
+                    </span>
+                  </div>
+
+                  <Link href="/profile" className="popover-menu-item" onClick={() => setAccountMenuOpen(false)}>
+                    <span className="popover-item-icon"><User size={15} /></span>
+                    <span>ملفي الشخصي (إنستغرام)</span>
+                  </Link>
+
+                  <Link href="/community" className="popover-menu-item" onClick={() => setAccountMenuOpen(false)}>
+                    <span className="popover-item-icon"><Users size={15} /></span>
+                    <span>مجتمع أبراج والأصدقاء</span>
+                  </Link>
+
+                  {isAdmin && (
+                    <Link
+                      href="/admin"
+                      className="popover-menu-item"
+                      style={{ color: "var(--gold)" }}
+                      onClick={() => setAccountMenuOpen(false)}
+                    >
+                      <span className="popover-item-icon" style={{ color: "var(--gold)", borderColor: "var(--gold)" }}>
+                        <ShieldCheck size={15} />
+                      </span>
+                      <strong>لوحة التحكم الإدارية والريلز</strong>
+                    </Link>
+                  )}
+
+                  <button
+                    type="button"
+                    className="popover-menu-item"
+                    onClick={() => {
+                      setAccountMenuOpen(false);
+                      void handleEnablePush();
+                    }}
+                  >
+                    <span className="popover-item-icon"><Bell size={15} /></span>
+                    <span>تنبيه 10 مساءً ({pinnedSignObj?.nameAr || "برجك"})</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    className="popover-menu-item"
+                    style={{ color: "var(--terracotta)" }}
+                    onClick={() => {
+                      setAccountMenuOpen(false);
+                      void signOut();
+                    }}
+                  >
+                    <span className="popover-item-icon"><LogOut size={15} /></span>
+                    <span>تسجيل الخروج</span>
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {/* Mobile / Tablet Navigation Menu Drawer Button */}
             <button
               type="button"
-              id="push-notify-btn"
-              className="icon-btn"
-              onClick={handleEnablePush}
-              title={`تنبيه الساعة 10 مساءً لـ ${pinnedSignObj?.fullNameAr || "برجك"}`}
-              aria-label="تفعيل تنبيهات حظك اليوم"
+              id="mobile-menu-btn"
+              className="icon-btn mobile-menu-trigger"
+              onClick={() => setMobileDrawerOpen((v) => !v)}
+              aria-label="فتح قائمة الأقسام"
+              aria-expanded={mobileDrawerOpen}
             >
-              <Bell size={16} strokeWidth={1.6} />
+              {mobileDrawerOpen ? <X size={17} /> : <Menu size={17} />}
             </button>
-
-            <Link
-              href="/admin"
-              className="btn-outline btn-sm"
-              style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}
-              id="admin-console-link"
-            >
-              <Sparkles size={14} strokeWidth={1.6} />
-              <span>مصنع المقالات</span>
-            </Link>
           </div>
         </div>
+
+        {/* Clean Responsive Mobile / Tablet Slide-Down Drawer */}
+        {mobileDrawerOpen && (
+          <div className="mobile-nav-drawer">
+            <div className="container" style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "0.5rem", paddingBlock: "0.9rem" }}>
+              {PRIMARY_NAV.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className="mobile-drawer-link"
+                  onClick={() => setMobileDrawerOpen(false)}
+                >
+                  {item.label}
+                </Link>
+              ))}
+              {STUDIOS_MENU.map((st) => (
+                <Link
+                  key={st.href}
+                  href={st.href}
+                  className="mobile-drawer-link"
+                  onClick={() => setMobileDrawerOpen(false)}
+                >
+                  {st.label}
+                </Link>
+              ))}
+              {isAdmin && (
+                <Link
+                  href="/admin"
+                  className="mobile-drawer-link"
+                  style={{ borderColor: "var(--gold)", color: "var(--gold)", gridColumn: "1 / -1", justifyContent: "center" }}
+                  onClick={() => setMobileDrawerOpen(false)}
+                >
+                  <ShieldCheck size={15} />
+                  <span>لوحة التحكم الإدارية والريلز (الإدارة)</span>
+                </Link>
+              )}
+            </div>
+          </div>
+        )}
       </header>
 
       {/* Push Notification Confirmation Toast */}
@@ -485,17 +755,17 @@ export function SiteHeader({
             <Home size={19} strokeWidth={1.6} />
             <span>الرئيسية</span>
           </Link>
-          <Link href="/face-reading" className={`mobile-tab-item${pathname.startsWith("/face-reading") ? " active" : ""}`}>
-            <Smile size={19} strokeWidth={1.6} />
-            <span>الوجه</span>
-          </Link>
-          <Link href="/palm-reading" className={`mobile-tab-item${pathname.startsWith("/palm-reading") ? " active" : ""}`}>
-            <Hand size={19} strokeWidth={1.6} />
-            <span>الكف</span>
+          <Link href="/community" className={`mobile-tab-item${pathname.startsWith("/community") ? " active" : ""}`}>
+            <Users size={19} strokeWidth={1.6} />
+            <span>المجتمع</span>
           </Link>
           <Link href="/compatibility" className={`mobile-tab-item${pathname.startsWith("/compatibility") ? " active" : ""}`}>
             <HeartHandshake size={19} strokeWidth={1.6} />
             <span>التوافق</span>
+          </Link>
+          <Link href="/coffee-reading" className={`mobile-tab-item${pathname.startsWith("/coffee-reading") ? " active" : ""}`}>
+            <Coffee size={19} strokeWidth={1.6} />
+            <span>الفنجان</span>
           </Link>
           <Link href="/profile" className={`mobile-tab-item${pathname.startsWith("/profile") ? " active" : ""}`}>
             <User size={19} strokeWidth={1.6} />

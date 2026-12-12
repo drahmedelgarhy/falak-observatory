@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ProfileDashboard } from "@/components/ProfileDashboard";
+import { InstagramProfileView } from "@/components/InstagramProfileView";
 
 export const metadata: Metadata = {
-  title: "ملفي الشخصي ودفتر الأحلام والمفضلات",
+  title: "ملفي الشخصي (نمط إنستغرام) والأصدقاء والمنشورات",
   description:
-    "بطاقتك الفلكية الشخصية (البرج الشمسي والطالع)، سلسلة حضورك اليومي، ودفتر الأحلام والمفضلات المحفوظة للعمل بدون إنترنت في تطبيق أبراج.",
+    "بروفايلك الشخصي على نمط إنستغرام في منصة أبراج: غيّر صورتك الشخصية، اعرض منشوراتك وريلزك، أدر أصدقاءك وطلبات الصداقة، واحفظ أحلامك ومفضلاتك.",
 };
 
 export default function ProfilePage() {
@@ -14,9 +14,11 @@ export default function ProfilePage() {
       <nav className="breadcrumbs">
         <Link href="/">الرئيسية</Link>
         <span>/</span>
-        <strong style={{ color: "var(--gold)" }}>ملفي الشخصي ودفتر الأحلام</strong>
+        <Link href="/community">المجتمع</Link>
+        <span>/</span>
+        <strong style={{ color: "var(--gold)" }}>ملفي الشخصي</strong>
       </nav>
-      <ProfileDashboard />
+      <InstagramProfileView />
     </div>
   );
 }

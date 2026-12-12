@@ -302,40 +302,40 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 9. MOBILE APP & FREE 10 PM ARTICLE GENERATOR INFRASTRUCTURE */}
+      {/* 9. INTERACTIVE COMMUNITY, INSTAGRAM PROFILES & OFFICIAL REELS SHOWCASE */}
       <section className="arch-section" style={{ borderBottom: "none" }}>
         <div className="container">
           <div className="editorial-split-2">
             <div className="editorial-pane">
               <span className="eyebrow">
-                <Smartphone size={14} /> منصة {BRAND_NAME_AR} الموحدة للويب وأندرويد ({BRAND_DOMAIN})
+                <Smartphone size={14} /> مجتمع {BRAND_NAME_AR} التفاعلي ({BRAND_DOMAIN})
               </span>
               <h2 className="font-serif" style={{ fontSize: "clamp(1.75rem, 2.8vw, 2.35rem)", lineHeight: 1.25 }}>
-                منشئ مقالات مجاني ينشر يومياً الساعة 10 مساءً + تطبيق أندرويد أصلي
+                مجتمع أبراج التفاعلي · بروفايلات إنستغرام، صداقات، وريلز حصرية
               </h2>
               <p style={{ fontSize: "0.94rem", color: "var(--ink-secondary)", lineHeight: 1.85 }}>
-                يعمل محرك النشر المجاني داخل «{BRAND_NAME_AR}» على توليد ونشر مقالات اليوم التالي يومياً الساعة 10:00 مساءً (+945 كلمة لكل برج بصورة احترافية موحدة)، مع خريطة جاهزة لـ 5,000+ مقالة تغطي أكثر من 100,000 كلمة بحثية عربية وتطبيق أندرويد جاهز لـ Google Play و Huawei AppGallery.
+                أنشئ بروفايلك الشخصي الشبيه بإنستغرام، غيّر صورتك، أضف أصدقاء من نفس برجك أو الأبراج المتوافقة، انشر صورك ومنشوراتك لتتأرشف تلقائياً في محرك بحث جوجل، وتابع أحدث مقاطع الريلز الحصرية من إدارة «{BRAND_NAME_AR}».
               </p>
               <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap", marginTop: "0.5rem" }}>
-                <Link href="/admin" className="btn-primary">
+                <Link href="/community" className="btn-primary">
                   <Sparkles size={15} />
-                  <span>فتح منشئ المقالات المجاني</span>
+                  <span>دخول مجتمع أبراج والريلز</span>
                 </Link>
-                <Link href="/tools" className="btn-outline">
-                  <span>الخريطة الفلكية ومولّد البطاقات</span>
+                <Link href="/profile" className="btn-outline">
+                  <span>إنشاء بروفايلي الآن</span>
                 </Link>
               </div>
             </div>
 
             <div className="editorial-pane" style={{ justifyContent: "space-between" }}>
               <div className="photo-frame" style={{ aspectRatio: "16 / 9" }}>
-                <img src={assetPath(ARTICLE_IMAGE_LIBRARY.dailyHoroscopeCover)} alt="مكتبة صور منصة أبراج" />
+                <img src={assetPath(ARTICLE_IMAGE_LIBRARY.dailyHoroscopeCover)} alt="مجتمع منصة أبراج التفاعلي" />
                 <div className="photo-overlay-caption">
                   <span className="eyebrow" style={{ color: "#e8cb92" }}>
-                    بنية قابلة للتوسع إلى 5,000+ مقالة حصرية
+                    منشورات مؤرشفة في جوجل + تحديث يومي الساعة 10 مساءً
                   </span>
                   <div className="font-serif" style={{ fontSize: "1.4rem", marginTop: "0.25rem", color: "#fff" }}>
-                    {stats.totalIndexablePages.toLocaleString("ar-EG")} صفحة حية + نشر يومي مجاني الساعة 10 مساءً
+                    {stats.totalIndexablePages.toLocaleString("ar-EG")} صفحة حية + مجتمع تفاعلي متكامل
                   </div>
                 </div>
               </div>
