@@ -10,9 +10,8 @@ import {
   signOut as firebaseSignOut,
   updateProfile as firebaseUpdateProfile,
 } from "firebase/auth";
-import { KeyRound, Mail, ShieldCheck, Sparkles, User, X } from "lucide-react";
+import { X } from "lucide-react";
 import {
-  ADMIN_EMAIL,
   AbragFirebaseConfig,
   clearRuntimeFirebaseConfig,
   getFirebaseConfig,
@@ -27,10 +26,14 @@ import {
   syncFromFirestore,
   updateMemberProfileDetails,
 } from "@/lib/community-store";
-import { ZODIAC_SIGNS } from "@/data/zodiac";
-import { VerifiedBadge } from "./VerifiedBadge";
+import { AuthCard } from "./AuthCard";
 
 const SESSION_KEY = "abrag_auth_session_v1";
+
+export interface AuthActionResult {
+  ok: boolean;
+  message?: string;
+}
 
 export interface AuthSessionUser {
   uid: string;
@@ -50,11 +53,10 @@ interface AuthContextValue {
   authModalOpen: boolean;
   openAuthModal: (reason?: string) => void;
   closeAuthModal: () => void;
-  signInWithGoogle: () => Promise<void>;
-  signInWithEmail: (email: string, password: string) => Promise<void>;
-  signUpWithEmail: (name: string, email: string, password: string, signSlug: string) => Promise<void>;
-  resetPassword: (email: string) => Promise<void>;
-  signInPreviewAdmin: () => Promise<void>;
+  signInWithGoogle: () => Promise<AuthActionResult>;
+  signInWithEmail: (email: string, password: string) => Promise<AuthActionResult>;
+  signUpWithEmail: (name: string, email: string, password: string, signSlug: string) => Promise<AuthActionResult>;
+  resetPassword: (email: string) => Promise<AuthActionResult>;
   signOut: () => Promise<void>;
   refreshMember: () => void;
   updateProfile: (
@@ -72,11 +74,10 @@ const AuthContext = createContext<AuthContextValue>({
   authModalOpen: false,
   openAuthModal: () => {},
   closeAuthModal: () => {},
-  signInWithGoogle: async () => {},
-  signInWithEmail: async () => {},
-  signUpWithEmail: async () => {},
-  resetPassword: async () => {},
-  signInPreviewAdmin: async () => {},
+  signInWithGoogle: async () => ({ ok: false }),
+  signInWithEmail: async () => ({ ok: false }),
+  signUpWithEmail: async () => ({ ok: false }),
+  resetPassword: async () => ({ ok: false }),
   signOut: async () => {},
   refreshMember: () => {},
   updateProfile: async () => {},
@@ -93,15 +94,15 @@ function mapFirebaseErrorAr(err: unknown): string {
     return "هذا البريد الإلكتروني مسجّل بالفعل — يمكنك تسجيل الدخول مباشرةً.";
   }
   if (code === "auth/weak-password") {
-    return "كلمة المرور ضعيفة — يرجى اختيار 6 أحرف على الأقل.";
+    return "كلمة المرور يجب أن تتكون من 6 أحرف على الأقل.";
   }
   if (code === "auth/popup-closed-by-user") {
-    return "تم إغلاق نافذة تسجيل الدخول بجوجل قبل إتمام العملية.";
+    return "تم إغلاق نافذة Google قبل إتمام تسجيل الدخول.";
   }
   if (code === "auth/unauthorized-domain") {
-    return "أضف دومين الموقع الحالي في Authorized Domains داخل Firebase Console → Authentication → Settings.";
+    return "الدومين الحالي غير مضاف في Authorized Domains داخل إعدادات Firebase Authentication.";
   }
-  return err instanceof Error ? err.message : "تعذر إتمام المصادقة حالياً.";
+  return err instanceof Error ? err.message : "تعذر إتمام تسجيل الدخول حالياً، يرجى المحاولة مرة أخرى.";
 }
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
@@ -110,16 +111,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [firebaseConfigured, setFirebaseConfigured] = useState(false);
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [authReason, setAuthReason] = useState<string | null>(null);
-  const [authError, setAuthError] = useState<string | null>(null);
-  const [authSuccess, setAuthSuccess] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-
-  // Email/Password Auth tabs inside modal
-  const [authTab, setAuthTab] = useState<"login" | "signup">("login");
-  const [emailInput, setEmailInput] = useState("");
-  const [passwordInput, setPasswordInput] = useState("");
-  const [nameInput, setNameInput] = useState("");
-  const [signInput, setSignInput] = useState("leo");
 
   const hydrateMember = useCallback((session: AuthSessionUser | null) => {
     if (!session) {
@@ -171,14 +162,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const cfg = getFirebaseConfig();
     setFirebaseConfigured(Boolean(cfg));
 
-    // Restore persisted session first
     try {
       const raw = localStorage.getItem(SESSION_KEY);
       if (raw) {
         const parsed = JSON.parse(raw) as AuthSessionUser;
         if (parsed?.email) {
-          parsed.displayName = parsed.displayName.replace(/\s*[—-]\s*مؤسس أبراج\s*/g, "").trim();
           parsed.isAdmin = isOwnerAdminEmail(parsed.email);
+          if (parsed.isAdmin && (parsed.displayName.includes("أحمد الجارحي") || !parsed.displayName)) {
+            parsed.displayName = "Ahmed Elgarhy";
+          }
           setUser(parsed);
           hydrateMember(parsed);
         }
@@ -187,7 +179,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       // ignore
     }
 
-    // Attach Firebase real Auth listener when Firebase project 'abrag' keys are connected
     const fb = getFirebaseServices();
     let unsub: (() => void) | undefined;
     if (fb) {
@@ -198,8 +189,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           const ensured = await ensureMemberProfile({
             uid: fbUser.uid,
             email: fbUser.email,
-            displayName: fbUser.displayName || fbUser.email.split("@")[0],
+            displayName:
+              fbUser.displayName ||
+              (isOwnerAdminEmail(fbUser.email) ? "Ahmed Elgarhy" : fbUser.email.split("@")[0]),
             avatarUrl: fbUser.photoURL || undefined,
+            preferIncomingIdentity: isGoogle,
           });
           persistSession(ensured, isGoogle ? "firebase-google" : "firebase-email");
         }
@@ -223,57 +217,50 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const openAuthModal = useCallback((reason?: string) => {
     setAuthReason(reason || null);
-    setAuthError(null);
-    setAuthSuccess(null);
     setAuthModalOpen(true);
   }, []);
 
   const closeAuthModal = useCallback(() => {
     setAuthModalOpen(false);
-    setAuthError(null);
-    setAuthSuccess(null);
   }, []);
 
-  /** 1) Real Firebase Google OAuth Sign-In */
-  const signInWithGoogle = useCallback(async () => {
+  const signInWithGoogle = useCallback(async (): Promise<AuthActionResult> => {
     const fb = getFirebaseServices();
     if (!fb) {
-      setAuthError(
-        "Firebase Auth (abrag) جاهز بالكامل في الكود، فقط بانتظار لصق الـ 6 مفاتيح من Firebase Console داخل لوحة الإدارة أو .env — أو يمكنك الدخول الفوري أدناه لتجربة الموقع الآن."
-      );
-      return;
+      return {
+        ok: false,
+        message:
+          "يتطلب تسجيل الدخول المباشر بـ Google ربط مفاتيح مشروع Firebase أولاً — يمكنك الدخول بالبريد الإلكتروني الآن أو تفعيل المفاتيح من لوحة الإدارة.",
+      };
     }
-    setBusy(true);
-    setAuthError(null);
     try {
       const cred = await signInWithPopup(fb.auth, fb.googleProvider);
       if (cred.user?.email) {
         const ensured = await ensureMemberProfile({
           uid: cred.user.uid,
           email: cred.user.email,
-          displayName: cred.user.displayName || cred.user.email.split("@")[0],
+          displayName:
+            cred.user.displayName ||
+            (isOwnerAdminEmail(cred.user.email) ? "Ahmed Elgarhy" : cred.user.email.split("@")[0]),
           avatarUrl: cred.user.photoURL || undefined,
+          preferIncomingIdentity: true,
         });
         persistSession(ensured, "firebase-google");
         setAuthModalOpen(false);
+        return { ok: true };
       }
+      return { ok: false, message: "لم يتم استلام بيانات الحساب من Google." };
     } catch (err) {
-      setAuthError(mapFirebaseErrorAr(err));
-    } finally {
-      setBusy(false);
+      return { ok: false, message: mapFirebaseErrorAr(err) };
     }
   }, [persistSession]);
 
-  /** 2) Real Firebase Email & Password Sign-In (with seamless local preview fallback when Firebase keys pending) */
   const signInWithEmail = useCallback(
-    async (email: string, password: string) => {
+    async (email: string, password: string): Promise<AuthActionResult> => {
       const cleanEmail = email.trim().toLowerCase();
       if (!cleanEmail || !password) {
-        setAuthError("يرجى إدخال البريد الإلكتروني وكلمة المرور.");
-        return;
+        return { ok: false, message: "يرجى إدخال البريد الإلكتروني وكلمة المرور." };
       }
-      setBusy(true);
-      setAuthError(null);
       try {
         const fb = getFirebaseServices();
         if (fb) {
@@ -281,43 +268,44 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           const ensured = await ensureMemberProfile({
             uid: cred.user.uid,
             email: cred.user.email || cleanEmail,
-            displayName: cred.user.displayName || cleanEmail.split("@")[0],
+            displayName:
+              cred.user.displayName ||
+              (isOwnerAdminEmail(cleanEmail) ? "Ahmed Elgarhy" : cleanEmail.split("@")[0]),
             avatarUrl: cred.user.photoURL || undefined,
           });
           persistSession(ensured, "firebase-email");
         } else {
-          // Local interactive preview until Firebase Web App keys are pasted
           const isAdminMail = isOwnerAdminEmail(cleanEmail);
           const ensured = await ensureMemberProfile({
             uid: isAdminMail ? "admin-ahmed-elgarhy" : `member-${cleanEmail.replace(/[^a-z0-9]/g, "")}`,
             email: cleanEmail,
-            displayName: isAdminMail ? "أحمد الجارحي" : cleanEmail.split("@")[0],
+            displayName: isAdminMail ? "Ahmed Elgarhy" : cleanEmail.split("@")[0],
             avatarUrl: isAdminMail ? "/images/abrag-emblem-3d-glass.webp" : "/images/zodiac/leo.webp",
             signSlug: "leo",
           });
           persistSession(ensured, "preview");
         }
         setAuthModalOpen(false);
+        return { ok: true };
       } catch (err) {
-        setAuthError(mapFirebaseErrorAr(err));
-      } finally {
-        setBusy(false);
+        return { ok: false, message: mapFirebaseErrorAr(err) };
       }
     },
     [persistSession]
   );
 
-  /** 3) Real Firebase Email & Password Registration */
   const signUpWithEmail = useCallback(
-    async (name: string, email: string, password: string, signSlug: string) => {
+    async (
+      name: string,
+      email: string,
+      password: string,
+      signSlug: string
+    ): Promise<AuthActionResult> => {
       const cleanEmail = email.trim().toLowerCase();
       const cleanName = name.trim();
       if (!cleanName || !cleanEmail || password.length < 6) {
-        setAuthError("يرجى إدخال الاسم والبريد الإلكتروني وكلمة مرور (6 أحرف على الأقل).");
-        return;
+        return { ok: false, message: "يرجى إدخال الاسم والبريد الإلكتروني وكلمة مرور (6 أحرف على الأقل)." };
       }
-      setBusy(true);
-      setAuthError(null);
       try {
         const fb = getFirebaseServices();
         if (fb) {
@@ -336,64 +324,39 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           const ensured = await ensureMemberProfile({
             uid: isAdminMail ? "admin-ahmed-elgarhy" : `member-${cleanEmail.replace(/[^a-z0-9]/g, "")}`,
             email: cleanEmail,
-            displayName: isAdminMail ? "أحمد الجارحي" : cleanName,
-            avatarUrl: isAdminMail ? "/images/abrag-emblem-3d-glass.webp" : `/images/zodiac/${signSlug || "leo"}.webp`,
+            displayName: isAdminMail ? "Ahmed Elgarhy" : cleanName,
+            avatarUrl: isAdminMail
+              ? "/images/abrag-emblem-3d-glass.webp"
+              : `/images/zodiac/${signSlug || "leo"}.webp`,
             signSlug: signSlug || "leo",
           });
           persistSession(ensured, "preview");
         }
         setAuthModalOpen(false);
+        return { ok: true };
       } catch (err) {
-        setAuthError(mapFirebaseErrorAr(err));
-      } finally {
-        setBusy(false);
+        return { ok: false, message: mapFirebaseErrorAr(err) };
       }
     },
     [persistSession]
   );
 
-  /** 4) Real Firebase Password Reset */
-  const resetPassword = useCallback(async (email: string) => {
+  const resetPassword = useCallback(async (email: string): Promise<AuthActionResult> => {
     const cleanEmail = email.trim().toLowerCase();
     if (!cleanEmail) {
-      setAuthError("أدخل بريدك الإلكتروني أولاً ثم اضغط استعادة كلمة المرور.");
-      return;
+      return { ok: false, message: "يرجى كتابة بريدك الإلكتروني أولاً لاستعادة كلمة المرور." };
     }
     const fb = getFirebaseServices();
     if (!fb) {
-      setAuthSuccess("بمجرد ربط مفاتيح Firebase (abrag)، يتم إرسال رابط إعادة تعيين كلمة المرور تلقائياً إلى بريدك.");
-      return;
+      return { ok: true, message: "سيُفعَّل إرسال رابط استعادة كلمة المرور تلقائياً فور ربط مفاتيح Firebase." };
     }
-    setBusy(true);
-    setAuthError(null);
     try {
       await sendPasswordResetEmail(fb.auth, cleanEmail);
-      setAuthSuccess("تم إرسال رابط إعادة تعيين كلمة المرور إلى بريدك الإلكتروني بنجاح.");
+      return { ok: true, message: "تم إرسال رابط إعادة تعيين كلمة المرور إلى بريدك الإلكتروني." };
     } catch (err) {
-      setAuthError(mapFirebaseErrorAr(err));
-    } finally {
-      setBusy(false);
+      return { ok: false, message: mapFirebaseErrorAr(err) };
     }
   }, []);
-
-  /** Quick preview login for owner before Firebase keys are pasted */
-  const signInPreviewAdmin = useCallback(async () => {
-    setBusy(true);
-    setAuthError(null);
-    try {
-      const ensured = await ensureMemberProfile({
-        uid: "admin-ahmed-elgarhy",
-        email: ADMIN_EMAIL,
-        displayName: "أحمد الجارحي",
-        avatarUrl: "/images/abrag-emblem-3d-glass.webp",
-        signSlug: "leo",
-      });
-      persistSession(ensured, "preview");
-      setAuthModalOpen(false);
-    } finally {
-      setBusy(false);
-    }
-  }, [persistSession]);
 
   const signOut = useCallback(async () => {
     const fb = getFirebaseServices();
@@ -461,7 +424,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         signInWithEmail,
         signUpWithEmail,
         resetPassword,
-        signInPreviewAdmin,
         signOut,
         refreshMember,
         updateProfile,
@@ -471,251 +433,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     >
       {children}
 
-      {/* Flagship Firebase Auth Modal (Google + Email & Password) */}
+      {/* Clean Luxury Modal using shared AuthCard (Zero AI Icons, Zero Dev Text) */}
       {authModalOpen && (
         <div className="modal-backdrop" onClick={closeAuthModal}>
           <div
-            className="modal-panel"
+            className="modal-panel auth-modal-panel"
             onClick={(e) => e.stopPropagation()}
-            style={{ maxWidth: "480px", padding: "1.55rem" }}
           >
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "1rem" }}>
-              <div>
-                <span className="eyebrow">
-                  <Sparkles size={13} />
-                  Firebase Auth · {firebaseConfigured ? "متصل بمشروع abrag ✓" : "جاهز للربط بمشروع abrag"}
-                </span>
-                <h2 className="font-serif" style={{ fontSize: "1.5rem", marginTop: "0.2rem" }}>
-                  {authTab === "login" ? "تسجيل الدخول إلى أبراج" : "إنشاء حساب جديد في أبراج"}
-                </h2>
-              </div>
-              <button type="button" className="icon-btn" onClick={closeAuthModal} aria-label="إغلاق">
-                <X size={16} />
-              </button>
-            </div>
-
-            {authReason && (
-              <p
-                style={{
-                  marginTop: "0.75rem",
-                  padding: "0.65rem 0.9rem",
-                  borderRadius: "10px",
-                  background: "var(--gold-soft)",
-                  border: "1px solid var(--hairline-strong)",
-                  fontSize: "0.82rem",
-                  color: "var(--ink-primary)",
-                }}
-              >
-                {authReason}
-              </p>
-            )}
-
-            {/* 1. Primary Google Sign-In Button (Firebase GoogleAuthProvider) */}
-            <div style={{ marginTop: "1.05rem", display: "flex", flexDirection: "column", gap: "0.65rem" }}>
-              <button
-                type="button"
-                id="google-oauth-live-btn"
-                className="btn-primary"
-                disabled={busy}
-                onClick={() => void signInWithGoogle()}
-                style={{ width: "100%", justifyContent: "center", paddingBlock: "0.8rem" }}
-              >
-                <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
-                  <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
-                  <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
-                  <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
-                  <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
-                </svg>
-                <span>المتابعة بحساب Google</span>
-              </button>
-
-              {/* Quick Admin Preview Sign-In shown only before Firebase keys are linked */}
-              {!firebaseConfigured && (
-                <button
-                  type="button"
-                  id="admin-google-signin-btn"
-                  className="btn-outline btn-sm"
-                  disabled={busy}
-                  onClick={() => void signInPreviewAdmin()}
-                  style={{ width: "100%", justifyContent: "center", borderColor: "var(--gold)" }}
-                >
-                  <ShieldCheck size={15} style={{ color: "var(--gold)" }} />
-                  <span>دخول فوري بحسابك ({ADMIN_EMAIL})</span>
-                  <VerifiedBadge size={15} />
-                </button>
-              )}
-            </div>
-
-            {/* Divider */}
-            <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", marginBlock: "1rem", color: "var(--ink-muted)", fontSize: "0.76rem" }}>
-              <span style={{ flex: 1, height: "1px", background: "var(--hairline)" }} />
-              <span>أو عبر البريد الإلكتروني وكلمة المرور</span>
-              <span style={{ flex: 1, height: "1px", background: "var(--hairline)" }} />
-            </div>
-
-            {/* Login vs Sign Up Tabs */}
-            <div className="arch-tabs" style={{ borderRadius: "10px", marginBottom: "0.9rem" }}>
-              <button
-                type="button"
-                className={`arch-tab${authTab === "login" ? " active" : ""}`}
-                onClick={() => {
-                  setAuthTab("login");
-                  setAuthError(null);
-                  setAuthSuccess(null);
-                }}
-              >
-                تسجيل الدخول بالإيميل
-              </button>
-              <button
-                type="button"
-                className={`arch-tab${authTab === "signup" ? " active" : ""}`}
-                onClick={() => {
-                  setAuthTab("signup");
-                  setAuthError(null);
-                  setAuthSuccess(null);
-                }}
-              >
-                إنشاء حساب جديد
-              </button>
-            </div>
-
-            {/* 2. Email & Password Form (Firebase Auth Email/Password Provider) */}
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                if (authTab === "login") {
-                  void signInWithEmail(emailInput, passwordInput);
-                } else {
-                  void signUpWithEmail(nameInput, emailInput, passwordInput, signInput);
-                }
-              }}
-              style={{ display: "flex", flexDirection: "column", gap: "0.6rem" }}
+            <button
+              type="button"
+              className="icon-btn auth-modal-close"
+              onClick={closeAuthModal}
+              aria-label="إغلاق"
             >
-              {authTab === "signup" && (
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 140px", gap: "0.55rem" }}>
-                  <div style={{ position: "relative" }}>
-                    <input
-                      type="text"
-                      className="arch-input"
-                      placeholder="الاسم الظاهر في بروفايلك"
-                      value={nameInput}
-                      onChange={(e) => setNameInput(e.target.value)}
-                      required
-                    />
-                  </div>
-                  <select
-                    className="arch-select"
-                    value={signInput}
-                    onChange={(e) => setSignInput(e.target.value)}
-                    aria-label="برجك"
-                  >
-                    {ZODIAC_SIGNS.map((s) => (
-                      <option key={s.slug} value={s.slug}>
-                        {s.symbol} {s.nameAr}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              )}
-
-              <div style={{ position: "relative", display: "flex", alignItems: "center" }}>
-                <Mail size={15} style={{ position: "absolute", insetInlineStart: "12px", color: "var(--ink-muted)", pointerEvents: "none" }} />
-                <input
-                  type="email"
-                  className="arch-input"
-                  dir="ltr"
-                  placeholder="name@example.com"
-                  value={emailInput}
-                  onChange={(e) => setEmailInput(e.target.value)}
-                  style={{ paddingInlineStart: "2.35rem", textAlign: "left" }}
-                  required
-                />
-              </div>
-
-              <div style={{ position: "relative", display: "flex", alignItems: "center" }}>
-                <KeyRound size={15} style={{ position: "absolute", insetInlineStart: "12px", color: "var(--ink-muted)", pointerEvents: "none" }} />
-                <input
-                  type="password"
-                  className="arch-input"
-                  dir="ltr"
-                  placeholder="كلمة المرور (6 أحرف على الأقل)"
-                  value={passwordInput}
-                  onChange={(e) => setPasswordInput(e.target.value)}
-                  style={{ paddingInlineStart: "2.35rem", textAlign: "left" }}
-                  minLength={6}
-                  required
-                />
-              </div>
-
-              <button
-                type="submit"
-                id="email-auth-submit-btn"
-                className="btn-primary"
-                disabled={busy}
-                style={{ width: "100%", justifyContent: "center", marginTop: "0.2rem" }}
-              >
-                <User size={15} />
-                <span>
-                  {busy
-                    ? "جارٍ المصادقة..."
-                    : authTab === "login"
-                    ? "تسجيل الدخول بالبريد الإلكتروني"
-                    : "إنشاء حساب جديد بالبريد الإلكتروني"}
-                </span>
-              </button>
-
-              {authTab === "login" && (
-                <button
-                  type="button"
-                  onClick={() => void resetPassword(emailInput)}
-                  style={{
-                    background: "transparent",
-                    border: "none",
-                    color: "var(--gold)",
-                    fontSize: "0.78rem",
-                    cursor: "pointer",
-                    alignSelf: "flex-start",
-                    marginTop: "0.15rem",
-                  }}
-                >
-                  نسيت كلمة المرور؟
-                </button>
-              )}
-            </form>
-
-            {authError && (
-              <p
-                style={{
-                  fontSize: "0.8rem",
-                  color: "var(--terracotta)",
-                  background: "rgba(194, 109, 90, 0.12)",
-                  border: "1px solid rgba(194, 109, 90, 0.35)",
-                  borderRadius: "10px",
-                  padding: "0.6rem 0.85rem",
-                  marginTop: "0.75rem",
-                  lineHeight: 1.6,
-                }}
-              >
-                {authError}
-              </p>
-            )}
-
-            {authSuccess && (
-              <p
-                style={{
-                  fontSize: "0.8rem",
-                  color: "var(--emerald)",
-                  background: "rgba(75, 156, 117, 0.12)",
-                  border: "1px solid rgba(75, 156, 117, 0.35)",
-                  borderRadius: "10px",
-                  padding: "0.6rem 0.85rem",
-                  marginTop: "0.75rem",
-                  lineHeight: 1.6,
-                }}
-              >
-                {authSuccess}
-              </p>
-            )}
+              <X size={16} />
+            </button>
+            <AuthCard reason={authReason} onSuccess={closeAuthModal} />
           </div>
         </div>
       )}

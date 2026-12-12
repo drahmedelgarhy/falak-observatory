@@ -6,7 +6,6 @@ import {
   Bookmark,
   Camera,
   CheckCircle2,
-  Crown,
   Film,
   Grid3x3,
   Heart,
@@ -16,8 +15,8 @@ import {
   Plus,
   Settings,
   ShieldCheck,
-  Sparkles,
   Trash2,
+  User,
   UserCheck,
   UserMinus,
   UserPlus,
@@ -181,7 +180,7 @@ export function InstagramProfileView({ targetUsername }: InstagramProfileViewPro
       risingSignSlug: editRising,
     });
     setEditModalOpen(false);
-    setToast("تم تحديث بيانات بروفايلك بنجاح ✨");
+    setToast("تم تحديث بيانات بروفايلك بنجاح.");
     setTimeout(() => setToast(null), 3000);
   };
 
@@ -192,7 +191,7 @@ export function InstagramProfileView({ targetUsername }: InstagramProfileViewPro
     try {
       const url = await uploadProfileAvatar(user.uid, file);
       await updateProfile({ avatarUrl: url });
-      setToast("تم تحديث صورتك الشخصية بنجاح في بروفايلك ومنشوراتك ✨");
+      setToast("تم تحديث صورتك الشخصية بنجاح في بروفايلك ومنشوراتك.");
       setTimeout(() => setToast(null), 3200);
     } catch (err) {
       setToast(err instanceof Error ? err.message : "تعذر تحديث الصورة الشخصية.");
@@ -213,19 +212,19 @@ export function InstagramProfileView({ targetUsername }: InstagramProfileViewPro
     return (
       <div className="editorial-pane" style={{ maxWidth: "640px", marginInline: "auto", textAlign: "center", padding: "3rem 1.8rem", alignItems: "center" }}>
         <span className="eyebrow">
-          <Sparkles size={14} />
-          بروفايلك التفاعلي على نمط إنستغرام · ABRAG PROFILE
+          <User size={14} />
+          بروفايلك الشخصي · ABRAG PROFILE
         </span>
         <h1 className="font-serif" style={{ fontSize: "clamp(1.8rem, 3.2vw, 2.45rem)", marginTop: "0.35rem" }}>
           أنشئ بروفايلك الشخصي في مجتمع أبراج
         </h1>
         <p style={{ fontSize: "0.94rem", color: "var(--ink-secondary)", maxWidth: "46ch", lineHeight: 1.8 }}>
-          سجّل دخولك بحساب جوجل لتغيير صورتك الشخصية، نشر صورك ومنشوراتك المؤرشفة في جوجل، إضافة الأصدقاء، ومتابعة ريلز أبراج الحصرية.
+          سجّل دخولك بحساب Google أو البريد الإلكتروني لتغيير صورتك الشخصية، نشر صورك ومنشوراتك المؤرشفة، إضافة الأصدقاء، ومتابعة ريلز أبراج الحصرية.
         </p>
         <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap", justifyContent: "center", marginTop: "0.75rem" }}>
-          <button type="button" className="btn-primary" onClick={() => openAuthModal()}>
-            تسجيل الدخول بحساب جوجل
-          </button>
+          <Link href="/login" className="btn-primary">
+            تسجيل الدخول أو إنشاء حساب
+          </Link>
           <Link href="/community" className="btn-outline">
             تصفح مجتمع أبراج ←
           </Link>
@@ -589,7 +588,7 @@ export function InstagramProfileView({ targetUsername }: InstagramProfileViewPro
                 <div className="community-reel-scrim" />
                 <div className="community-reel-top">
                   <span className="tag-pill tag-pill-gold" style={{ fontSize: "0.68rem" }}>
-                    <Crown size={11} /> ريلز
+                    <Film size={11} /> ريلز
                   </span>
                   <span className="community-reel-play-badge">
                     <Play size={16} fill="currentColor" />

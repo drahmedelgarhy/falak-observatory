@@ -72,6 +72,47 @@ export function clearRuntimeFirebaseConfig(): void {
   localStorage.removeItem(FIREBASE_RUNTIME_CONFIG_KEY);
 }
 
+/**
+ * Parses a raw `const firebaseConfig = { ... };` JS snippet, JSON object, or `.env` block
+ * copied straight from Firebase Console so the admin can connect in one paste.
+ */
+export function parseFirebaseConfigSnippet(raw: string): Partial<AbragFirebaseConfig> | null {
+  const text = (raw || "").trim();
+  if (!text) return null;
+
+  const extractField = (key: keyof AbragFirebaseConfig, envKey: string): string => {
+    const jsRegex = new RegExp(`["']?${key}["']?\\s*[:=]\\s*["'\`]([^"'\`\\s,}]+)["'\`]`, "i");
+    const m1 = text.match(jsRegex);
+    if (m1?.[1]) return m1[1].trim();
+
+    const envRegex = new RegExp(`(?:NEXT_PUBLIC_)?${envKey}\\s*=\\s*["']?([^"'\\s\\r\\n]+)["']?`, "i");
+    const m2 = text.match(envRegex);
+    if (m2?.[1]) return m2[1].trim();
+
+    return "";
+  };
+
+  const parsed: Partial<AbragFirebaseConfig> = {
+    apiKey: extractField("apiKey", "FIREBASE_API_KEY"),
+    authDomain: extractField("authDomain", "FIREBASE_AUTH_DOMAIN"),
+    projectId: extractField("projectId", "FIREBASE_PROJECT_ID"),
+    storageBucket: extractField("storageBucket", "FIREBASE_STORAGE_BUCKET"),
+    messagingSenderId: extractField("messagingSenderId", "FIREBASE_MESSAGING_SENDER_ID"),
+    appId: extractField("appId", "FIREBASE_APP_ID"),
+  };
+
+  if (!parsed.apiKey && !parsed.projectId && !parsed.appId) {
+    return null;
+  }
+
+  if (parsed.projectId) {
+    if (!parsed.authDomain) parsed.authDomain = `${parsed.projectId}.firebaseapp.com`;
+    if (!parsed.storageBucket) parsed.storageBucket = `${parsed.projectId}.firebasestorage.app`;
+  }
+
+  return parsed;
+}
+
 let cachedBundle: {
   app: FirebaseApp;
   auth: Auth;

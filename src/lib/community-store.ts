@@ -38,8 +38,12 @@ function emitCommunityUpdate() {
   }
 }
 
-function cleanLegacyDisplayName(name: string): string {
-  return name.replace(/\s*[—-]\s*مؤسس أبراج\s*/g, "").trim();
+function normalizeDisplayName(name: string, email?: string): string {
+  const cleaned = name.replace(/\s*[—-]\s*مؤسس أبراج\s*/g, "").trim();
+  if ((email && isOwnerAdminEmail(email)) || cleaned === "أحمد الجارحي") {
+    if (!cleaned || cleaned === "أحمد الجارحي") return "Ahmed Elgarhy";
+  }
+  return cleaned;
 }
 
 export function loadMembers(): CommunityMember[] {
@@ -49,14 +53,13 @@ export function loadMembers(): CommunityMember[] {
     if (!raw) return SEED_MEMBERS;
     const parsed = JSON.parse(raw) as CommunityMember[];
     if (!Array.isArray(parsed) || parsed.length === 0) return SEED_MEMBERS;
-    // Merge any missing seed members while preserving updates & removing legacy founder subtitle
     const map = new Map<string, CommunityMember>();
     for (const s of SEED_MEMBERS) map.set(s.username.toLowerCase(), s);
     for (const m of parsed) {
-      const cleanedName = cleanLegacyDisplayName(m.displayName || "");
+      const cleanedName = normalizeDisplayName(m.displayName || "", m.email);
       const cleanedBio = m.bio?.startsWith("مؤسس منصة أبراج")
-        ? "أشارككم يومياً ريلز فلكية مميزة، خواطر عن الأبراج، ونصائح طاقة عملية ✨"
-        : m.bio;
+        ? "محتوى يومي مميز عن الأبراج، الريلز الفلكية، ونصائح الطاقة العملية."
+        : (m.bio || "").replace(/✨/g, "").trim();
       map.set(m.username.toLowerCase(), { ...m, displayName: cleanedName, bio: cleanedBio });
     }
     return Array.from(map.values());
@@ -87,10 +90,10 @@ export function loadPosts(): CommunityPost[] {
     for (const p of parsed) {
       map.set(p.id, {
         ...p,
-        authorName: cleanLegacyDisplayName(p.authorName || ""),
+        authorName: normalizeDisplayName(p.authorName || "", p.authorEmail),
         comments: (p.comments || []).map((c) => ({
           ...c,
-          authorName: cleanLegacyDisplayName(c.authorName || ""),
+          authorName: normalizeDisplayName(c.authorName || "", c.authorIsAdmin ? "ahmed.elgarhy10@gmail.com" : undefined),
         })),
       });
     }
@@ -206,6 +209,7 @@ export async function ensureMemberProfile(params: {
   displayName: string;
   avatarUrl?: string;
   signSlug?: string;
+  preferIncomingIdentity?: boolean;
 }): Promise<CommunityMember> {
   const isAdmin = isOwnerAdminEmail(params.email);
   const members = loadMembers();
@@ -215,16 +219,37 @@ export async function ensureMemberProfile(params: {
       m.uid === params.uid
   );
 
+  const incomingCleanName = normalizeDisplayName(params.displayName, params.email);
+
   if (existing) {
+    const resolvedName =
+      params.preferIncomingIdentity && incomingCleanName
+        ? incomingCleanName
+        : normalizeDisplayName(existing.displayName, params.email);
+    const resolvedAvatar =
+      params.preferIncomingIdentity && params.avatarUrl && existing.avatarUrl.startsWith("/images/")
+        ? params.avatarUrl
+        : existing.avatarUrl;
+
     const updated: CommunityMember = {
       ...existing,
       uid: params.uid,
-      displayName: cleanLegacyDisplayName(existing.displayName),
+      displayName: resolvedName,
+      avatarUrl: resolvedAvatar,
       isAdmin,
       verified: isAdmin || existing.verified,
     };
     const nextList = members.map((m) => (m.username === existing.username ? updated : m));
     saveMembers(nextList);
+
+    const fb = getFirebaseServices();
+    if (fb) {
+      try {
+        await setDoc(doc(fb.db, "users", updated.uid), updated, { merge: true });
+      } catch {
+        // ignore if offline
+      }
+    }
     return updated;
   }
 
@@ -232,12 +257,12 @@ export async function ensureMemberProfile(params: {
   const created: CommunityMember = {
     uid: params.uid,
     username,
-    displayName: cleanLegacyDisplayName(params.displayName) || (isAdmin ? "أحمد الجارحي" : "عضو أبراج"),
+    displayName: incomingCleanName || (isAdmin ? "Ahmed Elgarhy" : "عضو أبراج"),
     email: params.email,
     avatarUrl: params.avatarUrl || `/images/zodiac/${params.signSlug || "leo"}.webp`,
     bio: isAdmin
-      ? "أشارككم يومياً ريلز فلكية مميزة، خواطر عن الأبراج، ونصائح طاقة عملية ✨"
-      : "عضو في مجتمع أبراج التفاعلي ✨ أشارك خواطر الأبراج وصور يومي.",
+      ? "محتوى يومي مميز عن الأبراج، الريلز الفلكية، ونصائح الطاقة العملية."
+      : "عضو في مجتمع أبراج التفاعلي، أشارك خواطر الأبراج وصور يومي.",
     signSlug: params.signSlug || "leo",
     risingSignSlug: "libra",
     isAdmin,
@@ -345,7 +370,7 @@ export async function uploadPostPhoto(uid: string, file: File): Promise<string> 
 /** Uploads direct Reel video (STRICTLY ADMIN ahmed.elgarhy10@gmail.com ONLY) */
 export async function uploadAdminReelVideo(authorEmail: string, file: File): Promise<string> {
   if (!isOwnerAdminEmail(authorEmail)) {
-    throw new Error("رفع الفيديوهات المباشرة متاح حصرياً لحساب الإدارة (ahmed.elgarhy10@gmail.com).");
+    throw new Error("رفع الفيديوهات المباشرة متاح حصرياً لحساب الإدارة المعتمد.");
   }
   if (!file.type.startsWith("video/")) {
     throw new Error("يرجى اختيار ملف فيديو صالح (MP4 / WebM / MOV).");

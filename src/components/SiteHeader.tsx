@@ -8,11 +8,11 @@ import {
   Check,
   ChevronDown,
   Coffee,
-  Crown,
   Film,
   Hand,
   HeartHandshake,
   Home,
+  Layers,
   LogIn,
   LogOut,
   Menu,
@@ -20,7 +20,6 @@ import {
   Search,
   ShieldCheck,
   Smile,
-  Sparkles,
   User,
   Users,
   X,
@@ -68,7 +67,7 @@ const STUDIOS_MENU = [
   { href: "/coffee-reading", label: "قراءة الفنجان", sub: "رموز تراثية وترفيهية", icon: Coffee },
   { href: "/face-reading", label: "تحليل ملامح الوجه", sub: "فراسة ثقافية ممتعة", icon: Smile },
   { href: "/palm-reading", label: "قراءة كف اليد", sub: "تحليل خطوط الكف الترفيهي", icon: Hand },
-  { href: "/tools#story-card", label: "بطاقات الستوري 3D", sub: "تصميم 1080×1920 للمشاركة", icon: Sparkles },
+  { href: "/tools#story-card", label: "بطاقات الستوري 3D", sub: "تصميم 1080×1920 للمشاركة", icon: Layers },
   { href: "/dreams", label: "موسوعة الأحلام والرموز", sub: "معاني الرموز التراثية", icon: Film },
 ];
 
@@ -175,7 +174,7 @@ export function SiteHeader({
 }: SiteHeaderProps) {
   const pathname = usePathname();
   const { theme, setTheme, pinnedSign } = useFalakTheme();
-  const { user, isAdmin, openAuthModal, signOut } = useAbragAuth();
+  const { user, isAdmin, signOut } = useAbragAuth();
 
   const [searchOpen, setSearchOpen] = useState(false);
   const [themeMenuOpen, setThemeMenuOpen] = useState(false);
@@ -500,25 +499,25 @@ export function SiteHeader({
                   {isAdmin && <VerifiedBadge size={15} />}
                 </button>
               ) : (
-                <button
-                  type="button"
+                <Link
+                  href="/login"
                   id="auth-account-btn"
                   className="auth-signin-pill"
-                  onClick={() => openAuthModal()}
-                  aria-label="تسجيل الدخول بحساب جوجل"
+                  aria-label="تسجيل الدخول"
                 >
                   <LogIn size={15} strokeWidth={1.75} />
                   <span className="auth-signin-label">دخول</span>
-                </button>
+                </Link>
               )}
 
               {accountMenuOpen && user && (
                 <div className="header-popover account-popover" role="menu">
                   <div style={{ padding: "0.65rem 0.75rem", borderBottom: "1px solid var(--hairline)", marginBottom: "0.35rem" }}>
-                    <strong style={{ display: "block", fontSize: "0.86rem", color: "var(--ink-primary)" }}>
-                      {user.displayName}
+                    <strong style={{ display: "inline-flex", alignItems: "center", gap: "0.3rem", fontSize: "0.86rem", color: "var(--ink-primary)" }}>
+                      <span>{user.displayName}</span>
+                      {isAdmin && <VerifiedBadge size={15} />}
                     </strong>
-                    <span style={{ fontSize: "0.72rem", color: "var(--ink-muted)" }} dir="ltr">
+                    <span style={{ display: "block", fontSize: "0.72rem", color: "var(--ink-muted)" }} dir="ltr">
                       {user.email}
                     </span>
                   </div>
@@ -613,6 +612,17 @@ export function SiteHeader({
                   {st.label}
                 </Link>
               ))}
+              {!user && (
+                <Link
+                  href="/login"
+                  className="mobile-drawer-link"
+                  style={{ borderColor: "var(--gold)", color: "var(--gold)", gridColumn: "1 / -1", justifyContent: "center" }}
+                  onClick={() => setMobileDrawerOpen(false)}
+                >
+                  <LogIn size={15} />
+                  <span>تسجيل الدخول أو إنشاء حساب</span>
+                </Link>
+              )}
               {isAdmin && (
                 <Link
                   href="/admin"
@@ -621,7 +631,7 @@ export function SiteHeader({
                   onClick={() => setMobileDrawerOpen(false)}
                 >
                   <ShieldCheck size={15} />
-                  <span>لوحة التحكم الإدارية والريلز (الإدارة)</span>
+                  <span>لوحة التحكم الإدارية والريلز</span>
                 </Link>
               )}
             </div>

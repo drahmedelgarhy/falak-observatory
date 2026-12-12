@@ -6,18 +6,18 @@ import {
   Bookmark,
   Check,
   CheckCircle2,
-  Crown,
   Film,
   Heart,
   Image as ImageIcon,
   Lock,
   MessageCircle,
+  PenLine,
   Play,
   Send,
   Share2,
-  Sparkles,
   Trash2,
   Upload,
+  User,
   UserCheck,
   UserPlus,
   Users,
@@ -182,7 +182,7 @@ export function CommunityHub() {
     if (!isAdmin) {
       setComposerMsg({
         type: "err",
-        text: "رفع الفيديوهات والريلز متاح حصرياً لحساب الإدارة (ahmed.elgarhy10@gmail.com).",
+        text: "رفع الفيديوهات والريلز متاح حصرياً لحساب الإدارة المعتمد.",
       });
       return;
     }
@@ -239,8 +239,8 @@ export function CommunityHub() {
         type: "ok",
         text:
           mediaType === "reel_youtube" || mediaType === "reel_video"
-            ? "تم نشر الريلز الرسمي في المجتمع وبروفايلك بنجاح 🎬✨"
-            : "تم نشر مشاركتك في مجتمع أبراج وتجهيزها للأرشفة في جوجل بنجاح ✨",
+            ? "تم نشر الريلز الرسمي في المجتمع وبروفايلك بنجاح."
+            : "تم نشر مشاركتك في مجتمع أبراج وتجهيزها للأرشفة في جوجل بنجاح.",
       });
       setTimeout(() => setComposerMsg(null), 4500);
     } catch (err) {
@@ -388,7 +388,7 @@ export function CommunityHub() {
                   <div className="community-reel-scrim" />
                   <div className="community-reel-top">
                     <span className="tag-pill tag-pill-gold" style={{ fontSize: "0.68rem", backdropFilter: "blur(8px)" }}>
-                      <Crown size={11} /> ريلز رسمي
+                      <Film size={11} /> ريلز رسمي
                     </span>
                     <span className="community-reel-play-badge">
                       <Play size={16} fill="currentColor" />
@@ -439,7 +439,7 @@ export function CommunityHub() {
                       color: "var(--gold)",
                     }}
                   >
-                    <Sparkles size={18} />
+                    <User size={18} />
                   </div>
                 )}
                 <div>
@@ -449,16 +449,16 @@ export function CommunityHub() {
                   </strong>
                   <div style={{ fontSize: "0.74rem", color: "var(--ink-muted)" }}>
                     {isAdmin
-                      ? "صلاحية الإدارة المفعّلة: صور + منشورات + ريلز يوتيوب + رفع فيديو مباشر 🎬"
+                      ? "صلاحية النشر الكاملة: صور + منشورات + ريلز يوتيوب + رفع فيديو مباشر"
                       : "متاح للجميع: منشورات نصية + صور (الفيديوهات والريلز حصرية لحساب الإدارة)"}
                   </div>
                 </div>
               </div>
 
               {!member && (
-                <button type="button" className="btn-primary btn-sm" onClick={() => openAuthModal()}>
+                <Link href="/login" className="btn-primary btn-sm">
                   تسجيل الدخول للنشر
-                </button>
+                </Link>
               )}
             </div>
 
@@ -469,7 +469,7 @@ export function CommunityHub() {
                 className={`filter-chip${mediaType === "text" ? " active" : ""}`}
                 onClick={() => setMediaType("text")}
               >
-                <Sparkles size={13} style={{ display: "inline", marginInlineEnd: "0.3rem" }} />
+                <PenLine size={13} style={{ display: "inline", marginInlineEnd: "0.3rem" }} />
                 منشور نصي
               </button>
 
@@ -1051,7 +1051,7 @@ export function CommunityHub() {
           {/* Quick Link to User's Instagram Profile */}
           <div className="editorial-pane" style={{ padding: "1.15rem" }}>
             <span className="eyebrow">
-              <Sparkles size={13} />
+              <User size={13} />
               بروفايلك على نمط إنستغرام
             </span>
             <p style={{ fontSize: "0.82rem", color: "var(--ink-secondary)", lineHeight: 1.7 }}>
