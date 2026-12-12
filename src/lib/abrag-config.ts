@@ -24,6 +24,25 @@ export function getZodiacAnimeIcon(slug: string): string {
   return `/images/zodiac/${slug}.webp`;
 }
 
+/**
+ * Latest Firebase AI Logic multimodal models (billing NOT required on Gemini Developer API free tier).
+ * Verified against https://firebase.google.com/docs/ai-logic/models.md.txt
+ */
+export const FIREBASE_VISION_MODELS = [
+  "gemini-3.5-flash-lite",
+  "gemini-3.8-flash",
+] as const;
+
+/**
+ * Subscription & Daily Quota Readiness Config for Vision Studios (Coffee, Face, Palm).
+ * Flip `enforceDailyLimit` to `true` once Google Play Billing & App Store StoreKit launch.
+ */
+export const VISION_SUBSCRIPTION_CONFIG = {
+  enforceDailyLimit: false,
+  freeDailyLimit: 3,
+  vipDailyLimit: 50,
+} as const;
+
 export interface PublishingWindow {
   todayIso: string;
   tomorrowIso: string;

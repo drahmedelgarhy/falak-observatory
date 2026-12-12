@@ -6019,6 +6019,19 @@ img {
   }
 }
 
+@keyframes abrag-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.spin {
+  animation: abrag-spin 0.9s linear infinite;
+}
+
 
 
 

@@ -27,7 +27,7 @@ export async function POST(request: NextRequest) {
 
       if (process.env.GEMINI_API_KEY) {
         try {
-          const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+          const model = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
           const prompt = `أنت محلل تراثي وترفيهي راقٍ في منصة «أبراج» العربية. انظر إلى صورة فنجان القهوة المرفقة ولاحظ الخطوط والأشكال الظاهرة في القاع والوسط والحافة، وقدّم قراءة ثقافية ترفيهية مبهجة ومتزنة باللغة العربية الفصحى.
 أرجع JSON صالحاً فقط بهذه المفاتيح:
 {

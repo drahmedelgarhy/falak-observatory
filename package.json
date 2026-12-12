@@ -19,6 +19,7 @@
     "@capacitor/share": "^8.0.3",
     "@capacitor/splash-screen": "^8.0.2",
     "@capacitor/status-bar": "^8.0.4",
+    "@mediapipe/tasks-vision": "^1.4.0",
     "firebase": "^13.5.0",
     "lucide-react": "^1.84.0",
     "next": "16.4.6",

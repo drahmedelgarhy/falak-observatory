@@ -1,58 +1,108 @@
 "use client";
 
-import React, { useState } from "react";
-import { Camera, CheckCircle2, ShieldCheck, Smile, Sparkles, Upload } from "lucide-react";
+import React, { useRef, useState } from "react";
+import Link from "next/link";
+import {
+  AlertCircle,
+  Camera,
+  CheckCircle2,
+  Crown,
+  Loader2,
+  ScanFace,
+  ShieldCheck,
+  Smile,
+  Upload,
+} from "lucide-react";
 import { FACE_FEATURE_OPTIONS } from "@/data/entertainment-studios";
 import { ARTICLE_IMAGE_LIBRARY } from "@/lib/abrag-config";
 import { assetPath } from "@/lib/asset-path";
+import { analyzeFaceHybrid, type HybridFaceResult } from "@/lib/hybrid-vision";
+import { getVisionQuotaStatus, recordVisionAnalysisUsage } from "@/lib/vision-quota";
+import { useAbragAuth } from "./AuthProvider";
 import { triggerHaptic } from "@/lib/native-bridge";
 import { addJournalEntry } from "@/lib/user-store";
 
 export function FaceReadingStudio() {
+  const { isAdmin } = useAbragAuth();
   const [selectedShape, setSelectedShape] = useState("shape-oval");
   const [selectedEyes, setSelectedEyes] = useState("eyes-wide");
   const [selectedBrows, setSelectedBrows] = useState("brows-straight");
   const [selectedSmile, setSelectedSmile] = useState("smile-warm");
+
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
-  const [analyzed, setAnalyzed] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [visionResult, setVisionResult] = useState<HybridFaceResult | null>(null);
+  const [quotaBlocked, setQuotaBlocked] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [manualAnalyzed, setManualAnalyzed] = useState(false);
   const [savedNotice, setSavedNotice] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
 
   const chosen = [selectedShape, selectedEyes, selectedBrows, selectedSmile]
     .map((id) => FACE_FEATURE_OPTIONS.find((f) => f.id === id))
     .filter((x): x is NonNullable<typeof x> => Boolean(x));
 
-  const avgCharisma = Math.round(
+  const manualCharisma = Math.round(
     chosen.reduce((acc, item) => acc + item.charismaScore, 0) / Math.max(1, chosen.length)
   );
+
+  const runRealFaceAnalysis = async (dataUrl: string) => {
+    setErrorMsg(null);
+    setQuotaBlocked(false);
+
+    const quota = getVisionQuotaStatus(isAdmin);
+    if (!quota.allowed) {
+      setQuotaBlocked(true);
+      return;
+    }
+
+    setLoading(true);
+    setVisionResult(null);
+    try {
+      const analysis = await analyzeFaceHybrid(dataUrl);
+      setVisionResult(analysis);
+      if (analysis.valid) {
+        recordVisionAnalysisUsage("face");
+        if (analysis.matchedIds?.shape) setSelectedShape(analysis.matchedIds.shape);
+        if (analysis.matchedIds?.eyes) setSelectedEyes(analysis.matchedIds.eyes);
+        if (analysis.matchedIds?.brows) setSelectedBrows(analysis.matchedIds.brows);
+        if (analysis.matchedIds?.smile) setSelectedSmile(analysis.matchedIds.smile);
+      }
+      triggerHaptic("medium");
+    } catch {
+      setErrorMsg("تعذر تحليل ملامح الصورة حالياً. يرجى المحاولة بصورة أوضح للوجه.");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handlePhotoSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
     const reader = new FileReader();
     reader.onload = () => {
-      setPreviewUrl(typeof reader.result === "string" ? reader.result : null);
-      // Deterministically pick a fun preset combo from image bytes (local in browser only!)
-      const hash = file.size + file.name.length;
-      const shapes = FACE_FEATURE_OPTIONS.filter((f) => f.group === "shape");
-      const eyes = FACE_FEATURE_OPTIONS.filter((f) => f.group === "eyes");
-      const brows = FACE_FEATURE_OPTIONS.filter((f) => f.group === "brows");
-      const smiles = FACE_FEATURE_OPTIONS.filter((f) => f.group === "smile");
-      setSelectedShape(shapes[hash % shapes.length].id);
-      setSelectedEyes(eyes[(hash >> 1) % eyes.length].id);
-      setSelectedBrows(brows[(hash >> 2) % brows.length].id);
-      setSelectedSmile(smiles[(hash >> 3) % smiles.length].id);
-      setAnalyzed(true);
-      triggerHaptic("medium");
+      const dataUrl = typeof reader.result === "string" ? reader.result : null;
+      if (!dataUrl) return;
+      setPreviewUrl(dataUrl);
+      void runRealFaceAnalysis(dataUrl);
     };
     reader.readAsDataURL(file);
   };
 
   const handleSave = () => {
-    addJournalEntry({
-      type: "coffee",
-      title: `قراءة ملامح الوجه الترفيهية — كاريزما ${avgCharisma}%`,
-      content: chosen.map((c) => `${c.groupLabelAr}: ${c.labelAr}`).join(" · "),
-    });
+    if (visionResult?.valid) {
+      addJournalEntry({
+        type: "coffee",
+        title: `تحليل ملامح الوجه — ${visionResult.smileStatusAr} (${visionResult.charismaScore}%)`,
+        content: `${visionResult.expressionSummaryAr}\n\n${visionResult.practicalAdviceAr}`,
+      });
+    } else {
+      addJournalEntry({
+        type: "coffee",
+        title: `قراءة ملامح الوجه الترفيهية — كاريزما ${manualCharisma}%`,
+        content: chosen.map((c) => `${c.groupLabelAr}: ${c.labelAr}`).join(" · "),
+      });
+    }
     setSavedNotice(true);
     triggerHaptic("light");
     setTimeout(() => setSavedNotice(false), 3000);
@@ -70,20 +120,22 @@ export function FaceReadingStudio() {
     { key: "smile", title: "4. تعبير الابتسامة", value: selectedSmile, setter: setSelectedSmile },
   ];
 
+  const displayCharisma = visionResult?.valid ? visionResult.charismaScore : manualCharisma;
+
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "1.5rem" }}>
       <div className="editorial-split-2">
-        {/* Left / Input Column */}
+        {/* Input Column */}
         <div className="editorial-pane">
           <span className="zero-prediction-pill" style={{ width: "fit-content" }}>
             <ShieldCheck size={14} />
-            <span>استوديو ترفيهي ثقافي 100% · بدون تنبؤات مستقبلية</span>
+            <span>تحليل بصري حقيقي للتعبيرات والملامح · 0% تنبؤ بالغيب</span>
           </span>
           <h2 className="font-serif" style={{ fontSize: "1.5rem", marginTop: "0.35rem" }}>
-            اكتشف انطباع الكاريزما ولغة الملامح (معالجة محلية على جهازك)
+            اكتشف تعبير وجهك الحقيقي ومؤشر الكاريزما من صورتك
           </h2>
           <p style={{ fontSize: "0.9rem", color: "var(--ink-secondary)" }}>
-            ارفع صورة اختيارية للمعاينة المحلية (لا يتم رفع صورك لأي سيرفر خارجي حفاظاً على خصوصيتك التامة) أو اختر ملامحك من القائمة التفاعلية للحصول على قراءة فورية لطيفة ونصائح قوية للثقة والتواصل.
+            ارفع صورة واضحة لوجهك؛ يقرأ المحرك البصري الهجين تعبيرك الفعلي (هل أنت مبتسم أم جاد وهادئ)، شكل الوجه، نظرة العين، ورسمة الحاجبين ليقدم قراءة فريدة لكل صورة، كما يمكنك التخصيص اليدوي أدناه.
           </p>
 
           <label
@@ -104,7 +156,7 @@ export function FaceReadingStudio() {
             {previewUrl ? (
               <img
                 src={previewUrl}
-                alt="معاينة الصورة المحلية"
+                alt="معاينة صورة الوجه"
                 style={{ width: "120px", height: "120px", borderRadius: "24px", objectFit: "cover", border: "2px solid var(--gold)" }}
               />
             ) : (
@@ -123,16 +175,66 @@ export function FaceReadingStudio() {
               </div>
             )}
             <strong style={{ fontSize: "0.92rem" }}>
-              {previewUrl ? "تغيير الصورة المحلية" : "اختر صورة من جهازك أو الكاميرا (اختياري)"}
+              {loading
+                ? "جارٍ فحص تعبيرات الوجه والابتسامة بدقة..."
+                : previewUrl
+                  ? "تغيير الصورة وإعادة التحليل البصري"
+                  : "التقط أو ارفع صورة واضحة لوجهك للتحليل الفعلي"}
             </strong>
             <span style={{ fontSize: "0.76rem", color: "var(--ink-muted)", display: "inline-flex", alignItems: "center", gap: "0.3rem" }}>
-              <Upload size={13} /> خصوصية 100%: لا نرفع صورك لأي خادم خارجي
+              <Upload size={13} /> لا نُخزّن صورك نهائياً — تُحلَّل لحظياً فقط
             </span>
-            <input type="file" accept="image/*" onChange={handlePhotoSelect} style={{ display: "none" }} />
+            <input ref={fileRef} type="file" accept="image/*" onChange={handlePhotoSelect} style={{ display: "none" }} />
           </label>
 
-          {/* Interactive Feature Selectors */}
-          <div style={{ display: "flex", flexDirection: "column", gap: "1rem", marginTop: "0.5rem" }}>
+          {previewUrl && !loading && (
+            <button
+              type="button"
+              id="rerun-face-vision-btn"
+              className="btn-primary"
+              style={{ justifyContent: "center" }}
+              onClick={() => void runRealFaceAnalysis(previewUrl)}
+            >
+              <ScanFace size={16} />
+              <span>إعادة تحليل ملامح الصورة الآن</span>
+            </button>
+          )}
+
+          {quotaBlocked && (
+            <div
+              style={{
+                padding: "1rem",
+                borderRadius: "16px",
+                background: "var(--bg-canvas)",
+                border: "1px solid var(--gold)",
+                display: "flex",
+                flexDirection: "column",
+                gap: "0.5rem",
+              }}
+            >
+              <strong style={{ color: "var(--gold)", display: "inline-flex", alignItems: "center", gap: "0.35rem" }}>
+                <Crown size={15} /> وصلت إلى الحد اليومي المجاني لتحليل الصور
+              </strong>
+              <p style={{ fontSize: "0.84rem", color: "var(--ink-secondary)", margin: 0 }}>
+                اشترك في باقة «أبراج VIP» للاستمتاع بتحليل غير محدود للملامح والكف والفنجان.
+              </p>
+              <Link href="/vip" className="btn-primary btn-sm" style={{ width: "fit-content" }}>
+                الترقية إلى VIP
+              </Link>
+            </div>
+          )}
+
+          {errorMsg && (
+            <div style={{ padding: "0.85rem", borderRadius: "14px", background: "rgba(239,68,68,0.1)", color: "var(--ink-primary)", fontSize: "0.85rem" }}>
+              {errorMsg}
+            </div>
+          )}
+
+          {/* Optional Manual Feature Selectors */}
+          <div style={{ display: "flex", flexDirection: "column", gap: "0.95rem", marginTop: "0.35rem" }}>
+            <div style={{ fontSize: "0.8rem", color: "var(--ink-muted)" }}>
+              أو اختر ملامحك يدوياً للمقارنة والاستكشاف:
+            </div>
             {groups.map((g) => (
               <div key={g.key}>
                 <div style={{ fontSize: "0.84rem", fontWeight: 700, color: "var(--gold)", marginBottom: "0.45rem" }}>
@@ -146,7 +248,8 @@ export function FaceReadingStudio() {
                       className={`filter-chip${g.value === opt.id ? " active" : ""}`}
                       onClick={() => {
                         g.setter(opt.id);
-                        setAnalyzed(true);
+                        setVisionResult(null);
+                        setManualAnalyzed(true);
                         triggerHaptic("light");
                       }}
                     >
@@ -157,64 +260,208 @@ export function FaceReadingStudio() {
               </div>
             ))}
           </div>
-
-          <button
-            type="button"
-            className="btn-primary"
-            style={{ marginTop: "0.5rem", justifyContent: "center" }}
-            onClick={() => {
-              setAnalyzed(true);
-              triggerHaptic("medium");
-            }}
-          >
-            <Sparkles size={16} />
-            <span>عرض نتيجة الفراسة الترفيهية ونصائح الكاريزما</span>
-          </button>
         </div>
 
-        {/* Right / Result Column */}
+        {/* Result Column */}
         <div className="editorial-pane" style={{ justifyContent: "space-between" }}>
           <div>
             <div className="photo-frame" style={{ aspectRatio: "16 / 9", marginBottom: "1.1rem" }}>
-              <img src={assetPath(ARTICLE_IMAGE_LIBRARY.studiosCover)} alt="استوديو الفراسة الترفيهية" />
+              <img src={previewUrl || assetPath(ARTICLE_IMAGE_LIBRARY.studiosCover)} alt="نتيجة تحليل ملامح الوجه" />
               <div className="photo-overlay-caption">
                 <span className="tag-pill tag-pill-gold" style={{ width: "fit-content" }}>
-                  مؤشر الكاريزما الترفيهي: {avgCharisma}%
+                  {loading
+                    ? "جارٍ المسح البصري للتعبيرات..."
+                    : visionResult && !visionResult.valid
+                      ? "لم يتم رصد وجه في الصورة"
+                      : visionResult?.valid
+                        ? `مؤشر الكاريزما والحضور: ${displayCharisma}% · ${visionResult.isSmiling ? "تعبير مبتسم" : "تعبير هادئ / جاد"}`
+                        : `مؤشر الكاريزما الترفيهي: ${displayCharisma}%`}
                 </span>
-                <div className="font-serif" style={{ fontSize: "1.35rem", marginTop: "0.3rem", color: "#fff" }}>
+                <div className="font-serif" style={{ fontSize: "1.3rem", marginTop: "0.3rem", color: "#fff" }}>
                   <Smile size={18} style={{ display: "inline", marginInlineEnd: "0.35rem" }} />
-                  {analyzed ? "بطاقة انطباعك الأول ونقاط حضورك" : "اختر ملامحك لتظهر نتيجتك الترفيهية فوراً"}
+                  {visionResult && !visionResult.valid
+                    ? "بانتظار صورة واضحة لوجهك"
+                    : visionResult?.valid
+                      ? visionResult.smileStatusAr
+                      : manualAnalyzed
+                        ? "بطاقة انطباعك الأول ونقاط حضورك"
+                        : "ارفع صورة وجهك لتقرأ المنصة تعبيراتك الفعلية"}
                 </div>
               </div>
             </div>
 
-            <div style={{ display: "flex", flexDirection: "column", gap: "0.9rem" }}>
-              {chosen.map((item) => (
+            {loading && (
+              <div
+                style={{
+                  padding: "1.5rem",
+                  borderRadius: "20px",
+                  background: "var(--bg-canvas)",
+                  border: "1px solid var(--hairline)",
+                  textAlign: "center",
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  gap: "0.6rem",
+                }}
+              >
+                <Loader2 size={24} className="spin" style={{ color: "var(--gold)" }} />
+                <strong style={{ fontSize: "0.94rem" }}>جارٍ تحليل الابتسامة وشكل الوجه ونظرة العين...</strong>
+                <span style={{ fontSize: "0.8rem", color: "var(--ink-muted)" }}>
+                  يتم فحص الملامح الحقيقية في الصورة لإعداد تقرير مخصص لك.
+                </span>
+              </div>
+            )}
+
+            {/* Rejection Card for Non-Face Photos */}
+            {!loading && visionResult && !visionResult.valid && (
+              <div
+                id="face-invalid-notice"
+                style={{
+                  padding: "1.15rem 1.25rem",
+                  borderRadius: "20px",
+                  background: "var(--bg-canvas)",
+                  border: "1px solid rgba(245, 158, 11, 0.45)",
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: "0.55rem",
+                }}
+              >
+                <strong style={{ color: "var(--gold)", display: "inline-flex", alignItems: "center", gap: "0.45rem" }}>
+                  <AlertCircle size={17} /> لم يتم رصد وجه بشري واضح في الصورة
+                </strong>
+                <p style={{ fontSize: "0.87rem", color: "var(--ink-secondary)", margin: 0, lineHeight: 1.75 }}>
+                  {visionResult.rejectionReasonAr}
+                </p>
+                <button
+                  type="button"
+                  className="btn-outline btn-sm"
+                  style={{ width: "fit-content" }}
+                  onClick={() => fileRef.current?.click()}
+                >
+                  اختيار صورة أخرى للوجه
+                </button>
+              </div>
+            )}
+
+            {/* Real Photo Analysis Output */}
+            {!loading && visionResult?.valid && (
+              <div id="face-vision-output" style={{ display: "flex", flexDirection: "column", gap: "0.85rem" }}>
                 <div
-                  key={item.id}
                   style={{
-                    padding: "1rem 1.15rem",
+                    padding: "1.05rem 1.15rem",
                     borderRadius: "20px",
                     background: "var(--bg-canvas)",
-                    border: "1px solid var(--hairline)",
+                    border: "1px solid var(--gold)",
                   }}
                 >
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.5rem", marginBottom: "0.35rem" }}>
-                    <strong style={{ color: "var(--gold)", fontSize: "0.95rem" }}>
-                      {item.groupLabelAr}: {item.labelAr}
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.5rem", flexWrap: "wrap", marginBottom: "0.45rem" }}>
+                    <strong style={{ color: "var(--gold)", fontSize: "0.96rem" }}>
+                      حالة التعبير المرصودة: {visionResult.smileStatusAr}
                     </strong>
-                    <span className="tag-pill">{item.charismaScore}%</span>
+                    <span className="tag-pill tag-pill-gold">
+                      مقياس الابتسامة: {visionResult.smilePct}%
+                    </span>
                   </div>
-                  <p style={{ fontSize: "0.86rem", color: "var(--ink-secondary)", lineHeight: 1.75 }}>
-                    {item.impressionAr}
+                  <p style={{ fontSize: "0.88rem", color: "var(--ink-primary)", lineHeight: 1.78, margin: 0 }}>
+                    {visionResult.expressionSummaryAr}
                   </p>
-                  <div style={{ fontSize: "0.82rem", color: "var(--emerald)", marginTop: "0.45rem", display: "flex", alignItems: "flex-start", gap: "0.4rem" }}>
-                    <CheckCircle2 size={15} style={{ flexShrink: 0, marginTop: "0.2rem" }} />
-                    <span><strong>نصيحة عملية:</strong> {item.tipAr}</span>
+                  {visionResult.strengthsAr.length > 0 && (
+                    <div style={{ display: "flex", flexWrap: "wrap", gap: "0.4rem", marginTop: "0.65rem" }}>
+                      {visionResult.strengthsAr.map((st) => (
+                        <span key={st} className="tag-pill" style={{ fontSize: "0.73rem" }}>
+                          {st}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <div
+                  style={{
+                    padding: "0.95rem 1.1rem",
+                    borderRadius: "18px",
+                    background: "var(--bg-canvas)",
+                    border: "1px solid var(--hairline)",
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: "0.55rem",
+                    fontSize: "0.86rem",
+                    color: "var(--ink-secondary)",
+                    lineHeight: 1.72,
+                  }}
+                >
+                  <div>
+                    <strong style={{ color: "var(--gold)" }}>شكل الوجه: </strong>
+                    {visionResult.faceShapeAr}
+                  </div>
+                  <div>
+                    <strong style={{ color: "var(--gold)" }}>نظرة العيون: </strong>
+                    {visionResult.eyesImpressionAr}
+                  </div>
+                  <div>
+                    <strong style={{ color: "var(--gold)" }}>رسمة الحاجبين: </strong>
+                    {visionResult.browsImpressionAr}
                   </div>
                 </div>
-              ))}
-            </div>
+
+                <div
+                  style={{
+                    padding: "0.95rem 1.1rem",
+                    borderRadius: "18px",
+                    background: "var(--bg-canvas)",
+                    border: "1px solid var(--hairline)",
+                    fontSize: "0.85rem",
+                    color: "var(--emerald)",
+                    display: "flex",
+                    alignItems: "flex-start",
+                    gap: "0.45rem",
+                    lineHeight: 1.7,
+                  }}
+                >
+                  <CheckCircle2 size={16} style={{ flexShrink: 0, marginTop: "0.2rem" }} />
+                  <span>
+                    <strong>نصيحة عملية لحضورك:</strong> {visionResult.practicalAdviceAr}
+                  </span>
+                </div>
+
+                <span style={{ fontSize: "0.74rem", color: "var(--ink-muted)" }}>
+                  {visionResult.provider === "gemini_vision"
+                    ? "تم التحليل عبر المحرك البصري الذكي (Firebase AI Logic)"
+                    : "تم التحليل محلياً عبر قياس 478 نقطة وجهية (MediaPipe Face Landmarker)"}
+                </span>
+              </div>
+            )}
+
+            {/* Manual Feature Fallback Cards (when no photo uploaded or user picked manual chips) */}
+            {!loading && !visionResult && (
+              <div style={{ display: "flex", flexDirection: "column", gap: "0.9rem" }}>
+                {chosen.map((item) => (
+                  <div
+                    key={item.id}
+                    style={{
+                      padding: "1rem 1.15rem",
+                      borderRadius: "20px",
+                      background: "var(--bg-canvas)",
+                      border: "1px solid var(--hairline)",
+                    }}
+                  >
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.5rem", marginBottom: "0.35rem" }}>
+                      <strong style={{ color: "var(--gold)", fontSize: "0.95rem" }}>
+                        {item.groupLabelAr}: {item.labelAr}
+                      </strong>
+                      <span className="tag-pill">{item.charismaScore}%</span>
+                    </div>
+                    <p style={{ fontSize: "0.86rem", color: "var(--ink-secondary)", lineHeight: 1.75 }}>
+                      {item.impressionAr}
+                    </p>
+                    <div style={{ fontSize: "0.82rem", color: "var(--emerald)", marginTop: "0.45rem", display: "flex", alignItems: "flex-start", gap: "0.4rem" }}>
+                      <CheckCircle2 size={15} style={{ flexShrink: 0, marginTop: "0.2rem" }} />
+                      <span><strong>نصيحة عملية:</strong> {item.tipAr}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
 
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.75rem", flexWrap: "wrap", marginTop: "1rem", paddingTop: "1rem", borderTop: "1px solid var(--hairline)" }}>

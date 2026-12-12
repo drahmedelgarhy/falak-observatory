@@ -2,6 +2,12 @@ import { initializeApp, getApps, getApp, type FirebaseApp } from "firebase/app";
 import { getAuth, GoogleAuthProvider, type Auth } from "firebase/auth";
 import { getFirestore, type Firestore } from "firebase/firestore";
 import { getStorage, type FirebaseStorage } from "firebase/storage";
+import {
+  initializeAppCheck,
+  ReCaptchaEnterpriseProvider,
+  type AppCheck,
+} from "firebase/app-check";
+import { getAI, GoogleAIBackend, type AI } from "firebase/ai";
 
 export const ADMIN_EMAIL = (
   process.env.NEXT_PUBLIC_ADMIN_EMAIL || "ahmed.elgarhy10@gmail.com"
@@ -19,13 +25,14 @@ export interface AbragFirebaseConfig {
   messagingSenderId: string;
   appId: string;
   measurementId?: string;
+  recaptchaSiteKey?: string;
 }
 
 /**
  * Official Web App SDK configuration for Firebase project `abrag-70837`
  * (App ID: 1:413852969391:web:40561f216a28a52a51e75a).
- * Note: Firebase Web client configs are public by design; security is enforced by
- * Firebase Auth Authorized Domains, Firestore Security Rules, and Storage Rules.
+ * Note: Firebase Web client configs & reCAPTCHA Enterprise site keys are public by design;
+ * security is enforced by Firebase Auth Authorized Domains, App Check, Firestore & Storage Rules.
  */
 const DEFAULT_ABRAG_FIREBASE_CONFIG: AbragFirebaseConfig = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY || "AIzaSyCkkdy2Zo3dGpxkq1-GHxU1cMpyaNdSGBw",
@@ -35,6 +42,7 @@ const DEFAULT_ABRAG_FIREBASE_CONFIG: AbragFirebaseConfig = {
   messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID || "413852969391",
   appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID || "1:413852969391:web:40561f216a28a52a51e75a",
   measurementId: process.env.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID || "G-D1ESRTYLVF",
+  recaptchaSiteKey: (process.env.NEXT_PUBLIC_RECAPTCHA_ENTERPRISE_SITE_KEY || "").trim(),
 };
 
 export function isOwnerAdminEmail(email?: string | null): boolean {
@@ -56,6 +64,11 @@ export function getFirebaseConfig(): AbragFirebaseConfig | null {
             messagingSenderId: (parsed.messagingSenderId || "").trim(),
             appId: parsed.appId.trim(),
             measurementId: parsed.measurementId?.trim(),
+            recaptchaSiteKey: (
+              parsed.recaptchaSiteKey ||
+              DEFAULT_ABRAG_FIREBASE_CONFIG.recaptchaSiteKey ||
+              ""
+            ).trim(),
           };
         }
       }
@@ -112,6 +125,7 @@ export function parseFirebaseConfigSnippet(raw: string): Partial<AbragFirebaseCo
     storageBucket: extractField("storageBucket", "FIREBASE_STORAGE_BUCKET"),
     messagingSenderId: extractField("messagingSenderId", "FIREBASE_MESSAGING_SENDER_ID"),
     appId: extractField("appId", "FIREBASE_APP_ID"),
+    recaptchaSiteKey: extractField("recaptchaSiteKey", "RECAPTCHA_ENTERPRISE_SITE_KEY"),
   };
 
   if (!parsed.apiKey && !parsed.projectId && !parsed.appId) {
@@ -134,6 +148,36 @@ let cachedBundle: {
   storage: FirebaseStorage;
 } | null = null;
 
+let cachedAppCheck: AppCheck | null = null;
+let cachedAI: AI | null = null;
+
+function ensureAppCheckInitialized(app: FirebaseApp, recaptchaSiteKey?: string): AppCheck | null {
+  if (typeof window === "undefined") return null;
+  if (cachedAppCheck) return cachedAppCheck;
+  const siteKey = (recaptchaSiteKey || "").trim();
+  if (!siteKey) return null;
+
+  try {
+    if (process.env.NODE_ENV === "development") {
+      const devToken = process.env.NEXT_PUBLIC_APP_CHECK_DEBUG_TOKEN;
+      (self as unknown as { FIREBASE_APPCHECK_DEBUG_TOKEN?: string | boolean }).FIREBASE_APPCHECK_DEBUG_TOKEN =
+        devToken || true;
+    }
+    cachedAppCheck = initializeAppCheck(app, {
+      provider: new ReCaptchaEnterpriseProvider(siteKey),
+      isTokenAutoRefreshEnabled: true,
+    });
+    return cachedAppCheck;
+  } catch {
+    return null;
+  }
+}
+
+export function isAppCheckConfigured(): boolean {
+  const cfg = getFirebaseConfig();
+  return Boolean(cfg?.recaptchaSiteKey);
+}
+
 export function getFirebaseServices() {
   if (typeof window === "undefined") return null;
   if (cachedBundle) return cachedBundle;
@@ -143,6 +187,7 @@ export function getFirebaseServices() {
 
   try {
     const app = getApps().length > 0 ? getApp() : initializeApp(cfg);
+    ensureAppCheckInitialized(app, cfg.recaptchaSiteKey);
     const auth = getAuth(app);
     const googleProvider = new GoogleAuthProvider();
     googleProvider.setCustomParameters({ prompt: "select_account" });
@@ -151,6 +196,31 @@ export function getFirebaseServices() {
 
     cachedBundle = { app, auth, googleProvider, db, storage };
     return cachedBundle;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Returns the cached Firebase AI Logic instance backed by Gemini Developer API
+ * with limited-use App Check tokens enabled for production replay protection.
+ */
+export function getFirebaseAI(): AI | null {
+  if (typeof window === "undefined") return null;
+  if (cachedAI) return cachedAI;
+
+  const services = getFirebaseServices();
+  if (!services) return null;
+
+  const cfg = getFirebaseConfig();
+  ensureAppCheckInitialized(services.app, cfg?.recaptchaSiteKey);
+
+  try {
+    cachedAI = getAI(services.app, {
+      backend: new GoogleAIBackend(),
+      useLimitedUseAppCheckTokens: true,
+    });
+    return cachedAI;
   } catch {
     return null;
   }
