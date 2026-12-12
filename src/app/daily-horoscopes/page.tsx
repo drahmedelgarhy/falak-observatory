@@ -17,8 +17,11 @@ export async function generateMetadata(): Promise<Metadata> {
   const pub = getPublishingWindow();
   const roundup = buildDailyRoundupArticle(pub.tomorrowIso);
   return {
-    title: roundup.titleAr,
+    title: "حظك اليوم والأبراج اليومية — تحديث يومي الساعة 10 مساءً",
     description: roundup.metaDescription,
+    alternates: {
+      canonical: `${SITE_URL}/daily-horoscopes`,
+    },
     openGraph: {
       title: roundup.titleAr,
       description: roundup.metaDescription,
@@ -35,15 +38,26 @@ export default function DailyHoroscopesRoundupPage() {
 
   const schema = {
     "@context": "https://schema.org",
-    "@type": "Article",
-    headline: featured.titleAr,
-    description: featured.metaDescription,
-    image: `${SITE_URL}${ARTICLE_IMAGE_LIBRARY.dailyHoroscopeCover}`,
-    datePublished: featured.dateIso,
-    dateModified: featured.dateIso,
-    wordCount: featured.wordCount,
-    inLanguage: "ar",
-    publisher: { "@type": "Organization", name: `${BRAND_NAME_AR} (${BRAND_DOMAIN})`, url: SITE_URL },
+    "@graph": [
+      {
+        "@type": "Article",
+        headline: featured.titleAr,
+        description: featured.metaDescription,
+        image: `${SITE_URL}${ARTICLE_IMAGE_LIBRARY.dailyHoroscopeCover}`,
+        datePublished: featured.dateIso,
+        dateModified: featured.dateIso,
+        wordCount: featured.wordCount,
+        inLanguage: "ar",
+        publisher: { "@type": "Organization", name: `${BRAND_NAME_AR} (${BRAND_DOMAIN})`, url: SITE_URL },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "الرئيسية", item: SITE_URL },
+          { "@type": "ListItem", position: 2, name: "حظك اليوم والأبراج اليومية", item: `${SITE_URL}/daily-horoscopes` },
+        ],
+      },
+    ],
   };
 
   return (

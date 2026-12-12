@@ -3,17 +3,44 @@ import Link from "next/link";
 import { ZODIAC_SIGNS } from "@/data/zodiac";
 import { getCompatibilityReport } from "@/data/compatibility";
 import { SynastryLabWidget } from "@/components/SynastryLabWidget";
+import { JsonLd } from "@/components/JsonLd";
+import { BRAND_DOMAIN, BRAND_NAME_AR, SITE_URL } from "@/lib/abrag-config";
 
 export const metadata: Metadata = {
   title: "موسوعة توافق الأبراج في الحب والزواج والعمل — 144 ثنائياً",
   description:
     "اختبر نسبة التوافق بين أي برجين في الحب والزواج والتواصل والعمل واستعرض مصفوفة التوافق الفلكي الكاملة لجميع الأبراج الـ 12 (144 صفحة مفصّلة).",
+  alternates: {
+    canonical: `${SITE_URL}/compatibility`,
+  },
 };
 
 export default function CompatibilityHubPage() {
+  const schema = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        name: `توافق الأبراج في الحب والزواج — ${BRAND_NAME_AR} (${BRAND_DOMAIN})`,
+        url: `${SITE_URL}/compatibility`,
+        inLanguage: "ar",
+        description:
+          "موسوعة ومختبر توافق الأبراج الاثني عشر في الحب والزواج والعمل — 144 ثنائياً مفصلاً.",
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "الرئيسية", item: SITE_URL },
+          { "@type": "ListItem", position: 2, name: "توافق الأبراج", item: `${SITE_URL}/compatibility` },
+        ],
+      },
+    ],
+  };
+
   return (
     <div className="container" style={{ paddingBottom: "4rem" }}>
-      <nav className="breadcrumbs">
+      <JsonLd data={schema} />
+      <nav className="breadcrumbs" aria-label="مسار التنقل">
         <Link href="/">الرئيسية</Link>
         <span>/</span>
         <strong style={{ color: "var(--gold)" }}>توافق الأبراج (144 ثنائياً)</strong>

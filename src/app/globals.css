@@ -5154,6 +5154,871 @@ img {
   }
 }
 
+/* ==========================================================================
+   MOBILE & TABLET NATIVE APP HOME & FLOATING DOCK (<= 1024px ONLY)
+   Desktop (>= 1025px) stays 100% untouched.
+   ========================================================================== */
+.mobile-tablet-home-only {
+  display: none;
+}
+
+.desktop-home-only {
+  display: block;
+}
+
+@media (max-width: 1024px) {
+  .mobile-tablet-home-only {
+    display: block;
+  }
+
+  .desktop-home-only {
+    display: none !important;
+  }
+
+  /* Hide wrapped multi-line ephemeris strip on Mobile & Tablet — moon telemetry lives cleanly inside the app greeting pill */
+  .telemetry-bar {
+    display: none !important;
+  }
+
+  /* Sleek Floating Frosted Native Bottom Dock (Mobile & Tablet <= 1024px) */
+  .mobile-tabbar {
+    display: block !important;
+    position: fixed;
+    bottom: max(10px, env(safe-area-inset-bottom, 0px));
+    inset-inline: 12px;
+    width: auto !important;
+    max-width: 520px;
+    margin-inline: auto;
+    z-index: 95;
+    border-radius: 24px;
+    border: 1px solid rgba(212, 175, 106, 0.28);
+    background: rgba(8, 22, 54, 0.90);
+    backdrop-filter: blur(22px) saturate(160%);
+    -webkit-backdrop-filter: blur(22px) saturate(160%);
+    box-shadow:
+      0 14px 36px rgba(2, 9, 28, 0.52),
+      inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    padding: 6px;
+  }
+
+  .mobile-tabbar-inner {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 4px;
+    height: 54px;
+  }
+
+  .mobile-tab-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.18rem;
+    border-radius: 16px;
+    font-size: 0.67rem;
+    font-weight: 600;
+    color: rgba(216, 228, 255, 0.72);
+    transition: background 0.2s ease, color 0.2s ease, transform 0.18s ease;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .mobile-tab-item.active {
+    background: rgba(212, 175, 106, 0.18);
+    color: #f4d898;
+    font-weight: 700;
+    box-shadow: inset 0 0 0 1px rgba(212, 175, 106, 0.34);
+  }
+
+  .mobile-tab-item:active {
+    transform: scale(0.95);
+  }
+
+  [data-theme="light"] .mobile-tabbar {
+    background: rgba(255, 255, 255, 0.94);
+    border: 1px solid rgba(18, 62, 156, 0.14);
+    box-shadow:
+      0 14px 34px rgba(11, 39, 107, 0.14),
+      0 2px 6px rgba(11, 39, 107, 0.06);
+  }
+
+  [data-theme="light"] .mobile-tab-item {
+    color: #5b7399;
+  }
+
+  [data-theme="light"] .mobile-tab-item.active {
+    background: rgba(18, 62, 156, 0.10);
+    color: #0b276b;
+    box-shadow: inset 0 0 0 1px rgba(18, 62, 156, 0.18);
+  }
+
+  [data-theme="obsidian"] .mobile-tabbar {
+    background: rgba(13, 14, 19, 0.93);
+    border: 1px solid rgba(212, 175, 106, 0.30);
+    box-shadow:
+      0 16px 38px rgba(0, 0, 0, 0.74),
+      inset 0 1px 0 rgba(246, 232, 198, 0.08);
+  }
+
+  [data-theme="obsidian"] .mobile-tab-item {
+    color: #938a7a;
+  }
+
+  [data-theme="obsidian"] .mobile-tab-item.active {
+    background: rgba(212, 175, 106, 0.16);
+    color: #e7c885;
+    box-shadow: inset 0 0 0 1px rgba(212, 175, 106, 0.32);
+  }
+
+  .site-footer {
+    padding-bottom: 6.4rem;
+  }
+
+  /* Native App Home Dashboard */
+  .mapp-home-root {
+    padding: 0.75rem 0 2.5rem;
+  }
+
+  .mapp-home-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 1.05rem;
+  }
+
+  /* 1. Greeting Bar + Lunar Pill */
+  .mapp-greeting-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-inline: 0.1rem;
+  }
+
+  .mapp-greeting-hi {
+    margin: 0;
+    font-size: 1.12rem;
+    font-weight: 800;
+    color: var(--ink-primary);
+    line-height: 1.3;
+  }
+
+  .mapp-greeting-sub {
+    margin: 0.15rem 0 0;
+    font-size: 0.77rem;
+    color: var(--ink-muted);
+    line-height: 1.35;
+  }
+
+  .mapp-lunar-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.32rem;
+    padding: 0.38rem 0.68rem;
+    border-radius: 999px;
+    background: rgba(212, 175, 106, 0.14);
+    border: 1px solid rgba(212, 175, 106, 0.32);
+    color: var(--gold);
+    font-size: 0.75rem;
+    font-weight: 700;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  [data-theme="light"] .mapp-lunar-pill {
+    background: #eef4ff;
+    border-color: rgba(18, 62, 156, 0.18);
+    color: #123e9c;
+  }
+
+  /* Section Headers */
+  .mapp-section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.55rem;
+    padding-inline: 0.1rem;
+  }
+
+  .mapp-section-label {
+    margin: 0;
+    font-size: 0.92rem;
+    font-weight: 800;
+    color: var(--ink-primary);
+    letter-spacing: -0.01em;
+  }
+
+  .mapp-toggle-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.3rem 0.68rem;
+    border-radius: 999px;
+    border: 1px solid var(--hairline-strong);
+    background: var(--bg-surface);
+    color: var(--ink-secondary);
+    font-size: 0.73rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+  }
+
+  .mapp-toggle-pill:hover {
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+
+  [data-theme="light"] .mapp-toggle-pill {
+    background: #ffffff;
+    border-color: rgba(18, 62, 156, 0.16);
+    color: #123e9c;
+  }
+
+  .mapp-link-more {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--gold);
+    text-decoration: none;
+  }
+
+  [data-theme="light"] .mapp-link-more {
+    color: #123e9c;
+  }
+
+  /* 2. Instant 12-Sign 3D Medallion Strip & 4x3 App Grid */
+  .mapp-zodiac-strip {
+    display: flex;
+    gap: 0.55rem;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    padding: 0.35rem 0.35rem 0.45rem;
+    margin-inline: -0.25rem;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .mapp-zodiac-strip::-webkit-scrollbar {
+    display: none;
+  }
+
+  .mapp-zodiac-orb-btn {
+    flex: 0 0 auto;
+    width: 66px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.25rem 0.15rem;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    scroll-snap-align: start;
+    color: var(--ink-secondary);
+    transition: transform 0.2s ease, color 0.2s ease;
+  }
+
+  .mapp-orb-wrap {
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    padding: 2.5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.16), rgba(212, 175, 106, 0.22));
+    border: 1.5px solid rgba(212, 175, 106, 0.26);
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.22);
+    transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    overflow: hidden;
+  }
+
+  [data-theme="light"] .mapp-orb-wrap {
+    background: #ffffff;
+    border-color: rgba(18, 62, 156, 0.16);
+    box-shadow: 0 5px 14px rgba(11, 39, 107, 0.10);
+  }
+
+  .mapp-orb-img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .mapp-orb-name {
+    font-size: 0.72rem;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--ink-secondary);
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .mapp-zodiac-orb-btn.active .mapp-orb-wrap,
+  .mapp-zodiac-tile.active .mapp-orb-wrap {
+    border: 2px solid var(--gold);
+    transform: translateY(-2px) scale(1.04);
+    box-shadow:
+      0 0 0 3px rgba(212, 175, 106, 0.24),
+      0 10px 22px rgba(0, 0, 0, 0.34);
+  }
+
+  [data-theme="light"] .mapp-zodiac-orb-btn.active .mapp-orb-wrap,
+  [data-theme="light"] .mapp-zodiac-tile.active .mapp-orb-wrap {
+    border-color: #123e9c;
+    box-shadow:
+      0 0 0 3px rgba(18, 62, 156, 0.18),
+      0 10px 20px rgba(11, 39, 107, 0.18);
+  }
+
+  .mapp-zodiac-orb-btn.active .mapp-orb-name,
+  .mapp-zodiac-tile.active .mapp-orb-name {
+    color: var(--gold);
+    font-weight: 800;
+  }
+
+  [data-theme="light"] .mapp-zodiac-orb-btn.active .mapp-orb-name,
+  [data-theme="light"] .mapp-zodiac-tile.active .mapp-orb-name {
+    color: #0b276b;
+  }
+
+  .mapp-zodiac-grid-12 {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.55rem;
+  }
+
+  .mapp-zodiac-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    padding: 0.65rem 0.35rem;
+    border-radius: 18px;
+    background: var(--bg-surface);
+    border: 1px solid var(--hairline);
+    text-decoration: none;
+    transition: border-color 0.2s ease, transform 0.2s ease;
+  }
+
+  .mapp-zodiac-tile.active {
+    border-color: rgba(212, 175, 106, 0.5);
+    background: rgba(212, 175, 106, 0.08);
+  }
+
+  [data-theme="light"] .mapp-zodiac-tile {
+    background: #ffffff;
+    border-color: rgba(18, 62, 156, 0.12);
+    box-shadow: 0 4px 12px rgba(11, 39, 107, 0.05);
+  }
+
+  [data-theme="light"] .mapp-zodiac-tile.active {
+    background: #eef4ff;
+    border-color: #123e9c;
+  }
+
+  /* 3. Sculpted Compact Celestial Hero Card (Zero Wall of Text) */
+  .mapp-hero-card {
+    position: relative;
+    overflow: hidden;
+    border-radius: 24px;
+    padding: 1.05rem;
+    background: linear-gradient(150deg, #102a63 0%, #091a40 58%, #06122d 100%);
+    border: 1px solid rgba(212, 175, 106, 0.32);
+    box-shadow:
+      0 18px 40px rgba(2, 9, 28, 0.45),
+      inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+
+  .mapp-hero-glow {
+    position: absolute;
+    inset-block-start: -48px;
+    inset-inline-start: -36px;
+    width: 180px;
+    height: 180px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(212, 175, 106, 0.26) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  [data-theme="light"] .mapp-hero-card {
+    background: linear-gradient(155deg, #ffffff 0%, #f2f6ff 100%);
+    border: 1px solid rgba(18, 62, 156, 0.16);
+    box-shadow:
+      0 14px 34px rgba(11, 39, 107, 0.10),
+      inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  }
+
+  [data-theme="light"] .mapp-hero-glow {
+    background: radial-gradient(circle, rgba(29, 78, 216, 0.12) 0%, transparent 70%);
+  }
+
+  [data-theme="obsidian"] .mapp-hero-card {
+    background: linear-gradient(152deg, #181a24 0%, #101118 60%, #0a0b10 100%);
+    border: 1px solid rgba(212, 175, 106, 0.34);
+    box-shadow:
+      0 20px 44px rgba(0, 0, 0, 0.72),
+      inset 0 1px 0 rgba(246, 232, 198, 0.10);
+  }
+
+  .mapp-hero-top {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .mapp-hero-sign-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-width: 0;
+  }
+
+  .mapp-hero-medallion {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    padding: 2.5px;
+    background: linear-gradient(135deg, #f3d58e, #b88a36);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.32);
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+
+  .mapp-hero-medallion img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .mapp-hero-kicker {
+    display: block;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--gold);
+    line-height: 1.25;
+  }
+
+  [data-theme="light"] .mapp-hero-kicker {
+    color: #123e9c;
+  }
+
+  .mapp-hero-sign-title {
+    margin: 0.08rem 0 0;
+    font-size: 1.28rem;
+    font-weight: 800;
+    color: var(--ink-primary);
+    line-height: 1.2;
+  }
+
+  .mapp-hero-dates {
+    display: block;
+    font-size: 0.73rem;
+    color: var(--ink-muted);
+    margin-top: 0.1rem;
+  }
+
+  .mapp-audio-circle {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: 1px solid rgba(212, 175, 106, 0.38);
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--gold);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.2s ease, transform 0.18s ease;
+  }
+
+  .mapp-audio-circle.active {
+    background: var(--gold);
+    color: #081229;
+  }
+
+  [data-theme="light"] .mapp-audio-circle {
+    background: #eef4ff;
+    border-color: rgba(18, 62, 156, 0.2);
+    color: #123e9c;
+  }
+
+  [data-theme="light"] .mapp-audio-circle.active {
+    background: #123e9c;
+    color: #ffffff;
+  }
+
+  .mapp-hero-summary {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.28rem;
+  }
+
+  .mapp-hero-headline {
+    font-size: 0.93rem;
+    font-weight: 800;
+    color: var(--ink-primary);
+    line-height: 1.4;
+  }
+
+  .mapp-hero-excerpt {
+    margin: 0;
+    font-size: 0.82rem;
+    line-height: 1.65;
+    color: var(--ink-secondary);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  /* 3 Circular KPI Rings */
+  .mapp-kpi-row {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+
+  .mapp-kpi-ring {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    padding: 0.55rem 0.35rem;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+  }
+
+  .mapp-kpi-ring span {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--ink-secondary);
+  }
+
+  [data-theme="light"] .mapp-kpi-ring {
+    background: #ffffff;
+    border-color: rgba(18, 62, 156, 0.12);
+    box-shadow: 0 3px 10px rgba(11, 39, 107, 0.05);
+  }
+
+  [data-theme="obsidian"] .mapp-kpi-ring {
+    background: rgba(255, 255, 255, 0.04);
+    border-color: rgba(212, 175, 106, 0.16);
+  }
+
+  .mapp-hero-actions {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+  }
+
+  .mapp-primary-pill {
+    flex: 1;
+    min-height: 44px;
+    padding: 0.65rem 1rem;
+    border-radius: 15px;
+    background: linear-gradient(135deg, #e5c37a 0%, #c89d47 100%);
+    color: #081229;
+    font-size: 0.84rem;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    text-decoration: none;
+    box-shadow: 0 8px 20px rgba(200, 157, 71, 0.30);
+    white-space: nowrap;
+  }
+
+  [data-theme="light"] .mapp-primary-pill {
+    background: linear-gradient(135deg, #1648b8 0%, #0b276b 100%);
+    color: #ffffff;
+    box-shadow: 0 8px 20px rgba(11, 39, 107, 0.24);
+  }
+
+  .mapp-ghost-pill {
+    min-height: 44px;
+    padding: 0.65rem 0.9rem;
+    border-radius: 15px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: var(--ink-primary);
+    font-size: 0.82rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  [data-theme="light"] .mapp-ghost-pill {
+    background: #ffffff;
+    border-color: rgba(18, 62, 156, 0.18);
+    color: #0b276b;
+  }
+
+  /* 4. Native 2x2 Bento Quick-Access Grid */
+  .mapp-bento-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.65rem;
+  }
+
+  .mapp-bento-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.35rem;
+    padding: 0.95rem;
+    border-radius: 20px;
+    background: var(--bg-surface);
+    border: 1px solid var(--hairline-strong);
+    text-decoration: none;
+    transition: transform 0.18s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+  }
+
+  .mapp-bento-tile:active {
+    transform: scale(0.98);
+  }
+
+  .mapp-bento-tile strong {
+    font-size: 0.92rem;
+    font-weight: 800;
+    color: var(--ink-primary);
+    line-height: 1.25;
+  }
+
+  .mapp-bento-tile > span:last-child {
+    font-size: 0.72rem;
+    color: var(--ink-muted);
+    line-height: 1.35;
+  }
+
+  .mapp-bento-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 0.2rem;
+  }
+
+  .mapp-bento-tile.is-gold .mapp-bento-icon {
+    background: rgba(212, 175, 106, 0.18);
+    color: #f0cf87;
+  }
+
+  .mapp-bento-tile.is-blue .mapp-bento-icon {
+    background: rgba(59, 130, 246, 0.20);
+    color: #7db4ff;
+  }
+
+  .mapp-bento-tile.is-indigo .mapp-bento-icon {
+    background: rgba(99, 102, 241, 0.22);
+    color: #a5b4fc;
+  }
+
+  .mapp-bento-tile.is-violet .mapp-bento-icon {
+    background: rgba(168, 85, 247, 0.20);
+    color: #d8b4fe;
+  }
+
+  [data-theme="light"] .mapp-bento-tile {
+    background: #ffffff;
+    border-color: rgba(18, 62, 156, 0.12);
+    box-shadow: 0 6px 18px rgba(11, 39, 107, 0.06);
+  }
+
+  [data-theme="light"] .mapp-bento-tile.is-gold .mapp-bento-icon {
+    background: #fef6e4;
+    color: #a6761b;
+  }
+
+  [data-theme="light"] .mapp-bento-tile.is-blue .mapp-bento-icon {
+    background: #eaf2ff;
+    color: #123e9c;
+  }
+
+  [data-theme="light"] .mapp-bento-tile.is-indigo .mapp-bento-icon {
+    background: #eef0ff;
+    color: #3730a3;
+  }
+
+  [data-theme="light"] .mapp-bento-tile.is-violet .mapp-bento-icon {
+    background: #f5ecff;
+    color: #7e22ce;
+  }
+
+  [data-theme="obsidian"] .mapp-bento-tile {
+    background: #13151c;
+    border-color: rgba(212, 175, 106, 0.20);
+  }
+
+  /* 5. Swipeable Quick Studios Chips Rail */
+  .mapp-chips-rail {
+    display: flex;
+    gap: 0.5rem;
+    overflow-x: auto;
+    padding: 0.1rem 0.1rem 0.25rem;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .mapp-chips-rail::-webkit-scrollbar {
+    display: none;
+  }
+
+  .mapp-quick-chip {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.42rem;
+    padding: 0.55rem 0.85rem;
+    border-radius: 999px;
+    background: var(--bg-surface);
+    border: 1px solid var(--hairline-strong);
+    color: var(--ink-primary);
+    font-size: 0.79rem;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .mapp-quick-chip svg {
+    color: var(--gold);
+  }
+
+  [data-theme="light"] .mapp-quick-chip {
+    background: #ffffff;
+    border-color: rgba(18, 62, 156, 0.14);
+    color: #0b276b;
+    box-shadow: 0 3px 10px rgba(11, 39, 107, 0.05);
+  }
+
+  [data-theme="light"] .mapp-quick-chip svg {
+    color: #123e9c;
+  }
+
+  /* 6. Compact Scannable Magazine List Card */
+  .mapp-articles-card {
+    border-radius: 22px;
+    padding: 0.95rem;
+    background: var(--bg-surface);
+    border: 1px solid var(--hairline-strong);
+  }
+
+  [data-theme="light"] .mapp-articles-card {
+    background: #ffffff;
+    border-color: rgba(18, 62, 156, 0.12);
+    box-shadow: 0 6px 18px rgba(11, 39, 107, 0.06);
+  }
+
+  .mapp-articles-list {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .mapp-article-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding-block: 0.65rem;
+    border-bottom: 1px solid var(--hairline);
+    text-decoration: none;
+  }
+
+  .mapp-article-row:last-child {
+    border-bottom: none;
+    padding-bottom: 0.15rem;
+  }
+
+  .mapp-article-thumb {
+    width: 54px;
+    height: 54px;
+    border-radius: 14px;
+    object-fit: cover;
+    flex-shrink: 0;
+  }
+
+  .mapp-article-info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  .mapp-article-cat {
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: var(--gold);
+  }
+
+  [data-theme="light"] .mapp-article-cat {
+    color: #123e9c;
+  }
+
+  .mapp-article-title {
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--ink-primary);
+    line-height: 1.4;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .mapp-article-arrow {
+    color: var(--ink-muted);
+    flex-shrink: 0;
+  }
+}
+
+/* Tablet Native Dashboard Refinement (680px - 1024px) */
+@media (min-width: 680px) and (max-width: 1024px) {
+  .mapp-home-stack {
+    max-width: 780px;
+    margin-inline: auto;
+    gap: 1.25rem;
+  }
+
+  .mapp-zodiac-grid-12 {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .mapp-bento-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .mapp-hero-card {
+    padding: 1.35rem;
+  }
+}
+
 
 
 

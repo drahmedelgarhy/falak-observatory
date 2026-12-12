@@ -85,27 +85,86 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   const venus = planets.find((p) => p.id === "venus");
   const stats = getPlatformStats();
 
-  const websiteSchema = {
-    "@context": "https://schema.org",
-    "@type": "WebSite",
-    name: BRAND_NAME_AR,
-    alternateName: `أبراج — ${BRAND_DOMAIN}`,
-    url: SITE_URL,
-    inLanguage: "ar",
-    potentialAction: {
-      "@type": "SearchAction",
-      target: `${SITE_URL}/articles?q={search_term_string}`,
-      "query-input": "required name=search_term_string",
+  const sitelinkHubs = [
+    {
+      name: "حظك اليوم والأبراج اليومية",
+      description: "توقعات حظك اليوم والأبراج الـ 12 محدثة يومياً الساعة 10 مساءً بنصائح عملية في العمل والعاطفة والمال.",
+      url: `${SITE_URL}/daily-horoscopes`,
     },
-  };
+    {
+      name: "توافق الأبراج في الحب والزواج",
+      description: "اختبر نسبة التوافق بين أي برجين واستعرض مصفوفة التوافق الكاملة (144 ثنائياً) في الحب والزواج والعمل.",
+      url: `${SITE_URL}/compatibility`,
+    },
+    {
+      name: "مجتمع أبراج والريلز",
+      description: "شارك منشوراتك وصورك، أضف أصدقاءك، وتابع أحدث مقاطع الريلز والمناقشات في مجتمع أبراج.",
+      url: `${SITE_URL}/community`,
+    },
+    {
+      name: "موسوعة تفسير الأحلام الكبرى",
+      description: "ابحث في أشهر رموز الأحلام التراثية والنفسية حسب ابن سيرين والنابلسي مع شرح واضح ومنظم.",
+      url: `${SITE_URL}/dreams`,
+    },
+    {
+      name: "استوديو قراءة الفنجان والفراسة",
+      description: "اكتشف دلالات رموز فنجان القهوة التراثية واستوديوهات تحليل ملامح الوجه وكف اليد الترفيهية.",
+      url: `${SITE_URL}/coffee-reading`,
+    },
+    {
+      name: "علماء الأبراج والمجلة اليومية",
+      description: "تغطية ثقافية لأشهر علماء وخبراء الأبراج العرب والعالميين ومقالات متجددة يومياً في أسرار الشخصيات.",
+      url: `${SITE_URL}/astrologers`,
+    },
+  ];
 
-  const orgSchema = {
+  const sitelinksGraphSchema = {
     "@context": "https://schema.org",
-    "@type": "Organization",
-    name: `${BRAND_NAME_AR} (${BRAND_DOMAIN})`,
-    url: SITE_URL,
-    logo: `${SITE_URL}${ARTICLE_IMAGE_LIBRARY.brandLogo}`,
-    sameAs: ["https://abrag.net", "https://github.com/drahmedelgarhy/falak-observatory"],
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": `${SITE_URL}/#organization`,
+        name: BRAND_NAME_AR,
+        alternateName: ["أبراج", "Abrag", BRAND_DOMAIN],
+        url: SITE_URL,
+        logo: {
+          "@type": "ImageObject",
+          url: `${SITE_URL}${ARTICLE_IMAGE_LIBRARY.brandLogo}`,
+          width: 512,
+          height: 512,
+        },
+        sameAs: ["https://abrag.net", "https://github.com/drahmedelgarhy/falak-observatory"],
+      },
+      {
+        "@type": "WebSite",
+        "@id": `${SITE_URL}/#website`,
+        name: BRAND_NAME_AR,
+        alternateName: `أبراج — ${BRAND_DOMAIN}`,
+        url: SITE_URL,
+        inLanguage: "ar",
+        publisher: { "@id": `${SITE_URL}/#organization` },
+        potentialAction: {
+          "@type": "SearchAction",
+          target: {
+            "@type": "EntryPoint",
+            urlTemplate: `${SITE_URL}/articles?q={search_term_string}`,
+          },
+          "query-input": "required name=search_term_string",
+        },
+      },
+      {
+        "@type": "ItemList",
+        "@id": `${SITE_URL}/#sitelinks`,
+        name: `أقسام منصة ${BRAND_NAME_AR} الرئيسية`,
+        itemListElement: sitelinkHubs.map((hub, idx) => ({
+          "@type": "SiteNavigationElement",
+          position: idx + 1,
+          name: hub.name,
+          description: hub.description,
+          url: hub.url,
+        })),
+      },
+    ],
   };
 
   return (
@@ -124,8 +183,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         />
       </head>
       <body>
-        <JsonLd data={websiteSchema} />
-        <JsonLd data={orgSchema} />
+        <JsonLd data={sitelinksGraphSchema} />
         <ThemeProvider>
           <AuthProvider>
             <NativeAppRuntime />

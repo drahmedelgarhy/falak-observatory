@@ -1,21 +1,47 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { DreamInterpreterWidget } from "@/components/DreamInterpreterWidget";
+import { JsonLd } from "@/components/JsonLd";
 import { assetPath } from "@/lib/asset-path";
+import { BRAND_DOMAIN, BRAND_NAME_AR, SITE_URL } from "@/lib/abrag-config";
 import { getGeneratedArticles } from "@/lib/db";
 
 export const metadata: Metadata = {
   title: "موسوعة تفسير الأحلام الكبرى لابن سيرين والنابلسي ومفسر الأحلام الذكي",
   description:
     "ابحث في موسوعة أبراج الشاملة لتفسير الأحلام بالعربية حسب الحروف الأبجدية (ابن سيرين، النابلسي، التحليل النفسي) واستخدم مفسر الأحلام الذكي الفوري.",
+  alternates: {
+    canonical: `${SITE_URL}/dreams`,
+  },
 };
 
 export default function DreamsHubPage() {
   const generatedDreams = getGeneratedArticles("dreams", 18, 0);
+  const schema = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        name: `موسوعة تفسير الأحلام الكبرى — ${BRAND_NAME_AR} (${BRAND_DOMAIN})`,
+        url: `${SITE_URL}/dreams`,
+        inLanguage: "ar",
+        description:
+          "موسوعة تفسير الأحلام بالعربية حسب ابن سيرين والنابلسي والتحليل النفسي.",
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "الرئيسية", item: SITE_URL },
+          { "@type": "ListItem", position: 2, name: "تفسير الأحلام", item: `${SITE_URL}/dreams` },
+        ],
+      },
+    ],
+  };
 
   return (
     <div className="container" style={{ paddingBottom: "4rem" }}>
-      <nav className="breadcrumbs">
+      <JsonLd data={schema} />
+      <nav className="breadcrumbs" aria-label="مسار التنقل">
         <Link href="/">الرئيسية</Link>
         <span>/</span>
         <strong style={{ color: "var(--gold)" }}>موسوعة تفسير الأحلام</strong>

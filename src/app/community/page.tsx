@@ -15,12 +15,23 @@ export const metadata: Metadata = {
 export default function CommunityPage() {
   const schema = {
     "@context": "https://schema.org",
-    "@type": "CollectionPage",
-    name: `مجتمع ${BRAND_NAME_AR} (${BRAND_DOMAIN})`,
-    url: `${SITE_URL}/community`,
-    inLanguage: "ar",
-    description:
-      "مساحة اجتماعية هادئة للمنشورات والصور والريلز والأصدقاء على منصة أبراج.",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        name: `مجتمع ${BRAND_NAME_AR} (${BRAND_DOMAIN})`,
+        url: `${SITE_URL}/community`,
+        inLanguage: "ar",
+        description:
+          "مساحة اجتماعية هادئة للمنشورات والصور والريلز والأصدقاء على منصة أبراج.",
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "الرئيسية", item: SITE_URL },
+          { "@type": "ListItem", position: 2, name: "مجتمع أبراج", item: `${SITE_URL}/community` },
+        ],
+      },
+    ],
   };
 
   return (

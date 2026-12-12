@@ -47,7 +47,7 @@ import {
   toggleSavePostId,
 } from "@/lib/community-store";
 import { useAbragAuth } from "./AuthProvider";
-import { ZODIAC_SIGNS, getSignBySlug } from "@/data/zodiac";
+import { getSignBySlug } from "@/data/zodiac";
 import { getCompatibilityReport } from "@/data/compatibility";
 import { ResolvedImage, ResolvedVideo } from "./ResolvedMedia";
 import { VerifiedBadge } from "./VerifiedBadge";
@@ -73,7 +73,6 @@ export function CommunityHub() {
 
   // Calm Threads / Facebook Feed filters
   const [feedFilter, setFeedFilter] = useState<"all" | "friends" | "photos" | "reels">("all");
-  const [signFilter, setSignFilter] = useState<string>("all");
 
   // Calm Facebook / Threads Composer state
   const [mediaType, setMediaType] = useState<CommunityMediaType>("text");
@@ -127,7 +126,6 @@ export function CommunityHub() {
 
   const filteredPosts = useMemo(() => {
     return posts.filter((p) => {
-      if (signFilter !== "all" && p.signSlug !== signFilter) return false;
       if (feedFilter === "reels") return p.mediaType === "reel_youtube" || p.mediaType === "reel_video";
       if (feedFilter === "photos") return p.mediaType === "photo";
       if (feedFilter === "friends" && member) {
@@ -137,7 +135,7 @@ export function CommunityHub() {
       }
       return true;
     });
-  }, [feedFilter, member, posts, signFilter]);
+  }, [feedFilter, member, posts]);
 
   const incomingRequests = useMemo(() => {
     if (!member) return [];
@@ -306,20 +304,6 @@ export function CommunityHub() {
               </button>
             ))}
           </div>
-
-          <select
-            className="threads-sign-filter"
-            value={signFilter}
-            onChange={(e) => setSignFilter(e.target.value)}
-            aria-label="تصفية حسب البرج"
-          >
-            <option value="all">كل الأبراج</option>
-            {ZODIAC_SIGNS.map((s) => (
-              <option key={s.slug} value={s.slug}>
-                {s.symbol} {s.nameAr}
-              </option>
-            ))}
-          </select>
         </div>
 
         {/* Active Real Members Strip (Only shown once multiple real members join) */}
@@ -540,19 +524,6 @@ export function CommunityHub() {
                   </button>
                 </>
               )}
-
-              <select
-                className="threads-sign-mini"
-                value={postSign}
-                onChange={(e) => setPostSign(e.target.value)}
-                aria-label="وسم البرج"
-              >
-                {ZODIAC_SIGNS.map((s) => (
-                  <option key={s.slug} value={s.slug}>
-                    {s.symbol} {s.nameAr}
-                  </option>
-                ))}
-              </select>
             </div>
 
             {member ? (

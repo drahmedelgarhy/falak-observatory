@@ -2,19 +2,45 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, Award, BookOpen, ShieldCheck } from "lucide-react";
 import { FAMOUS_ASTROLOGERS } from "@/data/astrologers";
-import { ARTICLE_IMAGE_LIBRARY, BRAND_DOMAIN, BRAND_NAME_AR } from "@/lib/abrag-config";
+import { JsonLd } from "@/components/JsonLd";
+import { ARTICLE_IMAGE_LIBRARY, BRAND_DOMAIN, BRAND_NAME_AR, SITE_URL } from "@/lib/abrag-config";
 
 export const metadata: Metadata = {
   title: `أشهر علماء وخبراء الأبراج العرب والعالميين | ${BRAND_NAME_AR}`,
   description: `موسوعة ${BRAND_DOMAIN} التعريفية والثقافية لأشهر خبراء وعلماء الأبراج: ماغي فرح، كارمن شماس، جاكلين عقيقي، نجلاء قباني، عبير فؤاد، هالة عمر، سوزان ميلر، ود. سمير طنب — تحليل لمنهجهم وأسلوبهم بدون تنبؤات مستقبلية.`,
+  alternates: {
+    canonical: `${SITE_URL}/astrologers`,
+  },
   openGraph: {
     images: [{ url: ARTICLE_IMAGE_LIBRARY.dailyHoroscopeCover, width: 1200, height: 675 }],
   },
 };
 
 export default function AstrologersHubPage() {
+  const schema = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        name: `أشهر علماء وخبراء الأبراج — ${BRAND_NAME_AR} (${BRAND_DOMAIN})`,
+        url: `${SITE_URL}/astrologers`,
+        inLanguage: "ar",
+        description:
+          "موسوعة ثقافية تعريفية بأشهر خبراء وعلماء الأبراج العرب والعالميين ومنهجهم التحريري.",
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "الرئيسية", item: SITE_URL },
+          { "@type": "ListItem", position: 2, name: "علماء الأبراج", item: `${SITE_URL}/astrologers` },
+        ],
+      },
+    ],
+  };
+
   return (
     <div className="container" style={{ paddingBottom: "4rem" }}>
+      <JsonLd data={schema} />
       <nav className="breadcrumbs" aria-label="مسار التنقل">
         <Link href="/">الرئيسية</Link>
         <span>/</span>

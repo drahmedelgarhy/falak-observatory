@@ -4,20 +4,46 @@ import { ArrowLeft } from "lucide-react";
 import { COFFEE_SYMBOLS } from "@/data/coffee-symbols";
 import { CoffeeStudioWidget } from "@/components/CoffeeStudioWidget";
 import { AdBannerSlot } from "@/components/AdBannerSlot";
+import { JsonLd } from "@/components/JsonLd";
+import { BRAND_DOMAIN, BRAND_NAME_AR, SITE_URL } from "@/lib/abrag-config";
 import { getGeneratedArticles } from "@/lib/db";
 
 export const metadata: Metadata = {
   title: "استوديو قراءة الفنجان الذكي بالصور وموسوعة رموز الفنجان العربية",
   description:
     "صوّر فنجان قهوتك لتحليل الرموز عبر الرؤية الحاسوبية أو اختر رموز القاع والوسط والحافة وتصفّح موسوعة رموز الفنجان التراثية.",
+  alternates: {
+    canonical: `${SITE_URL}/coffee-reading`,
+  },
 };
 
 export default function CoffeeReadingHubPage() {
   const generatedCoffee = getGeneratedArticles("coffee", 12, 0);
+  const schema = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        name: `استوديو قراءة الفنجان ورموز الفنجان — ${BRAND_NAME_AR} (${BRAND_DOMAIN})`,
+        url: `${SITE_URL}/coffee-reading`,
+        inLanguage: "ar",
+        description:
+          "استوديو قراءة الفنجان الترفيهي وموسوعة رموز الفنجان التراثية باللغة العربية.",
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "الرئيسية", item: SITE_URL },
+          { "@type": "ListItem", position: 2, name: "قراءة الفنجان", item: `${SITE_URL}/coffee-reading` },
+        ],
+      },
+    ],
+  };
 
   return (
     <div className="container" style={{ paddingBottom: "4rem" }}>
-      <nav className="breadcrumbs">
+      <JsonLd data={schema} />
+      <nav className="breadcrumbs" aria-label="مسار التنقل">
         <Link href="/">الرئيسية</Link>
         <span>/</span>
         <strong style={{ color: "var(--gold)" }}>استوديو قراءة الفنجان</strong>

@@ -10,15 +10,18 @@ import {
   ARTICLE_IMAGE_LIBRARY,
   BRAND_DOMAIN,
   BRAND_NAME_AR,
+  SITE_URL,
   getPublishingWindow,
 } from "@/lib/abrag-config";
 import { buildDailyRoundupArticle, buildFullDailyZodiacArticle } from "@/lib/free-article-engine";
 import { HeroObservatory } from "@/components/HeroObservatory";
+import { MobileAppHome } from "@/components/MobileAppHome";
 import { ZodiacCardsGrid } from "@/components/ZodiacCardsGrid";
 import { DailyOracleCard } from "@/components/DailyOracleCard";
 import { AdBannerSlot } from "@/components/AdBannerSlot";
 import { DreamInterpreterWidget } from "@/components/DreamInterpreterWidget";
 import { SynastryLabWidget } from "@/components/SynastryLabWidget";
+import { JsonLd } from "@/components/JsonLd";
 
 export default function HomePage() {
   const dates = getArabicDates();
@@ -39,8 +42,35 @@ export default function HomePage() {
   const secondaryArticles = EDITORIAL_ARTICLES.slice(1, 3);
   const trendingArticles = EDITORIAL_ARTICLES.slice(0, 5);
 
+  const zodiacSitelinksList = {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: `الأبراج اليومية الاثنا عشر — ${BRAND_NAME_AR}`,
+    url: SITE_URL,
+    itemListElement: ZODIAC_SIGNS.map((sign, idx) => ({
+      "@type": "ListItem",
+      position: idx + 1,
+      name: `${sign.fullNameAr} — حظك اليوم وصفاته`,
+      url: `${SITE_URL}/horoscope/${sign.slug}`,
+    })),
+  };
+
   return (
     <>
+      <JsonLd data={zodiacSitelinksList} />
+
+      {/* MOBILE & TABLET NATIVE APP HOME (<= 1024px ONLY — ZERO DESKTOP IMPACT) */}
+      <div className="mobile-tablet-home-only">
+        <MobileAppHome
+          dailyHoroscopes={todayHoroscopes}
+          lunar={lunar}
+          gregorianDate={dates.gregorian}
+          featuredArticles={EDITORIAL_ARTICLES.slice(0, 4)}
+        />
+      </div>
+
+      {/* DESKTOP FLAGSHIP OBSERVATORY & MAGAZINE HOME (>= 1025px UNTOUCHED) */}
+      <div className="desktop-home-only">
       {/* 1. FLAGSHIP 3-COLUMN SWISS OBSERVATORY HERO (EXACT AUTHENTIC v1 PRESTIGE AT TOP!) */}
       <HeroObservatory
         dailyHoroscopes={todayHoroscopes}
@@ -343,6 +373,7 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+      </div>
     </>
   );
 }

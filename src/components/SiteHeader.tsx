@@ -20,6 +20,7 @@ import {
   Search,
   ShieldCheck,
   Smile,
+  Sun,
   User,
   Users,
   X,
@@ -56,7 +57,7 @@ interface SearchHit {
 }
 
 const PRIMARY_NAV = [
-  { href: "/", label: "حظك اليوم" },
+  { href: "/daily-horoscopes", label: "حظك اليوم" },
   { href: "/community", label: "المجتمع", highlight: true },
   { href: "/compatibility", label: "توافق الأبراج" },
   { href: "/astrologers", label: "علماء الأبراج" },
@@ -759,27 +760,32 @@ export function SiteHeader({
         </div>
       )}
 
-      {/* Mobile Bottom Navigation Bar */}
+      {/* Floating Native Mobile & Tablet Bottom Dock (With حظك اليوم) */}
       <nav className="mobile-tabbar" aria-label="شريط التطبيق السفلي">
         <div className="mobile-tabbar-inner">
           <Link href="/" className={`mobile-tab-item${pathname === "/" ? " active" : ""}`}>
-            <Home size={19} strokeWidth={1.6} />
+            <Home size={19} strokeWidth={1.75} />
             <span>الرئيسية</span>
           </Link>
+          <Link
+            href="/daily-horoscopes"
+            className={`mobile-tab-item${
+              pathname.startsWith("/daily-horoscopes") || pathname.startsWith("/horoscope") ? " active" : ""
+            }`}
+          >
+            <Sun size={19} strokeWidth={1.75} />
+            <span>حظك اليوم</span>
+          </Link>
           <Link href="/community" className={`mobile-tab-item${pathname.startsWith("/community") ? " active" : ""}`}>
-            <Users size={19} strokeWidth={1.6} />
+            <Users size={19} strokeWidth={1.75} />
             <span>المجتمع</span>
           </Link>
           <Link href="/compatibility" className={`mobile-tab-item${pathname.startsWith("/compatibility") ? " active" : ""}`}>
-            <HeartHandshake size={19} strokeWidth={1.6} />
+            <HeartHandshake size={19} strokeWidth={1.75} />
             <span>التوافق</span>
           </Link>
-          <Link href="/coffee-reading" className={`mobile-tab-item${pathname.startsWith("/coffee-reading") ? " active" : ""}`}>
-            <Coffee size={19} strokeWidth={1.6} />
-            <span>الفنجان</span>
-          </Link>
           <Link href="/profile" className={`mobile-tab-item${pathname.startsWith("/profile") ? " active" : ""}`}>
-            <User size={19} strokeWidth={1.6} />
+            <User size={19} strokeWidth={1.75} />
             <span>ملفي</span>
           </Link>
         </div>
