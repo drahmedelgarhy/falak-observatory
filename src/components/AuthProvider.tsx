@@ -27,6 +27,7 @@ import {
   updateMemberProfileDetails,
 } from "@/lib/community-store";
 import { AuthCard } from "./AuthCard";
+import { syncSubscriptionFromFirestore } from "@/lib/vision-quota";
 
 const SESSION_KEY = "abrag_auth_session_v1";
 
@@ -196,6 +197,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             preferIncomingIdentity: isGoogle,
           });
           persistSession(ensured, isGoogle ? "firebase-google" : "firebase-email");
+          void syncSubscriptionFromFirestore(fbUser.uid);
         }
       });
     }

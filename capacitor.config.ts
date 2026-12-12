@@ -7,7 +7,7 @@ import type { CapacitorConfig } from "@capacitor/cli";
  */
 const config: CapacitorConfig = {
   appId: "com.abrag.app",
-  appName: "أبراج — Abrag",
+  appName: "أبراج| حظك اليوم توافق الابراج",
   webDir: "out",
   server: {
     androidScheme: "https",

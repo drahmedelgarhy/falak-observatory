@@ -38,9 +38,11 @@ export const FIREBASE_VISION_MODELS = [
  * Flip `enforceDailyLimit` to `true` once Google Play Billing & App Store StoreKit launch.
  */
 export const VISION_SUBSCRIPTION_CONFIG = {
-  enforceDailyLimit: false,
+  enforceDailyLimit: process.env.NEXT_PUBLIC_ENFORCE_VISION_LIMIT === "true",
   freeDailyLimit: 3,
   vipDailyLimit: 50,
+  monthlyProductId: "abrag_vip_monthly",
+  yearlyProductId: "abrag_vip_yearly",
 } as const;
 
 export interface PublishingWindow {

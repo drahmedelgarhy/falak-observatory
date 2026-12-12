@@ -1,18 +1,34 @@
 /**
- * Daily Vision Quota & Store Subscription Gatekeeper (Google Play Billing / App Store StoreKit ready).
+ * Daily Vision Quota & Store Subscription Gatekeeper (Google Play Billing / App Store StoreKit / Huawei IAP).
  *
- * Right now `VISION_SUBSCRIPTION_CONFIG.enforceDailyLimit` is `false` during pre-launch so
- * testing & early users enjoy seamless access while usage is tracked cleanly per Cairo day.
- * Once Google Play & App Store subscriptions launch, flip `enforceDailyLimit` to `true`
- * to activate daily free caps and VIP/Subscriber unlimited unlocks with zero UI refactoring.
+ * `VISION_SUBSCRIPTION_CONFIG.enforceDailyLimit` defaults to `false` during pre-launch and flips
+ * to `true` via `NEXT_PUBLIC_ENFORCE_VISION_LIMIT=true` (or toggling the constant) once store
+ * subscriptions (`abrag_vip_monthly` & `abrag_vip_yearly`) go live.
  */
 
+import { doc, getDoc, setDoc } from "firebase/firestore";
 import { VISION_SUBSCRIPTION_CONFIG } from "./abrag-config";
+import { getFirebaseServices } from "./firebase";
+import { saveUserProfile } from "./user-store";
 
 const QUOTA_STORAGE_KEY = "abrag_vision_daily_usage_v1";
 const VIP_ENTITLEMENT_KEY = "abrag_vip_entitlement_v1";
 
 export type VisionStudioType = "coffee" | "face" | "palm";
+export type SubscriptionProductId = "abrag_vip_monthly" | "abrag_vip_yearly";
+export type SubscriptionPlatform = "android" | "ios" | "huawei_hms" | "web";
+export type SubscriptionStatus = "active" | "expired" | "canceled" | "grace";
+
+export interface StoreSubscriptionEntitlement {
+  active: boolean;
+  productId: SubscriptionProductId;
+  platform: SubscriptionPlatform;
+  status: SubscriptionStatus;
+  startedAt: string;
+  expiresAt?: string;
+  updatedAt: string;
+  transactionId?: string;
+}
 
 interface DailyUsageRecord {
   dateIso: string;
@@ -44,19 +60,120 @@ function getTodayCairoIso(): string {
   }
 }
 
-export function hasActiveStoreSubscription(): boolean {
-  if (typeof window === "undefined") return false;
+export function getStoreSubscriptionEntitlement(): StoreSubscriptionEntitlement | null {
+  if (typeof window === "undefined") return null;
   try {
     const raw = localStorage.getItem(VIP_ENTITLEMENT_KEY);
-    if (!raw) return false;
-    const parsed = JSON.parse(raw) as { active?: boolean; expiresAt?: string };
-    if (!parsed.active) return false;
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<StoreSubscriptionEntitlement>;
+    if (!parsed || typeof parsed.active !== "boolean") return null;
     if (parsed.expiresAt && new Date(parsed.expiresAt).getTime() < Date.now()) {
-      return false;
+      return {
+        active: false,
+        productId: parsed.productId === "abrag_vip_monthly" ? "abrag_vip_monthly" : "abrag_vip_yearly",
+        platform: parsed.platform || "web",
+        status: "expired",
+        startedAt: parsed.startedAt || new Date().toISOString(),
+        expiresAt: parsed.expiresAt,
+        updatedAt: parsed.updatedAt || new Date().toISOString(),
+        transactionId: parsed.transactionId,
+      };
     }
+    return {
+      active: parsed.active,
+      productId: parsed.productId === "abrag_vip_monthly" ? "abrag_vip_monthly" : "abrag_vip_yearly",
+      platform: parsed.platform || "web",
+      status: parsed.status || (parsed.active ? "active" : "expired"),
+      startedAt: parsed.startedAt || new Date().toISOString(),
+      expiresAt: parsed.expiresAt,
+      updatedAt: parsed.updatedAt || new Date().toISOString(),
+      transactionId: parsed.transactionId,
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function hasActiveStoreSubscription(): boolean {
+  const ent = getStoreSubscriptionEntitlement();
+  return Boolean(ent?.active && (ent.status === "active" || ent.status === "grace"));
+}
+
+export function setStoreSubscriptionEntitlement(entitlement: StoreSubscriptionEntitlement): void {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.setItem(VIP_ENTITLEMENT_KEY, JSON.stringify(entitlement));
+    saveUserProfile({ isVip: entitlement.active });
+    window.dispatchEvent(new CustomEvent("abrag:vip-updated", { detail: entitlement }));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+export function clearStoreSubscriptionEntitlement(): void {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.removeItem(VIP_ENTITLEMENT_KEY);
+    saveUserProfile({ isVip: false });
+    window.dispatchEvent(new CustomEvent("abrag:vip-updated", { detail: null }));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+export async function saveSubscriptionToFirestore(
+  uid: string,
+  entitlement: StoreSubscriptionEntitlement
+): Promise<boolean> {
+  if (!uid) return false;
+  const fb = getFirebaseServices();
+  if (!fb) return false;
+  try {
+    const payload: Record<string, unknown> = {
+      uid,
+      active: entitlement.active,
+      productId: entitlement.productId,
+      platform: entitlement.platform,
+      status: entitlement.status,
+      startedAt: entitlement.startedAt,
+      updatedAt: entitlement.updatedAt,
+    };
+    if (entitlement.expiresAt) payload.expiresAt = entitlement.expiresAt;
+    if (entitlement.transactionId) payload.transactionId = entitlement.transactionId;
+    await setDoc(doc(fb.db, "subscriptions", uid), payload, { merge: true });
     return true;
   } catch {
     return false;
+  }
+}
+
+export async function syncSubscriptionFromFirestore(
+  uid: string
+): Promise<StoreSubscriptionEntitlement | null> {
+  if (!uid) return null;
+  const fb = getFirebaseServices();
+  if (!fb) return getStoreSubscriptionEntitlement();
+  try {
+    const snap = await getDoc(doc(fb.db, "subscriptions", uid));
+    if (!snap.exists()) return getStoreSubscriptionEntitlement();
+    const data = snap.data() as Partial<StoreSubscriptionEntitlement>;
+    if (typeof data.active !== "boolean") return getStoreSubscriptionEntitlement();
+
+    const isExpired = Boolean(data.expiresAt && new Date(data.expiresAt).getTime() < Date.now());
+    const resolved: StoreSubscriptionEntitlement = {
+      active: isExpired ? false : data.active,
+      productId: data.productId === "abrag_vip_monthly" ? "abrag_vip_monthly" : "abrag_vip_yearly",
+      platform: data.platform || "web",
+      status: isExpired ? "expired" : data.status || (data.active ? "active" : "expired"),
+      startedAt: data.startedAt || new Date().toISOString(),
+      expiresAt: data.expiresAt,
+      updatedAt: data.updatedAt || new Date().toISOString(),
+      transactionId: data.transactionId,
+    };
+    setStoreSubscriptionEntitlement(resolved);
+    return resolved;
+  } catch {
+    return getStoreSubscriptionEntitlement();
   }
 }
 

@@ -7,7 +7,7 @@ for Abrag (com.abrag.app) directly from the luxury master artwork.
 import os
 from PIL import Image, ImageDraw, ImageOps
 
-ROOT = "/home/antigravity/falak"
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ICON_SRC = os.path.join(ROOT, "assets", "icon-master.jpg")
 SPLASH_SRC = os.path.join(ROOT, "assets", "splash-master.jpg")
 RES_DIR = os.path.join(ROOT, "android", "app", "src", "main", "res")
@@ -70,7 +70,7 @@ def main():
     with open(os.path.join(values_dir, "colors.xml"), "w", encoding="utf-8") as f:
         f.write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="colorPrimary">#061224</color>\n    <color name="colorPrimaryDark">#061224</color>\n    <color name="colorAccent">#D4AF6A</color>\n</resources>\n')
     with open(os.path.join(values_dir, "strings.xml"), "w", encoding="utf-8") as f:
-        f.write("<?xml version='1.0' encoding='utf-8'?>\n<resources>\n    <string name=\"app_name\">أبراج — Abrag</string>\n    <string name=\"title_activity_main\">أبراج — Abrag</string>\n    <string name=\"package_name\">com.abrag.app</string>\n    <string name=\"custom_url_scheme\">com.abrag.app</string>\n</resources>\n")
+        f.write("<?xml version='1.0' encoding='utf-8'?>\n<resources>\n    <string name=\"app_name\">أبراج| حظك اليوم توافق الابراج</string>\n    <string name=\"title_activity_main\">أبراج| حظك اليوم توافق الابراج</string>\n    <string name=\"package_name\">com.abrag.app</string>\n    <string name=\"custom_url_scheme\">com.abrag.app</string>\n</resources>\n")
 
     # 4. Splash Screen Drawables (Portrait + Landscape + Default)
     splash_targets = [

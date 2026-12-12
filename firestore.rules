@@ -67,6 +67,17 @@ rules_version = '2';
 // Collection: friendRequests/{reqId}  [AUTHENTICATED PARTICIPANTS ONLY]
 //   - id, fromUid, toUid, fromUsername, toUsername, status, createdAt
 //
+// Collection: subscriptions/{uid}  [PRIVATE - Owner or Owner Admin ONLY]
+//   - uid: string (required, immutable, matches doc ID)
+//   - active: bool (required)
+//   - productId: string (required, 'abrag_vip_monthly' | 'abrag_vip_yearly')
+//   - platform: string (required, 'android' | 'ios' | 'huawei_hms' | 'web')
+//   - status: string (required, 'active' | 'expired' | 'canceled' | 'grace')
+//   - startedAt: string (required, immutable, ISO date string)
+//   - expiresAt: string (optional, ISO date string)
+//   - updatedAt: string (required, ISO date string)
+//   - transactionId: string (optional, max 200 chars)
+//
 // ===============================================================
 
 service cloud.firestore {
@@ -262,6 +273,26 @@ service cloud.firestore {
         && isValidIsoDate(data.createdAt);
     }
 
+    function isValidSubscription(uid, data) {
+      return hasOnlyAllowedFields([
+          'uid', 'active', 'productId', 'platform', 'status',
+          'startedAt', 'expiresAt', 'updatedAt', 'transactionId'
+        ])
+        && hasRequiredFields([
+          'uid', 'active', 'productId', 'platform', 'status',
+          'startedAt', 'updatedAt'
+        ])
+        && data.uid == uid
+        && data.active is bool
+        && data.productId in ['abrag_vip_monthly', 'abrag_vip_yearly']
+        && data.platform in ['android', 'ios', 'huawei_hms', 'web']
+        && data.status in ['active', 'expired', 'canceled', 'grace']
+        && isValidIsoDate(data.startedAt)
+        && isValidIsoDate(data.updatedAt)
+        && (!('expiresAt' in data) || isValidIsoDate(data.expiresAt))
+        && (!('transactionId' in data) || (data.transactionId is string && data.transactionId.size() <= 200));
+    }
+
     // ---------------------------------------------------------------
     // Private User Accounts (Contains PII email — Owner or Admin ONLY)
     // ---------------------------------------------------------------
@@ -341,6 +372,19 @@ service cloud.firestore {
         || resource.data.toUid == request.auth.uid
         || resource.data.fromUid == request.auth.uid
       );
+    }
+
+    // ---------------------------------------------------------------
+    // Abrag VIP Subscriptions (Owner or Owner Admin ONLY)
+    // ---------------------------------------------------------------
+    match /subscriptions/{uid} {
+      allow read: if isOwner(uid) || isOwnerAdmin();
+      allow create: if (isOwner(uid) || isOwnerAdmin())
+        && isValidSubscription(uid, request.resource.data);
+      allow update: if (isOwner(uid) || isOwnerAdmin())
+        && isValidSubscription(uid, request.resource.data)
+        && areImmutableFieldsUnchanged(['uid', 'startedAt']);
+      allow delete: if isOwnerAdmin();
     }
   }
 }

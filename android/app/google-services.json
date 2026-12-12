@@ -1,0 +1,54 @@
+{
+  "project_info": {
+    "project_number": "413852969391",
+    "project_id": "abrag-70837",
+    "storage_bucket": "abrag-70837.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:413852969391:android:566e2ece464bf62851e75a",
+        "android_client_info": {
+          "package_name": "com.abrag.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "413852969391-qed25t38k6tkkmp24pski6tip3efluq4.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.abrag.app",
+            "certificate_hash": "874d4646041e7fa32931073707fd4e229a060d1f"
+          }
+        },
+        {
+          "client_id": "413852969391-bq8rihsmv147j3629hsu57fbp6pvp8c8.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA8-4B-CcLmhBHPvrtFVunIQGnX_o3pFGM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "413852969391-bq8rihsmv147j3629hsu57fbp6pvp8c8.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "413852969391-vmouc0fl3vh8mo2rk061t49t7fjc8aov.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.abrag.app"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
