@@ -42,7 +42,10 @@ const DEFAULT_ABRAG_FIREBASE_CONFIG: AbragFirebaseConfig = {
   messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID || "413852969391",
   appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID || "1:413852969391:web:40561f216a28a52a51e75a",
   measurementId: process.env.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID || "G-D1ESRTYLVF",
-  recaptchaSiteKey: (process.env.NEXT_PUBLIC_RECAPTCHA_ENTERPRISE_SITE_KEY || "").trim(),
+  recaptchaSiteKey: (
+    process.env.NEXT_PUBLIC_RECAPTCHA_ENTERPRISE_SITE_KEY ||
+    "6Lf2JUYuAAAAAG7SxQvvDptv1JgnQPrQRt6XPov5"
+  ).trim(),
 };
 
 export function isOwnerAdminEmail(email?: string | null): boolean {
