@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   description:
     "ابحث في موسوعة أبراج الشاملة لتفسير الأحلام بالعربية حسب الحروف الأبجدية (ابن سيرين، النابلسي، التحليل النفسي) واستخدم مفسر الأحلام الذكي الفوري.",
   alternates: {
-    canonical: `${SITE_URL}/dreams`,
+    canonical: `${SITE_URL}/dreams/`,
   },
 };
 
@@ -23,7 +23,7 @@ export default function DreamsHubPage() {
       {
         "@type": "CollectionPage",
         name: `موسوعة تفسير الأحلام الكبرى — ${BRAND_NAME_AR} (${BRAND_DOMAIN})`,
-        url: `${SITE_URL}/dreams`,
+        url: `${SITE_URL}/dreams/`,
         inLanguage: "ar",
         description:
           "موسوعة تفسير الأحلام بالعربية حسب ابن سيرين والنابلسي والتحليل النفسي.",
@@ -31,8 +31,8 @@ export default function DreamsHubPage() {
       {
         "@type": "BreadcrumbList",
         itemListElement: [
-          { "@type": "ListItem", position: 1, name: "الرئيسية", item: SITE_URL },
-          { "@type": "ListItem", position: 2, name: "تفسير الأحلام", item: `${SITE_URL}/dreams` },
+          { "@type": "ListItem", position: 1, name: "الرئيسية", item: `${SITE_URL}/` },
+          { "@type": "ListItem", position: 2, name: "تفسير الأحلام", item: `${SITE_URL}/dreams/` },
         ],
       },
     ],

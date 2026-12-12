@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   description:
     "اختبر نسبة التوافق بين أي برجين في الحب والزواج والتواصل والعمل واستعرض مصفوفة التوافق الفلكي الكاملة لجميع الأبراج الـ 12 (144 صفحة مفصّلة).",
   alternates: {
-    canonical: `${SITE_URL}/compatibility`,
+    canonical: `${SITE_URL}/compatibility/`,
   },
 };
 
@@ -22,7 +22,7 @@ export default function CompatibilityHubPage() {
       {
         "@type": "CollectionPage",
         name: `توافق الأبراج في الحب والزواج — ${BRAND_NAME_AR} (${BRAND_DOMAIN})`,
-        url: `${SITE_URL}/compatibility`,
+        url: `${SITE_URL}/compatibility/`,
         inLanguage: "ar",
         description:
           "موسوعة ومختبر توافق الأبراج الاثني عشر في الحب والزواج والعمل — 144 ثنائياً مفصلاً.",
@@ -30,8 +30,8 @@ export default function CompatibilityHubPage() {
       {
         "@type": "BreadcrumbList",
         itemListElement: [
-          { "@type": "ListItem", position: 1, name: "الرئيسية", item: SITE_URL },
-          { "@type": "ListItem", position: 2, name: "توافق الأبراج", item: `${SITE_URL}/compatibility` },
+          { "@type": "ListItem", position: 1, name: "الرئيسية", item: `${SITE_URL}/` },
+          { "@type": "ListItem", position: 2, name: "توافق الأبراج", item: `${SITE_URL}/compatibility/` },
         ],
       },
     ],

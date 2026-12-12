@@ -59,6 +59,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     title,
     description,
     keywords: enc.seoKeywordsAr,
+    alternates: {
+      canonical: `${SITE_URL}/horoscope/${sign.slug}/`,
+    },
     openGraph: {
       title,
       description,
@@ -93,9 +96,9 @@ export default async function SignPortalPage({ params }: PageProps) {
       {
         "@type": "BreadcrumbList",
         itemListElement: [
-          { "@type": "ListItem", position: 1, name: "الرئيسية", item: SITE_URL },
-          { "@type": "ListItem", position: 2, name: "موسوعة الأبراج", item: `${SITE_URL}/daily-horoscopes` },
-          { "@type": "ListItem", position: 3, name: `ملف ${sign.fullNameAr} الكامل`, item: `${SITE_URL}/horoscope/${sign.slug}` },
+          { "@type": "ListItem", position: 1, name: "الرئيسية", item: `${SITE_URL}/` },
+          { "@type": "ListItem", position: 2, name: "موسوعة الأبراج", item: `${SITE_URL}/daily-horoscopes/` },
+          { "@type": "ListItem", position: 3, name: `ملف ${sign.fullNameAr} الكامل`, item: `${SITE_URL}/horoscope/${sign.slug}/` },
         ],
       },
       {

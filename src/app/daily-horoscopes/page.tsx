@@ -20,7 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title: "حظك اليوم والأبراج اليومية — تحديث يومي الساعة 10 مساءً",
     description: roundup.metaDescription,
     alternates: {
-      canonical: `${SITE_URL}/daily-horoscopes`,
+      canonical: `${SITE_URL}/daily-horoscopes/`,
     },
     openGraph: {
       title: roundup.titleAr,
@@ -53,8 +53,8 @@ export default function DailyHoroscopesRoundupPage() {
       {
         "@type": "BreadcrumbList",
         itemListElement: [
-          { "@type": "ListItem", position: 1, name: "الرئيسية", item: SITE_URL },
-          { "@type": "ListItem", position: 2, name: "حظك اليوم والأبراج اليومية", item: `${SITE_URL}/daily-horoscopes` },
+          { "@type": "ListItem", position: 1, name: "الرئيسية", item: `${SITE_URL}/` },
+          { "@type": "ListItem", position: 2, name: "حظك اليوم والأبراج اليومية", item: `${SITE_URL}/daily-horoscopes/` },
         ],
       },
     ],

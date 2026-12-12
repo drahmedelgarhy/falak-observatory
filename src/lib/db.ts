@@ -68,89 +68,109 @@ export function getDb(): DatabaseSync {
   if (globalThis.__falakDb) return globalThis.__falakDb;
 
   const db = new DatabaseSync(getDbPath());
-  db.exec(`
-    PRAGMA journal_mode = WAL;
-    PRAGMA synchronous = NORMAL;
+  db.exec("PRAGMA busy_timeout = 15000;");
 
-    CREATE TABLE IF NOT EXISTS horoscopes_daily (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      sign_slug TEXT NOT NULL,
-      date_iso TEXT NOT NULL,
-      headline TEXT NOT NULL,
-      general_text TEXT NOT NULL,
-      career_text TEXT NOT NULL,
-      love_text TEXT NOT NULL,
-      money_text TEXT NOT NULL,
-      health_text TEXT NOT NULL,
-      advice TEXT NOT NULL,
-      lucky_number INTEGER NOT NULL,
-      lucky_color TEXT NOT NULL,
-      lucky_color_hex TEXT NOT NULL,
-      best_match_slug TEXT NOT NULL,
-      score_career INTEGER NOT NULL,
-      score_love INTEGER NOT NULL,
-      score_money INTEGER NOT NULL,
-      score_health INTEGER NOT NULL,
-      source TEXT NOT NULL DEFAULT 'editorial_engine',
-      created_at TEXT NOT NULL DEFAULT (datetime('now')),
-      UNIQUE(sign_slug, date_iso)
-    );
+  const initSchema = () => {
+    db.exec(`
+      PRAGMA journal_mode = WAL;
+      PRAGMA synchronous = NORMAL;
 
-    CREATE TABLE IF NOT EXISTS generated_articles (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      slug TEXT NOT NULL UNIQUE,
-      category TEXT NOT NULL,
-      subcategory TEXT NOT NULL DEFAULT '',
-      title_ar TEXT NOT NULL,
-      meta_title TEXT NOT NULL,
-      meta_description TEXT NOT NULL,
-      excerpt_ar TEXT NOT NULL,
-      sections_json TEXT NOT NULL,
-      faqs_json TEXT NOT NULL,
-      tags_json TEXT NOT NULL,
-      normalized_text TEXT NOT NULL,
-      provider TEXT NOT NULL DEFAULT 'editorial_engine',
-      status TEXT NOT NULL DEFAULT 'published',
-      views INTEGER NOT NULL DEFAULT 0,
-      published_at TEXT NOT NULL DEFAULT (datetime('now'))
-    );
+      CREATE TABLE IF NOT EXISTS horoscopes_daily (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        sign_slug TEXT NOT NULL,
+        date_iso TEXT NOT NULL,
+        headline TEXT NOT NULL,
+        general_text TEXT NOT NULL,
+        career_text TEXT NOT NULL,
+        love_text TEXT NOT NULL,
+        money_text TEXT NOT NULL,
+        health_text TEXT NOT NULL,
+        advice TEXT NOT NULL,
+        lucky_number INTEGER NOT NULL,
+        lucky_color TEXT NOT NULL,
+        lucky_color_hex TEXT NOT NULL,
+        best_match_slug TEXT NOT NULL,
+        score_career INTEGER NOT NULL,
+        score_love INTEGER NOT NULL,
+        score_money INTEGER NOT NULL,
+        score_health INTEGER NOT NULL,
+        source TEXT NOT NULL DEFAULT 'editorial_engine',
+        created_at TEXT NOT NULL DEFAULT (datetime('now')),
+        UNIQUE(sign_slug, date_iso)
+      );
 
-    CREATE INDEX IF NOT EXISTS idx_gen_articles_cat ON generated_articles(category, status);
-    CREATE INDEX IF NOT EXISTS idx_gen_articles_norm ON generated_articles(normalized_text);
+      CREATE TABLE IF NOT EXISTS generated_articles (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        slug TEXT NOT NULL UNIQUE,
+        category TEXT NOT NULL,
+        subcategory TEXT NOT NULL DEFAULT '',
+        title_ar TEXT NOT NULL,
+        meta_title TEXT NOT NULL,
+        meta_description TEXT NOT NULL,
+        excerpt_ar TEXT NOT NULL,
+        sections_json TEXT NOT NULL,
+        faqs_json TEXT NOT NULL,
+        tags_json TEXT NOT NULL,
+        normalized_text TEXT NOT NULL,
+        provider TEXT NOT NULL DEFAULT 'editorial_engine',
+        status TEXT NOT NULL DEFAULT 'published',
+        views INTEGER NOT NULL DEFAULT 0,
+        published_at TEXT NOT NULL DEFAULT (datetime('now'))
+      );
 
-    CREATE TABLE IF NOT EXISTS keyword_queue (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      keyword TEXT NOT NULL,
-      category TEXT NOT NULL,
-      subcategory TEXT NOT NULL DEFAULT '',
-      target_slug TEXT NOT NULL UNIQUE,
-      priority INTEGER NOT NULL DEFAULT 50,
-      status TEXT NOT NULL DEFAULT 'pending',
-      created_at TEXT NOT NULL DEFAULT (datetime('now')),
-      processed_at TEXT
-    );
+      CREATE INDEX IF NOT EXISTS idx_gen_articles_cat ON generated_articles(category, status);
+      CREATE INDEX IF NOT EXISTS idx_gen_articles_norm ON generated_articles(normalized_text);
 
-    CREATE INDEX IF NOT EXISTS idx_kw_status_prio ON keyword_queue(status, priority DESC);
+      CREATE TABLE IF NOT EXISTS keyword_queue (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        keyword TEXT NOT NULL,
+        category TEXT NOT NULL,
+        subcategory TEXT NOT NULL DEFAULT '',
+        target_slug TEXT NOT NULL UNIQUE,
+        priority INTEGER NOT NULL DEFAULT 50,
+        status TEXT NOT NULL DEFAULT 'pending',
+        created_at TEXT NOT NULL DEFAULT (datetime('now')),
+        processed_at TEXT
+      );
 
-    CREATE TABLE IF NOT EXISTS automation_runs (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      run_type TEXT NOT NULL,
-      provider TEXT NOT NULL,
-      status TEXT NOT NULL,
-      items_generated INTEGER NOT NULL DEFAULT 0,
-      summary TEXT NOT NULL,
-      created_at TEXT NOT NULL DEFAULT (datetime('now'))
-    );
+      CREATE INDEX IF NOT EXISTS idx_kw_status_prio ON keyword_queue(status, priority DESC);
 
-    CREATE TABLE IF NOT EXISTS push_subscriptions (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      platform TEXT NOT NULL,
-      token TEXT NOT NULL UNIQUE,
-      sign_slug TEXT NOT NULL,
-      notify_hour INTEGER NOT NULL DEFAULT 8,
-      created_at TEXT NOT NULL DEFAULT (datetime('now'))
-    );
-  `);
+      CREATE TABLE IF NOT EXISTS automation_runs (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        run_type TEXT NOT NULL,
+        provider TEXT NOT NULL,
+        status TEXT NOT NULL,
+        items_generated INTEGER NOT NULL DEFAULT 0,
+        summary TEXT NOT NULL,
+        created_at TEXT NOT NULL DEFAULT (datetime('now'))
+      );
+
+      CREATE TABLE IF NOT EXISTS push_subscriptions (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        platform TEXT NOT NULL,
+        token TEXT NOT NULL UNIQUE,
+        sign_slug TEXT NOT NULL,
+        notify_hour INTEGER NOT NULL DEFAULT 8,
+        created_at TEXT NOT NULL DEFAULT (datetime('now'))
+      );
+    `);
+  };
+
+  for (let attempt = 0; attempt < 6; attempt++) {
+    try {
+      initSchema();
+      break;
+    } catch (err) {
+      const code = (err as { code?: string; errcode?: number })?.errcode;
+      if (attempt === 5 || (code !== 5 && code !== 6)) {
+        throw err;
+      }
+      const until = Date.now() + 80 * (attempt + 1);
+      while (Date.now() < until) {
+        // brief synchronous backoff for Windows multi-worker Next.js build
+      }
+    }
+  }
 
   globalThis.__falakDb = db;
 

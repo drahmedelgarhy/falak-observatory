@@ -51,6 +51,10 @@ next-env.d.ts
 /android/capacitor-cordova-android-plugins/build/
 /releases/
 /.agents/
+/.firebase/
+*.jks
+*.keystore
+/android/key.properties
 skills-lock.json
 
 

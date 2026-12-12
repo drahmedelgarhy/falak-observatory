@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   title: `أشهر علماء وخبراء الأبراج العرب والعالميين | ${BRAND_NAME_AR}`,
   description: `موسوعة ${BRAND_DOMAIN} التعريفية والثقافية لأشهر خبراء وعلماء الأبراج: ماغي فرح، كارمن شماس، جاكلين عقيقي، نجلاء قباني، عبير فؤاد، هالة عمر، سوزان ميلر، ود. سمير طنب — تحليل لمنهجهم وأسلوبهم بدون تنبؤات مستقبلية.`,
   alternates: {
-    canonical: `${SITE_URL}/astrologers`,
+    canonical: `${SITE_URL}/astrologers/`,
   },
   openGraph: {
     images: [{ url: ARTICLE_IMAGE_LIBRARY.dailyHoroscopeCover, width: 1200, height: 675 }],
@@ -23,7 +23,7 @@ export default function AstrologersHubPage() {
       {
         "@type": "CollectionPage",
         name: `أشهر علماء وخبراء الأبراج — ${BRAND_NAME_AR} (${BRAND_DOMAIN})`,
-        url: `${SITE_URL}/astrologers`,
+        url: `${SITE_URL}/astrologers/`,
         inLanguage: "ar",
         description:
           "موسوعة ثقافية تعريفية بأشهر خبراء وعلماء الأبراج العرب والعالميين ومنهجهم التحريري.",
@@ -31,8 +31,8 @@ export default function AstrologersHubPage() {
       {
         "@type": "BreadcrumbList",
         itemListElement: [
-          { "@type": "ListItem", position: 1, name: "الرئيسية", item: SITE_URL },
-          { "@type": "ListItem", position: 2, name: "علماء الأبراج", item: `${SITE_URL}/astrologers` },
+          { "@type": "ListItem", position: 1, name: "الرئيسية", item: `${SITE_URL}/` },
+          { "@type": "ListItem", position: 2, name: "علماء الأبراج", item: `${SITE_URL}/astrologers/` },
         ],
       },
     ],

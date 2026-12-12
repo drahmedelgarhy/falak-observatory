@@ -23,7 +23,7 @@ export async function generateMetadata({
     title: `${member.displayName} (@${member.username}) — مجتمع ${BRAND_NAME_AR}`,
     description: member.bio,
     alternates: {
-      canonical: `${SITE_URL}/community/member/${member.username}`,
+      canonical: `${SITE_URL}/community/member/${member.username}/`,
     },
   };
 }
@@ -45,7 +45,7 @@ export default async function MemberProfilePage({
       name: member.displayName,
       alternateName: `@${member.username}`,
       description: member.bio,
-      url: `${SITE_URL}/community/member/${member.username}`,
+      url: `${SITE_URL}/community/member/${member.username}/`,
     },
   };
 

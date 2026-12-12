@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   description:
     "صوّر فنجان قهوتك لتحليل الرموز عبر الرؤية الحاسوبية أو اختر رموز القاع والوسط والحافة وتصفّح موسوعة رموز الفنجان التراثية.",
   alternates: {
-    canonical: `${SITE_URL}/coffee-reading`,
+    canonical: `${SITE_URL}/coffee-reading/`,
   },
 };
 
@@ -25,7 +25,7 @@ export default function CoffeeReadingHubPage() {
       {
         "@type": "CollectionPage",
         name: `استوديو قراءة الفنجان ورموز الفنجان — ${BRAND_NAME_AR} (${BRAND_DOMAIN})`,
-        url: `${SITE_URL}/coffee-reading`,
+        url: `${SITE_URL}/coffee-reading/`,
         inLanguage: "ar",
         description:
           "استوديو قراءة الفنجان الترفيهي وموسوعة رموز الفنجان التراثية باللغة العربية.",
@@ -33,8 +33,8 @@ export default function CoffeeReadingHubPage() {
       {
         "@type": "BreadcrumbList",
         itemListElement: [
-          { "@type": "ListItem", position: 1, name: "الرئيسية", item: SITE_URL },
-          { "@type": "ListItem", position: 2, name: "قراءة الفنجان", item: `${SITE_URL}/coffee-reading` },
+          { "@type": "ListItem", position: 1, name: "الرئيسية", item: `${SITE_URL}/` },
+          { "@type": "ListItem", position: 2, name: "قراءة الفنجان", item: `${SITE_URL}/coffee-reading/` },
         ],
       },
     ],

@@ -46,12 +46,12 @@ export default function HomePage() {
     "@context": "https://schema.org",
     "@type": "ItemList",
     name: `الأبراج اليومية الاثنا عشر — ${BRAND_NAME_AR}`,
-    url: SITE_URL,
+    url: `${SITE_URL}/`,
     itemListElement: ZODIAC_SIGNS.map((sign, idx) => ({
       "@type": "ListItem",
       position: idx + 1,
       name: `${sign.fullNameAr} — حظك اليوم وصفاته`,
-      url: `${SITE_URL}/horoscope/${sign.slug}`,
+      url: `${SITE_URL}/horoscope/${sign.slug}/`,
     })),
   };
 

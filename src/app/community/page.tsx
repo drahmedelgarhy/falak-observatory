@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   description:
     "تصفح أحدث المنشورات والصور والريلز وشارك يومياتك وأصدقاءك على منصة أبراج.",
   alternates: {
-    canonical: `${SITE_URL}/community`,
+    canonical: `${SITE_URL}/community/`,
   },
 };
 
@@ -19,7 +19,7 @@ export default function CommunityPage() {
       {
         "@type": "CollectionPage",
         name: `مجتمع ${BRAND_NAME_AR} (${BRAND_DOMAIN})`,
-        url: `${SITE_URL}/community`,
+        url: `${SITE_URL}/community/`,
         inLanguage: "ar",
         description:
           "مساحة اجتماعية هادئة للمنشورات والصور والريلز والأصدقاء على منصة أبراج.",
@@ -27,8 +27,8 @@ export default function CommunityPage() {
       {
         "@type": "BreadcrumbList",
         itemListElement: [
-          { "@type": "ListItem", position: 1, name: "الرئيسية", item: SITE_URL },
-          { "@type": "ListItem", position: 2, name: "مجتمع أبراج", item: `${SITE_URL}/community` },
+          { "@type": "ListItem", position: 1, name: "الرئيسية", item: `${SITE_URL}/` },
+          { "@type": "ListItem", position: 2, name: "مجتمع أبراج", item: `${SITE_URL}/community/` },
         ],
       },
     ],

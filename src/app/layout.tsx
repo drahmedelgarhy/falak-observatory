@@ -63,7 +63,7 @@ export const metadata: Metadata = {
     description: "حظك اليوم، مجتمع أبراج التفاعلي، خريطة الكواكب اللحظية، وتوافق الأبراج بلا تنبؤات مستقبلية.",
   },
   alternates: {
-    canonical: SITE_URL,
+    canonical: `${SITE_URL}/`,
   },
 };
 
@@ -89,32 +89,32 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     {
       name: "حظك اليوم والأبراج اليومية",
       description: "توقعات حظك اليوم والأبراج الـ 12 محدثة يومياً الساعة 10 مساءً بنصائح عملية في العمل والعاطفة والمال.",
-      url: `${SITE_URL}/daily-horoscopes`,
+      url: `${SITE_URL}/daily-horoscopes/`,
     },
     {
       name: "توافق الأبراج في الحب والزواج",
       description: "اختبر نسبة التوافق بين أي برجين واستعرض مصفوفة التوافق الكاملة (144 ثنائياً) في الحب والزواج والعمل.",
-      url: `${SITE_URL}/compatibility`,
+      url: `${SITE_URL}/compatibility/`,
     },
     {
       name: "مجتمع أبراج والريلز",
       description: "شارك منشوراتك وصورك، أضف أصدقاءك، وتابع أحدث مقاطع الريلز والمناقشات في مجتمع أبراج.",
-      url: `${SITE_URL}/community`,
+      url: `${SITE_URL}/community/`,
     },
     {
       name: "موسوعة تفسير الأحلام الكبرى",
       description: "ابحث في أشهر رموز الأحلام التراثية والنفسية حسب ابن سيرين والنابلسي مع شرح واضح ومنظم.",
-      url: `${SITE_URL}/dreams`,
+      url: `${SITE_URL}/dreams/`,
     },
     {
       name: "استوديو قراءة الفنجان والفراسة",
       description: "اكتشف دلالات رموز فنجان القهوة التراثية واستوديوهات تحليل ملامح الوجه وكف اليد الترفيهية.",
-      url: `${SITE_URL}/coffee-reading`,
+      url: `${SITE_URL}/coffee-reading/`,
     },
     {
       name: "علماء الأبراج والمجلة اليومية",
       description: "تغطية ثقافية لأشهر علماء وخبراء الأبراج العرب والعالميين ومقالات متجددة يومياً في أسرار الشخصيات.",
-      url: `${SITE_URL}/astrologers`,
+      url: `${SITE_URL}/astrologers/`,
     },
   ];
 
@@ -140,14 +140,14 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         "@id": `${SITE_URL}/#website`,
         name: BRAND_NAME_AR,
         alternateName: `أبراج — ${BRAND_DOMAIN}`,
-        url: SITE_URL,
+        url: `${SITE_URL}/`,
         inLanguage: "ar",
         publisher: { "@id": `${SITE_URL}/#organization` },
         potentialAction: {
           "@type": "SearchAction",
           target: {
             "@type": "EntryPoint",
-            urlTemplate: `${SITE_URL}/articles?q={search_term_string}`,
+            urlTemplate: `${SITE_URL}/articles/?q={search_term_string}`,
           },
           "query-input": "required name=search_term_string",
         },
