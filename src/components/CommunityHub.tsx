@@ -53,6 +53,7 @@ import { useAbragAuth } from "./AuthProvider";
 import { ZODIAC_SIGNS, getSignBySlug } from "@/data/zodiac";
 import { getCompatibilityReport } from "@/data/compatibility";
 import { ResolvedImage, ResolvedVideo } from "./ResolvedMedia";
+import { VerifiedBadge } from "./VerifiedBadge";
 import { BRAND_DOMAIN } from "@/lib/abrag-config";
 
 function formatRelativeArabic(iso: string): string {
@@ -308,9 +309,19 @@ export function CommunityHub() {
             >
               <span className={`community-story-ring${m.isAdmin ? " is-admin" : ""}`}>
                 <ResolvedImage src={m.avatarUrl} alt={m.displayName} className="community-story-avatar" />
-                {m.isAdmin && (
-                  <span className="community-story-crown" title="حساب إدارة أبراج الموثّق">
-                    <Crown size={10} />
+                {(m.verified || m.isAdmin) && (
+                  <span
+                    style={{
+                      position: "absolute",
+                      bottom: "-2px",
+                      insetInlineEnd: "-2px",
+                      background: "var(--bg-surface)",
+                      borderRadius: "50%",
+                      padding: "1px",
+                      display: "inline-flex",
+                    }}
+                  >
+                    <VerifiedBadge size={16} />
                   </span>
                 )}
               </span>
@@ -434,7 +445,7 @@ export function CommunityHub() {
                 <div>
                   <strong style={{ fontSize: "0.95rem", display: "inline-flex", alignItems: "center", gap: "0.35rem" }}>
                     {member ? member.displayName : "شارك مجتمع أبراج منشورك اليوم"}
-                    {isAdmin && <CheckCircle2 size={14} style={{ color: "var(--gold)" }} />}
+                    {isAdmin && <VerifiedBadge size={16} />}
                   </strong>
                   <div style={{ fontSize: "0.74rem", color: "var(--ink-muted)" }}>
                     {isAdmin
@@ -722,11 +733,7 @@ export function CommunityHub() {
                       <div>
                         <div style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem", flexWrap: "wrap" }}>
                           <strong style={{ fontSize: "0.94rem", color: "var(--ink-primary)" }}>{post.authorName}</strong>
-                          {post.authorIsAdmin && (
-                            <span className="tag-pill tag-pill-gold" style={{ fontSize: "0.66rem", padding: "0.1rem 0.45rem" }}>
-                              <Crown size={10} /> الإدارة
-                            </span>
-                          )}
+                          {post.authorIsAdmin && <VerifiedBadge size={16} />}
                         </div>
                         <div style={{ fontSize: "0.74rem", color: "var(--ink-muted)", display: "flex", gap: "0.45rem", flexWrap: "wrap" }}>
                           <span dir="ltr">@{post.authorUsername}</span>
@@ -888,7 +895,7 @@ export function CommunityHub() {
                               <Link href={getCommunityMemberHref(c.authorUsername)} style={{ fontWeight: 700, fontSize: "0.8rem", color: "var(--ink-primary)" }}>
                                 {c.authorName}
                               </Link>
-                              {c.authorIsAdmin && <Crown size={11} style={{ color: "var(--gold)" }} />}
+                              {c.authorIsAdmin && <VerifiedBadge size={14} />}
                               <span style={{ fontSize: "0.68rem", color: "var(--ink-muted)" }}>
                                 {formatRelativeArabic(c.createdAt)}
                               </span>

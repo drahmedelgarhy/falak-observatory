@@ -50,6 +50,7 @@ import { useAbragAuth } from "./AuthProvider";
 import { ZODIAC_SIGNS, getSignBySlug } from "@/data/zodiac";
 import { getCompatibilityReport } from "@/data/compatibility";
 import { ResolvedImage, ResolvedVideo } from "./ResolvedMedia";
+import { VerifiedBadge } from "./VerifiedBadge";
 import {
   JournalEntry,
   SavedBookmark,
@@ -309,11 +310,7 @@ export function InstagramProfileView({ targetUsername }: InstagramProfileViewPro
               <h1 className="font-serif" style={{ fontSize: "clamp(1.45rem, 2.6vw, 1.95rem)", margin: 0 }}>
                 {profileMember.displayName}
               </h1>
-              {profileMember.isAdmin && (
-                <span className="tag-pill tag-pill-gold" style={{ fontSize: "0.72rem" }}>
-                  <CheckCircle2 size={12} /> حساب الإدارة الموثّق
-                </span>
-              )}
+              {(profileMember.verified || profileMember.isAdmin) && <VerifiedBadge size={22} />}
             </div>
 
             <div className="ig-action-buttons">

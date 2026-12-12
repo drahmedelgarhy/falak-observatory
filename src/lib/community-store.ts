@@ -38,6 +38,10 @@ function emitCommunityUpdate() {
   }
 }
 
+function cleanLegacyDisplayName(name: string): string {
+  return name.replace(/\s*[—-]\s*مؤسس أبراج\s*/g, "").trim();
+}
+
 export function loadMembers(): CommunityMember[] {
   if (typeof window === "undefined") return SEED_MEMBERS;
   try {
@@ -45,10 +49,16 @@ export function loadMembers(): CommunityMember[] {
     if (!raw) return SEED_MEMBERS;
     const parsed = JSON.parse(raw) as CommunityMember[];
     if (!Array.isArray(parsed) || parsed.length === 0) return SEED_MEMBERS;
-    // Merge any missing seed members while preserving updates
+    // Merge any missing seed members while preserving updates & removing legacy founder subtitle
     const map = new Map<string, CommunityMember>();
     for (const s of SEED_MEMBERS) map.set(s.username.toLowerCase(), s);
-    for (const m of parsed) map.set(m.username.toLowerCase(), m);
+    for (const m of parsed) {
+      const cleanedName = cleanLegacyDisplayName(m.displayName || "");
+      const cleanedBio = m.bio?.startsWith("مؤسس منصة أبراج")
+        ? "أشارككم يومياً ريلز فلكية مميزة، خواطر عن الأبراج، ونصائح طاقة عملية ✨"
+        : m.bio;
+      map.set(m.username.toLowerCase(), { ...m, displayName: cleanedName, bio: cleanedBio });
+    }
     return Array.from(map.values());
   } catch {
     return SEED_MEMBERS;
@@ -74,7 +84,16 @@ export function loadPosts(): CommunityPost[] {
     if (!Array.isArray(parsed) || parsed.length === 0) return SEED_POSTS;
     const map = new Map<string, CommunityPost>();
     for (const s of SEED_POSTS) map.set(s.id, s);
-    for (const p of parsed) map.set(p.id, p);
+    for (const p of parsed) {
+      map.set(p.id, {
+        ...p,
+        authorName: cleanLegacyDisplayName(p.authorName || ""),
+        comments: (p.comments || []).map((c) => ({
+          ...c,
+          authorName: cleanLegacyDisplayName(c.authorName || ""),
+        })),
+      });
+    }
     return Array.from(map.values()).sort(
       (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
     );
@@ -200,6 +219,7 @@ export async function ensureMemberProfile(params: {
     const updated: CommunityMember = {
       ...existing,
       uid: params.uid,
+      displayName: cleanLegacyDisplayName(existing.displayName),
       isAdmin,
       verified: isAdmin || existing.verified,
     };
@@ -212,11 +232,11 @@ export async function ensureMemberProfile(params: {
   const created: CommunityMember = {
     uid: params.uid,
     username,
-    displayName: params.displayName || (isAdmin ? "أحمد الجارحي — مؤسس أبراج" : "عضو أبراج"),
+    displayName: cleanLegacyDisplayName(params.displayName) || (isAdmin ? "أحمد الجارحي" : "عضو أبراج"),
     email: params.email,
     avatarUrl: params.avatarUrl || `/images/zodiac/${params.signSlug || "leo"}.webp`,
     bio: isAdmin
-      ? "مؤسس منصة أبراج (abrag.net) ✨ ريلز فلكية حصرية ونصائح يومية بلا تنبؤات مستقبلية."
+      ? "أشارككم يومياً ريلز فلكية مميزة، خواطر عن الأبراج، ونصائح طاقة عملية ✨"
       : "عضو في مجتمع أبراج التفاعلي ✨ أشارك خواطر الأبراج وصور يومي.",
     signSlug: params.signSlug || "leo",
     risingSignSlug: "libra",

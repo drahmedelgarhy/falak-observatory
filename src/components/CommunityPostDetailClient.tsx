@@ -15,6 +15,7 @@ import {
 import { useAbragAuth } from "./AuthProvider";
 import { getSignBySlug } from "@/data/zodiac";
 import { ResolvedImage, ResolvedVideo } from "./ResolvedMedia";
+import { VerifiedBadge } from "./VerifiedBadge";
 import { BRAND_DOMAIN } from "@/lib/abrag-config";
 
 export function CommunityPostDetailClient({ initialPost }: { initialPost: CommunityPost }) {
@@ -56,11 +57,7 @@ export function CommunityPostDetailClient({ initialPost }: { initialPost: Commun
             <div>
               <div style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}>
                 <strong style={{ fontSize: "1rem" }}>{post.authorName}</strong>
-                {post.authorIsAdmin && (
-                  <span className="tag-pill tag-pill-gold" style={{ fontSize: "0.68rem" }}>
-                    <Crown size={11} /> الإدارة
-                  </span>
-                )}
+                {post.authorIsAdmin && <VerifiedBadge size={17} />}
               </div>
               <div style={{ fontSize: "0.78rem", color: "var(--ink-muted)" }}>
                 <span dir="ltr">@{post.authorUsername}</span> · {sign?.symbol} {sign?.fullNameAr} ·{" "}

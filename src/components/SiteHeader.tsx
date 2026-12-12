@@ -37,6 +37,7 @@ import { COFFEE_SYMBOLS } from "@/data/coffee-symbols";
 import { EDITORIAL_ARTICLES } from "@/data/articles";
 import { FAMOUS_ASTROLOGERS } from "@/data/astrologers";
 import { ResolvedImage } from "./ResolvedMedia";
+import { VerifiedBadge } from "./VerifiedBadge";
 
 interface SiteHeaderProps {
   lunar: LunarTelemetry;
@@ -496,7 +497,7 @@ export function SiteHeader({
                     className="account-chip-avatar"
                   />
                   <span className="account-chip-name">{user.displayName.split(" ")[0]}</span>
-                  {isAdmin && <Crown size={12} style={{ color: "var(--gold)", flexShrink: 0 }} />}
+                  {isAdmin && <VerifiedBadge size={15} />}
                 </button>
               ) : (
                 <button
