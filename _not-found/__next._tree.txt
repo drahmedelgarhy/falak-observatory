@@ -1,6 +1,6 @@
-:HL["/falak-observatory/_next/static/chunks/3xtez_e4yr5zl.css","style"]
+:HL["/falak-observatory/_next/static/chunks/1tt9dzvbpfiwt.css","style"]
 :HL["/falak-observatory/images/abrag-emblem-3d-glass.webp","image"]
 :HL["/falak-observatory/images/abrag-wordmark-3d-glass.webp","image"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"/_not-found","h":64,"c":"$Q2"}]]
-0:{"b":"qeD7FQ7HOIAo_G6nbzBiN","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
+0:{"b":"ka_L10Mof6JyMZTeRsZsJ","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
