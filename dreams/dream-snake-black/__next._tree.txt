@@ -1,4 +1,4 @@
-:HL["/falak-observatory/_next/static/chunks/3ni746pxyr1-t.css","style"]
+:HL["/falak-observatory/_next/static/chunks/2iyqypqfgizer.css","style"]
 :HL["/falak-observatory/_next/static/media/1dd910b1dd15841f-s.p.2cslzs_83-cos.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/falak-observatory/_next/static/media/25749dd09fc345e8-s.p.0ji0xjltb6ro5.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/falak-observatory/_next/static/media/33937fdcfd95f425-s.p.24y4-vc3jpn8m.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
@@ -13,4 +13,4 @@
 3:[["children",{"s":"__PAGE__","h":160}]]
 2:[["children",{"s":{"n":"slug","t":"d","k":"dream-snake-black","s":[]},"h":96,"c":"$Q3"}]]
 1:[["children",{"s":"dreams","h":64,"c":"$Q2"}]]
-0:{"b":"iNGhc3XAgQjSvOmtwc5_u","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
+0:{"b":"WKrzxk_pFffO3OJqzUtj8","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
