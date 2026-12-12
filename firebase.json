@@ -1,4 +1,20 @@
 {
+  "auth": {
+    "providers": {
+      "anonymous": false,
+      "emailPassword": true,
+      "googleSignIn": {
+        "oAuthBrandDisplayName": "Abrag",
+        "supportEmail": "ahmed.elgarhy10@gmail.com",
+        "authorizedRedirectUris": [
+          "https://abrag-70837.firebaseapp.com/__/auth/handler",
+          "https://drahmedelgarhy.github.io",
+          "https://abrag.net",
+          "http://localhost"
+        ]
+      }
+    }
+  },
   "firestore": {
     "rules": "firestore.rules",
     "indexes": "firestore.indexes.json"

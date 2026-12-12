@@ -18,26 +18,30 @@ export interface AbragFirebaseConfig {
   storageBucket: string;
   messagingSenderId: string;
   appId: string;
+  measurementId?: string;
 }
+
+/**
+ * Official Web App SDK configuration for Firebase project `abrag-70837`
+ * (App ID: 1:413852969391:web:40561f216a28a52a51e75a).
+ * Note: Firebase Web client configs are public by design; security is enforced by
+ * Firebase Auth Authorized Domains, Firestore Security Rules, and Storage Rules.
+ */
+const DEFAULT_ABRAG_FIREBASE_CONFIG: AbragFirebaseConfig = {
+  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY || "AIzaSyCkkdy2Zo3dGpxkq1-GHxU1cMpyaNdSGBw",
+  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN || "abrag-70837.firebaseapp.com",
+  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || "abrag-70837",
+  storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET || "abrag-70837.firebasestorage.app",
+  messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID || "413852969391",
+  appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID || "1:413852969391:web:40561f216a28a52a51e75a",
+  measurementId: process.env.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID || "G-D1ESRTYLVF",
+};
 
 export function isOwnerAdminEmail(email?: string | null): boolean {
   return Boolean(email && email.trim().toLowerCase() === ADMIN_EMAIL);
 }
 
 export function getFirebaseConfig(): AbragFirebaseConfig | null {
-  const envCfg: AbragFirebaseConfig = {
-    apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY || "",
-    authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN || "abrag.firebaseapp.com",
-    projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || "abrag",
-    storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET || "abrag.firebasestorage.app",
-    messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID || "",
-    appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID || "",
-  };
-
-  if (envCfg.apiKey && envCfg.projectId && envCfg.appId) {
-    return envCfg;
-  }
-
   if (typeof window !== "undefined") {
     try {
       const raw = localStorage.getItem(FIREBASE_RUNTIME_CONFIG_KEY);
@@ -51,12 +55,21 @@ export function getFirebaseConfig(): AbragFirebaseConfig | null {
             storageBucket: (parsed.storageBucket || `${parsed.projectId}.firebasestorage.app`).trim(),
             messagingSenderId: (parsed.messagingSenderId || "").trim(),
             appId: parsed.appId.trim(),
+            measurementId: parsed.measurementId?.trim(),
           };
         }
       }
     } catch {
       // ignore invalid stored config
     }
+  }
+
+  if (
+    DEFAULT_ABRAG_FIREBASE_CONFIG.apiKey &&
+    DEFAULT_ABRAG_FIREBASE_CONFIG.projectId &&
+    DEFAULT_ABRAG_FIREBASE_CONFIG.appId
+  ) {
+    return DEFAULT_ABRAG_FIREBASE_CONFIG;
   }
 
   return null;

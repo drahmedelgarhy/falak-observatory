@@ -160,14 +160,63 @@ export function toggleSavePostId(postId: string): boolean {
   return !exists;
 }
 
-/** Pulls latest posts & users from Firestore if Firebase 'abrag' is configured */
+/** Strips undefined values so Cloud Firestore setDoc never rejects optional fields */
+function stripUndefined<T extends Record<string, unknown>>(obj: T): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(obj)) {
+    if (v !== undefined) out[k] = v;
+  }
+  return out;
+}
+
+/** Splits user profile cleanly: private `users/{uid}` (with email) vs public `users_public/{uid}` (ZERO PII) */
+async function persistUserToFirestore(member: CommunityMember): Promise<void> {
+  const fb = getFirebaseServices();
+  if (!fb) return;
+  const publicDoc = stripUndefined({
+    uid: member.uid,
+    username: member.username,
+    displayName: member.displayName,
+    avatarUrl: member.avatarUrl,
+    bio: member.bio || "",
+    signSlug: member.signSlug,
+    risingSignSlug: member.risingSignSlug,
+    isAdmin: member.isAdmin,
+    verified: member.verified,
+    joinedAt: member.joinedAt,
+    friends: member.friends || [],
+  });
+  const privateDoc = stripUndefined({
+    ...publicDoc,
+    email: member.email,
+  });
+  try {
+    await Promise.all([
+      setDoc(doc(fb.db, "users", member.uid), privateDoc, { merge: true }),
+      setDoc(doc(fb.db, "users_public", member.uid), publicDoc, { merge: true }),
+    ]);
+  } catch {
+    // Fallback cleanly if offline or rules pending
+  }
+}
+
+/** Pulls latest posts & public profiles from Cloud Firestore (abrag-70837) */
 export async function syncFromFirestore(): Promise<void> {
   const fb = getFirebaseServices();
   if (!fb) return;
   try {
     const postsSnap = await getDocs(query(collection(fb.db, "posts"), orderBy("createdAt", "desc")));
     if (!postsSnap.empty) {
-      const remotePosts = postsSnap.docs.map((d) => d.data() as CommunityPost);
+      const remotePosts = postsSnap.docs.map((d) => {
+        const raw = d.data() as Partial<CommunityPost>;
+        return {
+          ...raw,
+          authorEmail: raw.authorEmail || "",
+          comments: Array.isArray(raw.comments) ? raw.comments : [],
+          likedBy: Array.isArray(raw.likedBy) ? raw.likedBy : [],
+          tags: Array.isArray(raw.tags) ? raw.tags : ["مجتمع_أبراج"],
+        } as CommunityPost;
+      });
       const local = loadPosts();
       const map = new Map<string, CommunityPost>();
       for (const p of local) map.set(p.id, p);
@@ -179,13 +228,26 @@ export async function syncFromFirestore(): Promise<void> {
       );
     }
 
-    const usersSnap = await getDocs(collection(fb.db, "users"));
+    const usersSnap = await getDocs(collection(fb.db, "users_public"));
     if (!usersSnap.empty) {
-      const remoteUsers = usersSnap.docs.map((d) => d.data() as CommunityMember);
+      const remoteUsers = usersSnap.docs.map((d) => {
+        const raw = d.data() as Partial<CommunityMember>;
+        return {
+          ...raw,
+          email: raw.email || "",
+          friends: Array.isArray(raw.friends) ? raw.friends : [],
+        } as CommunityMember;
+      });
       const localMembers = loadMembers();
       const map = new Map<string, CommunityMember>();
       for (const m of localMembers) map.set(m.username.toLowerCase(), m);
-      for (const m of remoteUsers) map.set(m.username.toLowerCase(), m);
+      for (const m of remoteUsers) {
+        const prev = map.get((m.username || "").toLowerCase());
+        map.set((m.username || "").toLowerCase(), {
+          ...m,
+          email: prev?.email || m.email || "",
+        });
+      }
       saveMembers(Array.from(map.values()));
     }
   } catch {
@@ -241,15 +303,7 @@ export async function ensureMemberProfile(params: {
     };
     const nextList = members.map((m) => (m.username === existing.username ? updated : m));
     saveMembers(nextList);
-
-    const fb = getFirebaseServices();
-    if (fb) {
-      try {
-        await setDoc(doc(fb.db, "users", updated.uid), updated, { merge: true });
-      } catch {
-        // ignore if offline
-      }
-    }
+    await persistUserToFirestore(updated);
     return updated;
   }
 
@@ -272,15 +326,7 @@ export async function ensureMemberProfile(params: {
   };
 
   saveMembers([created, ...members]);
-
-  const fb = getFirebaseServices();
-  if (fb) {
-    try {
-      await setDoc(doc(fb.db, "users", created.uid), created, { merge: true });
-    } catch {
-      // ignore if offline or rules pending
-    }
-  }
+  await persistUserToFirestore(created);
   return created;
 }
 
@@ -311,15 +357,7 @@ export async function updateMemberProfileDetails(
       : p
   );
   savePosts(nextPosts);
-
-  const fb = getFirebaseServices();
-  if (fb) {
-    try {
-      await setDoc(doc(fb.db, "users", updated.uid), updated, { merge: true });
-    } catch {
-      // ignore
-    }
-  }
+  await persistUserToFirestore(updated);
   return updated;
 }
 
@@ -418,9 +456,9 @@ export async function createCommunityPost(params: {
 }): Promise<CommunityPost> {
   const isAdmin = isOwnerAdminEmail(params.author.email);
 
-  // STRICT ROLE ENFORCEMENT: Only ahmed.elgarhy10@gmail.com can publish YouTube Reels or Direct Videos
+  // STRICT ROLE ENFORCEMENT: Only owner admin can publish YouTube Reels or Direct Videos
   if ((params.mediaType === "reel_youtube" || params.mediaType === "reel_video") && !isAdmin) {
-    throw new Error("نشر الفيديوهات والريلز متاح حصرياً لحساب إدارة أبراج (ahmed.elgarhy10@gmail.com).");
+    throw new Error("نشر الفيديوهات والريلز متاح حصرياً لحساب الإدارة المعتمد.");
   }
 
   let imageUrl: string | undefined;
@@ -485,7 +523,9 @@ export async function createCommunityPost(params: {
   const fb = getFirebaseServices();
   if (fb) {
     try {
-      await setDoc(doc(fb.db, "posts", post.id), post);
+      const { authorEmail: _omitPii, ...publicPost } = post;
+      void _omitPii;
+      await setDoc(doc(fb.db, "posts", post.id), stripUndefined(publicPost as Record<string, unknown>));
     } catch {
       // keep local copy smoothly
     }

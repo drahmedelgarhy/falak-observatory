@@ -1,87 +1,342 @@
 rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model — Abrag (abrag-70837)
+// ===============================================================
+//
+// Collection: users/{uid}  [PRIVATE - contains PII (email)]
+//   - uid: string (required, immutable, matches doc ID & auth.uid)
+//   - username: string (required, 2..40 chars)
+//   - displayName: string (required, 1..80 chars)
+//   - email: string (required, valid email, max 160 chars)
+//   - avatarUrl: string (required, max 2000 chars)
+//   - bio: string (optional, max 400 chars)
+//   - signSlug: string (required, 2..20 chars)
+//   - risingSignSlug: string (required, 2..20 chars)
+//   - isAdmin: bool (required, immutable for non-admins, false for non-admins)
+//   - verified: bool (required, immutable for non-admins, false for non-admins)
+//   - joinedAt: string (required, immutable, ISO date string)
+//   - friends: list<string> (required, max 500 entries)
+//
+// Collection: users_public/{uid}  [PUBLIC - ZERO PII, no email]
+//   - uid: string (required, immutable, matches doc ID & auth.uid)
+//   - username: string (required, 2..40 chars)
+//   - displayName: string (required, 1..80 chars)
+//   - avatarUrl: string (required, max 2000 chars)
+//   - bio: string (optional, max 400 chars)
+//   - signSlug: string (required, 2..20 chars)
+//   - risingSignSlug: string (required, 2..20 chars)
+//   - isAdmin: bool (required, immutable for non-admins, false for non-admins)
+//   - verified: bool (required, immutable for non-admins, false for non-admins)
+//   - joinedAt: string (required, immutable, ISO date string)
+//   - friends: list<string> (required, max 500 entries)
+//
+// Collection: posts/{postId}  [PUBLIC - ZERO PII, no authorEmail]
+//   - id: string (required, immutable, max 80 chars)
+//   - slug: string (required, immutable, max 120 chars)
+//   - authorUid: string (required, immutable, matches auth.uid on create)
+//   - authorUsername: string (required, 2..40 chars)
+//   - authorName: string (required, 1..80 chars)
+//   - authorAvatar: string (required, max 2000 chars)
+//   - authorSignSlug: string (required, 2..20 chars)
+//   - authorIsAdmin: bool (required, immutable, only true if isOwnerAdmin())
+//   - titleAr: string (required, 1..160 chars)
+//   - caption: string (required, 1..2500 chars)
+//   - mediaType: string (required, 'text'|'photo' for members; +'reel_youtube'|'reel_video' for owner admin only)
+//   - imageUrl: string (optional, max 250000 chars for data URL or https URL)
+//   - youtubeId: string (optional, admin-only, max 30 chars)
+//   - youtubeUrl: string (optional, admin-only, max 300 chars)
+//   - videoUrl: string (optional, admin-only, max 2000 chars)
+//   - signSlug: string (required, 2..20 chars)
+//   - tags: list<string> (required, max 15 items)
+//   - likesCount: int (required, >= 0)
+//   - likedBy: list<string> (required, max 5000 items)
+//   - comments: list<map> (required, max 200 items)
+//   - createdAt: string (required, immutable, ISO date string)
+//
+// Subcollection: posts/{postId}/comments/{commentId}  [PUBLIC - ZERO PII]
+//   - id: string (required, max 80 chars)
+//   - authorUid: string (required, immutable, matches auth.uid)
+//   - authorUsername: string (required, 2..40 chars)
+//   - authorName: string (required, 1..80 chars)
+//   - authorAvatar: string (required, max 2000 chars)
+//   - authorIsAdmin: bool (required, only true if isOwnerAdmin())
+//   - text: string (required, 1..1000 chars)
+//   - createdAt: string (required, immutable, ISO date string)
+//
+// Collection: friendRequests/{reqId}  [AUTHENTICATED PARTICIPANTS ONLY]
+//   - id, fromUid, toUid, fromUsername, toUsername, status, createdAt
+//
+// ===============================================================
+
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    function isSignedIn() {
+    // Default deny everything unless explicitly matched below
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---------------------------------------------------------------
+    // Helper Functions
+    // ---------------------------------------------------------------
+    function isAuthenticated() {
       return request.auth != null;
     }
 
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
     function isOwnerAdmin() {
-      return request.auth != null
+      return isAuthenticated()
         && request.auth.token.email != null
+        && request.auth.token.email_verified == true
         && request.auth.token.email.lower() == 'ahmed.elgarhy10@gmail.com';
     }
 
-    // Member Profiles (Public read for Google SEO & Community discovery; owner/admin write)
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isValidIsoDate(val) {
+      return val is string
+        && val.size() >= 19
+        && val.size() <= 40
+        && val.matches('^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}.*Z?$');
+    }
+
+    function isValidEmail(email) {
+      return email is string
+        && email.size() >= 5
+        && email.size() <= 160
+        && email.matches('^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$');
+    }
+
+    function isSafeMediaString(val, maxLen) {
+      return val is string
+        && val.size() > 0
+        && val.size() <= maxLen
+        && (
+          val.matches('^https://.*')
+          || val.matches('^/.*')
+          || val.matches('^data:image/.*')
+        );
+    }
+
+    // ---------------------------------------------------------------
+    // Domain Validators (Called in BOTH create and update)
+    // ---------------------------------------------------------------
+    function isValidPrivateUser(uid, data) {
+      return hasOnlyAllowedFields([
+          'uid', 'username', 'displayName', 'email', 'avatarUrl', 'bio',
+          'signSlug', 'risingSignSlug', 'isAdmin', 'verified', 'joinedAt', 'friends'
+        ])
+        && hasRequiredFields([
+          'uid', 'username', 'displayName', 'email', 'avatarUrl',
+          'signSlug', 'risingSignSlug', 'isAdmin', 'verified', 'joinedAt', 'friends'
+        ])
+        && data.uid == uid
+        && data.username is string && data.username.size() >= 2 && data.username.size() <= 40
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80
+        && isValidEmail(data.email)
+        && isSafeMediaString(data.avatarUrl, 250000)
+        && (!('bio' in data) || (data.bio is string && data.bio.size() <= 400))
+        && data.signSlug is string && data.signSlug.size() >= 2 && data.signSlug.size() <= 20
+        && data.risingSignSlug is string && data.risingSignSlug.size() >= 2 && data.risingSignSlug.size() <= 20
+        && data.isAdmin is bool
+        && data.verified is bool
+        && isValidIsoDate(data.joinedAt)
+        && data.friends is list && data.friends.size() <= 500
+        && (isOwnerAdmin() || (data.isAdmin == false && data.verified == false));
+    }
+
+    function isValidPublicUser(uid, data) {
+      return hasOnlyAllowedFields([
+          'uid', 'username', 'displayName', 'avatarUrl', 'bio',
+          'signSlug', 'risingSignSlug', 'isAdmin', 'verified', 'joinedAt', 'friends'
+        ])
+        && hasRequiredFields([
+          'uid', 'username', 'displayName', 'avatarUrl',
+          'signSlug', 'risingSignSlug', 'isAdmin', 'verified', 'joinedAt', 'friends'
+        ])
+        && !('email' in data)
+        && data.uid == uid
+        && data.username is string && data.username.size() >= 2 && data.username.size() <= 40
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80
+        && isSafeMediaString(data.avatarUrl, 250000)
+        && (!('bio' in data) || (data.bio is string && data.bio.size() <= 400))
+        && data.signSlug is string && data.signSlug.size() >= 2 && data.signSlug.size() <= 20
+        && data.risingSignSlug is string && data.risingSignSlug.size() >= 2 && data.risingSignSlug.size() <= 20
+        && data.isAdmin is bool
+        && data.verified is bool
+        && isValidIsoDate(data.joinedAt)
+        && data.friends is list && data.friends.size() <= 500
+        && (isOwnerAdmin() || (data.isAdmin == false && data.verified == false));
+    }
+
+    function isValidPost(data) {
+      return hasOnlyAllowedFields([
+          'id', 'slug', 'authorUid', 'authorUsername', 'authorName', 'authorAvatar',
+          'authorSignSlug', 'authorIsAdmin', 'titleAr', 'caption', 'mediaType',
+          'imageUrl', 'youtubeId', 'youtubeUrl', 'videoUrl',
+          'signSlug', 'tags', 'likesCount', 'likedBy', 'comments', 'createdAt'
+        ])
+        && hasRequiredFields([
+          'id', 'slug', 'authorUid', 'authorUsername', 'authorName', 'authorAvatar',
+          'authorSignSlug', 'authorIsAdmin', 'titleAr', 'caption', 'mediaType',
+          'signSlug', 'tags', 'likesCount', 'likedBy', 'comments', 'createdAt'
+        ])
+        && !('authorEmail' in data)
+        && data.id is string && data.id.size() >= 4 && data.id.size() <= 80
+        && data.slug is string && data.slug.size() >= 4 && data.slug.size() <= 120
+        && data.authorUid is string && data.authorUid.size() >= 2 && data.authorUid.size() <= 128
+        && data.authorUsername is string && data.authorUsername.size() >= 2 && data.authorUsername.size() <= 40
+        && data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 80
+        && isSafeMediaString(data.authorAvatar, 250000)
+        && data.authorSignSlug is string && data.authorSignSlug.size() >= 2 && data.authorSignSlug.size() <= 20
+        && data.authorIsAdmin is bool
+        && data.titleAr is string && data.titleAr.size() >= 1 && data.titleAr.size() <= 160
+        && data.caption is string && data.caption.size() >= 1 && data.caption.size() <= 2500
+        && data.signSlug is string && data.signSlug.size() >= 2 && data.signSlug.size() <= 20
+        && data.tags is list && data.tags.size() <= 15
+        && data.likesCount is int && data.likesCount >= 0
+        && data.likedBy is list && data.likedBy.size() <= 5000
+        && data.comments is list && data.comments.size() <= 200
+        && isValidIsoDate(data.createdAt)
+        && (!('imageUrl' in data) || isSafeMediaString(data.imageUrl, 500000))
+        && (
+          (isOwnerAdmin() && data.mediaType in ['text', 'photo', 'reel_youtube', 'reel_video']
+            && (!('youtubeId' in data) || (data.youtubeId is string && data.youtubeId.size() <= 30))
+            && (!('youtubeUrl' in data) || (data.youtubeUrl is string && data.youtubeUrl.size() <= 300))
+            && (!('videoUrl' in data) || (data.videoUrl is string && data.videoUrl.size() <= 2000))
+          )
+          || (
+            data.authorIsAdmin == false
+            && data.mediaType in ['text', 'photo']
+            && !('youtubeId' in data)
+            && !('youtubeUrl' in data)
+            && !('videoUrl' in data)
+          )
+        );
+    }
+
+    function isValidLikeToggle() {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likedBy', 'likesCount'])
+        && request.resource.data.likesCount is int
+        && request.resource.data.likesCount >= 0
+        && math.abs(request.resource.data.likesCount - resource.data.likesCount) <= 1
+        && request.resource.data.likedBy is list
+        && request.resource.data.likedBy.size() <= 5000;
+    }
+
+    function isValidComment(data) {
+      return hasOnlyAllowedFields([
+          'id', 'authorUid', 'authorUsername', 'authorName', 'authorAvatar',
+          'authorIsAdmin', 'text', 'createdAt'
+        ])
+        && hasRequiredFields([
+          'id', 'authorUid', 'authorUsername', 'authorName', 'authorAvatar',
+          'authorIsAdmin', 'text', 'createdAt'
+        ])
+        && data.id is string && data.id.size() >= 3 && data.id.size() <= 80
+        && data.authorUid == request.auth.uid
+        && data.authorUsername is string && data.authorUsername.size() >= 2 && data.authorUsername.size() <= 40
+        && data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 80
+        && isSafeMediaString(data.authorAvatar, 250000)
+        && data.authorIsAdmin is bool
+        && (isOwnerAdmin() || data.authorIsAdmin == false)
+        && data.text is string && data.text.size() >= 1 && data.text.size() <= 1000
+        && isValidIsoDate(data.createdAt);
+    }
+
+    // ---------------------------------------------------------------
+    // Private User Accounts (Contains PII email — Owner or Admin ONLY)
+    // ---------------------------------------------------------------
     match /users/{uid} {
-      allow read: if true;
-      allow create, update: if isSignedIn() && (
-        isOwnerAdmin() || (
-          request.auth.uid == uid
-          && (!('isAdmin' in request.resource.data) || request.resource.data.isAdmin == false)
-        )
-      );
+      allow read: if isOwner(uid) || isOwnerAdmin();
+      allow create: if (isOwner(uid) || isOwnerAdmin())
+        && isValidPrivateUser(uid, request.resource.data);
+      allow update: if (isOwner(uid) || isOwnerAdmin())
+        && isValidPrivateUser(uid, request.resource.data)
+        && areImmutableFieldsUnchanged(['uid', 'joinedAt'])
+        && (isOwnerAdmin() || areImmutableFieldsUnchanged(['isAdmin', 'verified']));
       allow delete: if isOwnerAdmin();
     }
 
-    // Community Posts & Official Admin Reels
-    // Regular members: ONLY text and photo posts allowed.
-    // Reels (YouTube link or direct uploaded video): STRICTLY restricted to ahmed.elgarhy10@gmail.com.
+    // ---------------------------------------------------------------
+    // Public Community Profiles (ZERO PII — Public Read for SEO & Community)
+    // ---------------------------------------------------------------
+    match /users_public/{uid} {
+      allow read: if true;
+      allow create: if (isOwner(uid) || isOwnerAdmin())
+        && isValidPublicUser(uid, request.resource.data);
+      allow update: if (isOwner(uid) || isOwnerAdmin())
+        && isValidPublicUser(uid, request.resource.data)
+        && areImmutableFieldsUnchanged(['uid', 'joinedAt'])
+        && (isOwnerAdmin() || areImmutableFieldsUnchanged(['isAdmin', 'verified']));
+      allow delete: if isOwnerAdmin();
+    }
+
+    // ---------------------------------------------------------------
+    // Community Posts & Admin-Exclusive Reels (ZERO PII — Public Read for SEO)
+    // ---------------------------------------------------------------
     match /posts/{postId} {
       allow read: if true;
-
-      allow create: if isSignedIn() && (
-        isOwnerAdmin() || (
-          request.resource.data.authorUid == request.auth.uid
-          && request.resource.data.mediaType in ['text', 'photo']
-          && !('videoUrl' in request.resource.data && request.resource.data.videoUrl != null && request.resource.data.videoUrl != '')
-          && !('youtubeId' in request.resource.data && request.resource.data.youtubeId != null && request.resource.data.youtubeId != '')
+      allow create: if isAuthenticated()
+        && request.resource.data.authorUid == request.auth.uid
+        && isValidPost(request.resource.data);
+      allow update: if isAuthenticated() && (
+        isValidLikeToggle()
+        || (
+          (isOwnerAdmin() || resource.data.authorUid == request.auth.uid)
+          && isValidPost(request.resource.data)
+          && areImmutableFieldsUnchanged(['id', 'slug', 'authorUid', 'authorIsAdmin', 'createdAt'])
         )
       );
+      allow delete: if isAuthenticated() && (isOwnerAdmin() || resource.data.authorUid == request.auth.uid);
 
-      allow update: if isSignedIn() && (
-        isOwnerAdmin()
-        || resource.data.authorUid == request.auth.uid
-        // Allow any authenticated user to toggle likesCount/likedBy/commentsCount safely
-        || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likedBy', 'likesCount', 'commentsCount'])
-      );
-
-      allow delete: if isSignedIn() && (isOwnerAdmin() || resource.data.authorUid == request.auth.uid);
-
-      // Post Comments
       match /comments/{commentId} {
         allow read: if true;
-        allow create: if isSignedIn() && request.resource.data.authorUid == request.auth.uid;
-        allow delete: if isSignedIn() && (isOwnerAdmin() || resource.data.authorUid == request.auth.uid);
+        allow create: if isAuthenticated()
+          && exists(/databases/$(database)/documents/posts/$(postId))
+          && isValidComment(request.resource.data);
+        allow delete: if isAuthenticated() && (isOwnerAdmin() || resource.data.authorUid == request.auth.uid);
       }
     }
 
-    // Friendships & Friend Requests
+    // ---------------------------------------------------------------
+    // Friend Requests (Participants or Owner Admin ONLY)
+    // ---------------------------------------------------------------
     match /friendRequests/{reqId} {
-      allow read: if isSignedIn() && (
+      allow read: if isAuthenticated() && (
         isOwnerAdmin()
         || resource.data.fromUid == request.auth.uid
         || resource.data.toUid == request.auth.uid
       );
-      allow create: if isSignedIn()
+      allow create: if isAuthenticated()
+        && hasOnlyAllowedFields(['id', 'fromUid', 'toUid', 'fromUsername', 'toUsername', 'status', 'createdAt'])
         && request.resource.data.fromUid == request.auth.uid
-        && request.resource.data.status == 'pending';
-      allow update: if isSignedIn() && (
+        && request.resource.data.status == 'pending'
+        && isValidIsoDate(request.resource.data.createdAt);
+      allow update: if isAuthenticated() && (
+        isOwnerAdmin()
+        || resource.data.toUid == request.auth.uid
+      ) && areImmutableFieldsUnchanged(['id', 'fromUid', 'toUid', 'createdAt'])
+        && request.resource.data.status in ['accepted', 'declined'];
+      allow delete: if isAuthenticated() && (
         isOwnerAdmin()
         || resource.data.toUid == request.auth.uid
         || resource.data.fromUid == request.auth.uid
       );
-      allow delete: if isSignedIn() && (
-        isOwnerAdmin()
-        || resource.data.toUid == request.auth.uid
-        || resource.data.fromUid == request.auth.uid
-      );
-    }
-
-    // Admin-only site configuration & scheduled articles metadata
-    match /adminSettings/{docId} {
-      allow read: if true;
-      allow write: if isOwnerAdmin();
     }
   }
 }

@@ -50,11 +50,11 @@ export function AdminGuard({ children }: { children: React.ReactNode }) {
   const [rawSnippet, setRawSnippet] = useState("");
   const [snippetMsg, setSnippetMsg] = useState<{ type: "ok" | "err"; text: string } | null>(null);
   const [apiKey, setApiKey] = useState(existingCfg?.apiKey || "");
-  const [authDomain, setAuthDomain] = useState(existingCfg?.authDomain || "abrag.firebaseapp.com");
-  const [projectId, setProjectId] = useState(existingCfg?.projectId || "abrag");
-  const [storageBucket, setStorageBucket] = useState(existingCfg?.storageBucket || "abrag.firebasestorage.app");
-  const [messagingSenderId, setMessagingSenderId] = useState(existingCfg?.messagingSenderId || "");
-  const [appId, setAppId] = useState(existingCfg?.appId || "");
+  const [authDomain, setAuthDomain] = useState(existingCfg?.authDomain || "abrag-70837.firebaseapp.com");
+  const [projectId, setProjectId] = useState(existingCfg?.projectId || "abrag-70837");
+  const [storageBucket, setStorageBucket] = useState(existingCfg?.storageBucket || "abrag-70837.firebasestorage.app");
+  const [messagingSenderId, setMessagingSenderId] = useState(existingCfg?.messagingSenderId || "413852969391");
+  const [appId, setAppId] = useState(existingCfg?.appId || "1:413852969391:web:40561f216a28a52a51e75a");
 
   if (!isAdmin) {
     return (
