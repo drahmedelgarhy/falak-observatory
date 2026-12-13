@@ -10,7 +10,7 @@ on:
 
 jobs:
   build-and-upload-ios:
-    runs-on: macos-latest
+    runs-on: xcode-27
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -106,6 +106,8 @@ jobs:
       - name: Resolve SPM dependencies and archive iOS Release build
         run: |
           set -euo pipefail
+          xcodebuild -version
+          xcodebuild -showsdks | grep iphoneos || true
           xcodebuild -resolvePackageDependencies -project ios/App/App.xcodeproj -scheme App
           xcodebuild -project ios/App/App.xcodeproj \
             -scheme App \
