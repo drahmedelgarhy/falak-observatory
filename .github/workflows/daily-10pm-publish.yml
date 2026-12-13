@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   publish-next-day-articles:
@@ -27,7 +27,8 @@ jobs:
 
       - name: Build fresh Abrag.net daily & next-day static bundle
         env:
-          NEXT_PUBLIC_BASE_PATH: "/falak-observatory"
+          GITHUB_PAGES: "1"
+          NEXT_PUBLIC_BASE_PATH: ""
           NEXT_PUBLIC_SITE_URL: "https://abrag.net"
           NEXT_PUBLIC_ADMIN_EMAIL: "ahmed.elgarhy10@gmail.com"
           NEXT_PUBLIC_FIREBASE_API_KEY: ${{ secrets.NEXT_PUBLIC_FIREBASE_API_KEY }}
@@ -36,11 +37,13 @@ jobs:
           NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET: ${{ secrets.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET }}
           NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID: ${{ secrets.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID }}
           NEXT_PUBLIC_FIREBASE_APP_ID: ${{ secrets.NEXT_PUBLIC_FIREBASE_APP_ID }}
+          NEXT_PUBLIC_RECAPTCHA_ENTERPRISE_SITE_KEY: ${{ secrets.NEXT_PUBLIC_RECAPTCHA_ENTERPRISE_SITE_KEY }}
         run: node scripts/build-gh-pages.mjs
 
-      - name: Deploy refreshed daily articles to gh-pages
-        uses: peaceiris/actions-gh-pages@v4
+      - name: Deploy refreshed daily articles to abrag.net (Firebase Hosting)
+        uses: FirebaseExtended/action-hosting-deploy@v0
         with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./out
-          commit_message: "chore(10pm-auto): publish next-day horoscopes & daily articles"
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_ABRAG_70837 }}
+          channelId: live
+          projectId: abrag-70837
