@@ -8,10 +8,9 @@ import os
 from PIL import Image, ImageDraw, ImageOps
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ICON_SRC = os.path.join(ROOT, "assets", "icon-master.jpg")
+ICON_SRC = os.path.join(ROOT, "public", "images", "app-icon.png")
 SPLASH_SRC = os.path.join(ROOT, "assets", "splash-master.jpg")
 RES_DIR = os.path.join(ROOT, "android", "app", "src", "main", "res")
-PUBLIC_ICON = os.path.join(ROOT, "public", "images", "app-icon.png")
 
 BG_COLOR = (6, 18, 36, 255)  # #061224 Midnight Royal Sapphire
 
@@ -37,12 +36,8 @@ def main():
     icon = Image.open(ICON_SRC).convert("RGBA")
     splash = Image.open(SPLASH_SRC).convert("RGBA")
 
-    # 1. Public PWA 512x512 icon
-    os.makedirs(os.path.dirname(PUBLIC_ICON), exist_ok=True)
-    icon.resize((512, 512), Image.Resampling.LANCZOS).save(PUBLIC_ICON, "PNG", optimize=True)
-
     if not os.path.isdir(RES_DIR):
-        print("Android res dir not created yet; saved public/images/app-icon.png only.")
+        print("Android res dir not created yet.")
         return
 
     # 2. Android Mipmap Densities
