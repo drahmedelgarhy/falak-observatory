@@ -59,7 +59,7 @@ export function DailyHoroscopesLiveClient({
         <div>
           <span className="eyebrow">
             <span className="eyebrow-rule" />
-            النشر التلقائي اليومي الساعة 10:00 مساءً · {BRAND_DOMAIN}
+            تحديث تحريري يومي الساعة 10:00 مساءً · {BRAND_DOMAIN}
           </span>
           <h1 className="section-title">{activeRoundup.titleAr}</h1>
           <p className="section-subtitle">{scheduleNotice}</p>

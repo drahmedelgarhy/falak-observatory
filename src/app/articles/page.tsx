@@ -31,19 +31,17 @@ export default function ArticlesIndexPage() {
         <div>
           <span className="eyebrow">
             <Clock size={13} />
-            النشر التلقائي اليومي الساعة 10:00 مساءً · {BRAND_DOMAIN}
+            مجلة {BRAND_DOMAIN} · تحديث تحريري يومي
           </span>
-          <h1 className="section-title">مجلة {BRAND_NAME_AR}: 15 مقالاً جديداً كل يوم</h1>
+          <h1 className="section-title">مجلة {BRAND_NAME_AR} الثقافية للأبراج والشخصيات</h1>
           <p className="section-subtitle">
-            يُنشر تلقائياً كل مساء: <strong>12 مقالة خاصة بكل برج (+750 كلمة)</strong> +{" "}
-            <strong>1 مقالة شاملة جامعة (+1,100 كلمة)</strong> +{" "}
-            <strong>2 مقالتان عامتان دائمتان جديدتان</strong> عن صفات وتوافق وأسرار الأبراج (بدون أي تنبؤات مستقبلية).
+            مقالات يومية متجددة وملفات معمّقة في صفات الأبراج وتوافق الشخصيات ونصائح الحياة العملية بأسلوب ثقافي إيجابي.
           </p>
         </div>
         <div style={{ display: "flex", gap: "0.55rem", flexWrap: "wrap" }}>
           <span className="zero-prediction-pill">
             <CheckCircle2 size={14} />
-            <span>معدل النشر: {stats.totalArticlesPerDay} مقالاً / يومياً</span>
+            <span>تحديث يومي الساعة 10:00 مساءً</span>
           </span>
           <Link href="/daily-horoscopes" className="btn-primary btn-sm">
             <Calendar size={14} />
@@ -59,7 +57,7 @@ export default function ArticlesIndexPage() {
       <section style={{ marginTop: "3rem" }}>
         <div className="section-header-bar">
           <div>
-            <span className="eyebrow">التحرير الفاخر · GOOGLE DISCOVER</span>
+            <span className="eyebrow">مختارات هيئة التحرير</span>
             <h2 className="section-title">ملفات وتحليلات مجلة {BRAND_NAME_AR} المختارة</h2>
           </div>
         </div>
@@ -92,7 +90,7 @@ export default function ArticlesIndexPage() {
       {generatedZodiac.length > 0 && (
         <section style={{ marginTop: "3rem" }}>
           <div className="section-header-bar">
-            <h2 className="section-title">ملفات إضافية من مصنع المقالات</h2>
+            <h2 className="section-title">مقالات مختارة إضافية</h2>
           </div>
           <div className="hairline-grid-3">
             {generatedZodiac.map((g) => (

@@ -31,11 +31,11 @@ export function ArticlesDailyLiveSection({ initialDateIso }: ArticlesDailyLiveSe
       <section style={{ marginTop: "1.75rem" }}>
         <div className="section-header-bar">
           <div>
-            <span className="eyebrow">نمو أرشيفي دائم · +2 مقالتان عامتان كل يوم</span>
-            <h2 className="section-title">أحدث المقالات العامة المنشورة تلقائياً عن الأبراج</h2>
+            <span className="eyebrow">مقالات تحليلية متجددة · مكتبة أبراج</span>
+            <h2 className="section-title">أحدث مقالات الأبراج والشخصيات</h2>
           </div>
           <span className="tag-pill tag-pill-gold">
-            منشور حتى الآن: {stats.totalGeneralPublishedToDate} من {stats.totalBlueprintCapacity.toLocaleString("ar-EG")} موضوع
+            أحدث إصدارات المجلة
           </span>
         </div>
         <div className="hairline-grid-3">
@@ -59,7 +59,7 @@ export function ArticlesDailyLiveSection({ initialDateIso }: ArticlesDailyLiveSe
                   {art.quickAnswerAr.slice(0, 135)}...
                 </p>
                 <span style={{ fontSize: "0.74rem", color: "var(--ink-muted)", marginTop: "0.25rem" }}>
-                  نشر تلقائي · {art.dateArabic}
+                  هيئة التحرير · {art.dateArabic}
                 </span>
               </div>
             </Link>

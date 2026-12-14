@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { CommunityHub } from "@/components/CommunityHub";
 import { JsonLd } from "@/components/JsonLd";
 import { BRAND_DOMAIN, BRAND_NAME_AR, SITE_URL } from "@/lib/abrag-config";
@@ -37,6 +38,30 @@ export default function CommunityPage() {
   return (
     <div className="container feed-page-shell">
       <JsonLd data={schema} />
+      <div
+        className="editorial-pane"
+        style={{
+          marginBottom: "1.25rem",
+          padding: "1rem 1.25rem",
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          flexWrap: "wrap",
+          gap: "0.75rem",
+        }}
+      >
+        <div>
+          <span className="eyebrow">مساحة نقاش ثقافية تحت الإشراف البشري · {BRAND_DOMAIN}</span>
+          <p style={{ margin: "0.25rem 0 0", fontSize: "0.86rem", color: "var(--ink-secondary)" }}>
+            <strong>قواعد النشر والإشراف البشري:</strong> يلتزم الأعضاء بالاحترام المتبادل ومشاركة المحتوى الأصلي الإيجابي؛ وتُراجع البلاغات والمنشورات وفق{" "}
+            <Link href="/terms" style={{ color: "var(--gold)", textDecoration: "underline" }}>شروط الاستخدام</Link>.
+          </p>
+        </div>
+        <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
+          <Link href="/daily-horoscopes" className="btn-outline btn-sm">حظك اليوم</Link>
+          <Link href="/articles" className="btn-outline btn-sm">مجلة المقالات</Link>
+        </div>
+      </div>
       <CommunityHub />
     </div>
   );

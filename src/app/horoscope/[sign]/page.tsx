@@ -685,7 +685,7 @@ export default async function SignPortalPage({ params }: PageProps) {
           <div>
             <span className="eyebrow">
               <span className="eyebrow-rule" />
-              التحديث اليومي المباشر · نشر تلقائي 10 مساءً لليوم التالي
+              التحديث اليومي المباشر · إصدار الساعة 10 مساءً
             </span>
             <h2 className="section-title">حظك اليوم ومقالة الغد الكاملة لـ {sign.fullNameAr}</h2>
           </div>

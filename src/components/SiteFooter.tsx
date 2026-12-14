@@ -21,7 +21,7 @@ export function SiteFooter({ totalPages }: { totalPages: number }) {
                 className="brand-wordmark-3d-footer"
               />
               <span className="tag-pill tag-pill-gold" style={{ fontSize: "0.72rem" }}>
-                {BRAND_DOMAIN} · com.abrag.app
+                {BRAND_DOMAIN}
               </span>
             </div>
             <p style={{ fontSize: "0.88rem", color: "var(--ink-secondary)", lineHeight: 1.85, maxWidth: "44ch" }}>
@@ -68,9 +68,6 @@ export function SiteFooter({ totalPages }: { totalPages: number }) {
               <li><Link href="/contact">اتصل بنا</Link></li>
               <li><Link href="/privacy">سياسة الخصوصية</Link></li>
               <li><Link href="/terms">شروط الاستخدام وإخلاء المسؤولية</Link></li>
-              <li style={{ color: "var(--gold)", marginTop: "0.35rem", fontWeight: 700 }}>
-                إجمالي الصفحات المفهرسة: {totalPages.toLocaleString("ar-EG")}
-              </li>
             </ul>
           </div>
         </div>
@@ -88,7 +85,7 @@ export function SiteFooter({ totalPages }: { totalPages: number }) {
           }}
         >
           <span>© {new Date().getFullYear()} {BRAND_NAME_AR} ({BRAND_DOMAIN}) — جميع الحقوق محفوظة.</span>
-          <span>متوافق مع Google Play · Huawei AppGallery (HMS) · Apple App Store</span>
+          <span>تطبيق أبراج متاح على أندرويد وآيفون وهواوي</span>
         </div>
       </div>
     </footer>

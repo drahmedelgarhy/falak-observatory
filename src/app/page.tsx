@@ -284,7 +284,7 @@ export default function HomePage() {
             <div>
               <span className="eyebrow">
                 <span className="eyebrow-rule" />
-                مختبر التوافق · 144 صفحة SEO متخصصة
+                مختبر التوافق · 144 علاقة مفصّلة بين الأبراج
               </span>
               <h2 className="section-title">توافق الأبراج في الحب والزواج والصداقة والعمل</h2>
             </div>
@@ -347,10 +347,10 @@ export default function HomePage() {
                 <img src={assetPath(ARTICLE_IMAGE_LIBRARY.dailyHoroscopeCover)} alt="مجتمع منصة أبراج التفاعلي" />
                 <div className="photo-overlay-caption">
                   <span className="eyebrow" style={{ color: "#e8cb92" }}>
-                    منشورات مؤرشفة في جوجل + تحديث يومي الساعة 10 مساءً
+                    مجتمع هادئ للنشر والمشاركة · تحديثات يومية
                   </span>
                   <div className="font-serif" style={{ fontSize: "1.4rem", marginTop: "0.25rem", color: "#fff" }}>
-                    {stats.totalIndexablePages.toLocaleString("ar-EG")} صفحة حية + مجتمع تفاعلي متكامل
+                    مكتبة عربية متجددة يومياً ومجتمع تفاعلي هادئ
                   </div>
                 </div>
               </div>

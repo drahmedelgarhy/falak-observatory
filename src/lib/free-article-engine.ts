@@ -161,7 +161,7 @@ export function buildFullDailyZodiacArticle(signSlug: string, targetDateIso: str
   const faqs = [
     {
       q: `متى يُحدَّث مقال حظك اليوم لـ ${sign.fullNameAr} على موقع ${BRAND_DOMAIN}؟`,
-      a: `يعمل محرك النشر المجاني التلقائي في ${BRAND_DOMAIN} يومياً الساعة 10:00 مساءً لنشر مقالات اليوم التالي بالكامل لجميع الأبراج الـ 12 بنصائح متجددة وتاريخ محدث.`,
+      a: `يُحدّث فريق تحرير ${BRAND_DOMAIN} مقالات حظك اليوم يومياً الساعة 10:00 مساءً بتوقيت القاهرة لجميع الأبراج الـ 12 بنصائح متجددة وتاريخ محدث.`,
     },
     {
       q: `هل يقدم ${BRAND_NAME_AR} تنبؤات مستقبلية لمواليد ${sign.fullNameAr}؟`,
@@ -210,7 +210,7 @@ export function buildFullDailyZodiacArticle(signSlug: string, targetDateIso: str
     ],
     wordCount,
     zeroPredictionVerified: check.ok,
-    publishedRuleAr: `نُشر تلقائياً عبر محرك ${BRAND_DOMAIN} المجاني (جدولة 10:00 مساءً لليوم التالي)`,
+    publishedRuleAr: `إعداد فريق تحرير ${BRAND_DOMAIN} · إصدار ${dateArabic}`,
   };
 }
 
@@ -255,11 +255,11 @@ export function buildDailyRoundupArticle(targetDateIso: string): GeneratedLongAr
   const faqs = [
     {
       q: `متى يتم نشر مقالة الأبراج اليومية لليوم التالي على ${BRAND_DOMAIN}؟`,
-      a: `يتم توليد ونشر مقالات اليوم التالي تلقائياً كل ليلة في تمام الساعة 10:00 مساءً، لتكون جاهزة للقراءة والبحث قبل بدء الصباح.`,
+      a: `تُحدَّث مقالات اليوم التالي في ${BRAND_DOMAIN} يومياً في تمام الساعة 10:00 مساءً، لتكون جاهزة للقراءة قبل بدء الصباح.`,
     },
     {
       q: "هل المحتوى اليومي في أبراج نت مجاني ومتجدد يومياً؟",
-      a: "نعم، يعمل منشئ المقالات اليومي في أبراج نت بشكل مجاني ومؤتمت بالكامل لتقديم نصائح محدثة ومعلومات ترفيهية جديدة كل يوم.",
+      a: "نعم، جميع مقالات حظك اليوم والنصائح اليومية في أبراج نت مجانية بالكامل ومحدّثة يومياً من فريق التحرير.",
     },
   ];
 
@@ -288,7 +288,7 @@ export function buildDailyRoundupArticle(targetDateIso: string): GeneratedLongAr
     tags: ["حظك اليوم", "الأبراج اليومية", `حظك اليوم ${dateArabic}`, "نصائح الأبراج", BRAND_DOMAIN],
     wordCount: countArabicWords(fullText),
     zeroPredictionVerified: verifyZeroPrediction(fullText).ok,
-    publishedRuleAr: `نشر تلقائي مجاني — مجدول الساعة 10:00 مساءً ليوم ${dateArabic}`,
+    publishedRuleAr: `دليل اليوم الشامل · إعداد فريق تحرير ${BRAND_DOMAIN} (${dateArabic})`,
   };
 }
 
@@ -599,7 +599,7 @@ export function buildFreeEvergreenArticle(topic: BlueprintTopic): GeneratedLongA
     tags: [topic.keyword, sign.fullNameAr, "صفات الأبراج", "عيوب ومميزات الأبراج", BRAND_DOMAIN],
     wordCount: countArabicWords(fullText),
     zeroPredictionVerified: verifyZeroPrediction(fullText).ok,
-    publishedRuleAr: `مقالة مجانية حصرية — مكتبة الـ 5,000 مقالة (${BRAND_DOMAIN})`,
+    publishedRuleAr: `مقالة تحريرية حصرية · مكتبة ${BRAND_NAME_AR} (${BRAND_DOMAIN})`,
   };
 }
 
@@ -672,7 +672,7 @@ export function getAutoPublishedGeneralArticles(
         ...art,
         dateIso: pubIso,
         dateArabic: formatArabicFullDate(pubIso),
-        publishedRuleAr: `نشر تلقائي يومي الساعة 10:00 مساءً · ${formatArabicFullDate(pubIso)} (${BRAND_DOMAIN})`,
+        publishedRuleAr: `هيئة تحرير ${BRAND_DOMAIN} · ${formatArabicFullDate(pubIso)}`,
       };
     })
     .reverse();

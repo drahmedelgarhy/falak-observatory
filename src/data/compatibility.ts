@@ -121,6 +121,114 @@ function pairHash(a: string, b: string): number {
   return h;
 }
 
+const LOVE_ANGLES = [
+  (a: ZodiacSign, b: ZodiacSign, loveScore: number) =>
+    `في الحب والمشاعر (${loveScore}%)، ينجذب ${a.nameAr} فوراً إلى ميزة «${b.strengths[0]}» لدى ${b.nameAr}، بينما يجد ${b.nameAr} في «${a.strengths[1]}» لدى شريكه الأمان والجاذبية. يكمن سر استمرار الشغف بينكما في المبادرات الصادقة وتقدير اللحظات اليومية البسيطة.`,
+  (a: ZodiacSign, b: ZodiacSign, loveScore: number) =>
+    `تصل الكيمياء العاطفية بين ${a.fullNameAr} و${b.fullNameAr} إلى ${loveScore}%؛ حيث يمزج ${a.nameAr} بين طاقته الـ${a.element}ة وعفويته مع أسلوب ${b.nameAr} الـ${b.element}ي المميز في التعبير. وضوح المشاعر والإنصات المتبادل يحافظان على بريق العلاقة طويلاً.`,
+  (a: ZodiacSign, b: ZodiacSign, loveScore: number) =>
+    `يمتلك لقاء ${a.nameAr} و${b.nameAr} في العاطفة (${loveScore}%) طابعاً متفرداً يقوم على الفضول والاحترام؛ فبينما يقدّم ${a.nameAr} «${a.strengths[0]}»، يبادله ${b.nameAr} بـ«${b.strengths[1]}»، ليصنعا علاقة متجددة بعيدة عن الفتور.`,
+  (a: ZodiacSign, b: ZodiacSign, loveScore: number) =>
+    `يعتمد التجاذب العاطفي (${loveScore}%) بين ${a.fullNameAr} و${b.fullNameAr} على التوازن بين العفوية والاحتواء؛ حين يتجاوز الطرفان تحدّي «${a.challenges[0]}» بلباقة وتفهّم، تزهر الثقة وتصبح المودة أكثر عمقاً ودفئاً.`,
+  (a: ZodiacSign, b: ZodiacSign, loveScore: number) =>
+    `في المشاعر والرومانسية (${loveScore}%)، تخلق طباع ${a.nameAr} تحت تأثير ${a.rulingPlanetAr} إيقاعاً مشوقاً مع ${b.nameAr} المرتبط بـ${b.rulingPlanetAr}. التعبير الهادئ عن التقدير وتجنّب العتاب المتأخر يضاعفان القرب الوجداني بينكما.`,
+  (a: ZodiacSign, b: ZodiacSign, loveScore: number) =>
+    `تشير قراءة الانسجام العاطفي (${loveScore}%) إلى رابط يتغذّى على الحوار الصريح والذكريات المشتركة بين ${a.nameAr} و${b.nameAr}؛ فكل منهما يرى في شريكه جانباً مكملاً لشخصيته يزيده طمأنينة وشغفاً.`,
+  (a: ZodiacSign, b: ZodiacSign, loveScore: number) =>
+    `تتجلى جاذبية ${a.fullNameAr} مع ${b.fullNameAr} عاطفياً (${loveScore}%) في احترام كل طرف لمساحة الآخر ومبادرته في الأوقات المهمة؛ مزيج «${a.strengths[2]}» و«${b.strengths[0]}» يبني مودة مستقرة ومرنة.`,
+  (a: ZodiacSign, b: ZodiacSign, loveScore: number) =>
+    `يرتكز الحب بين ${a.nameAr} و${b.nameAr} (${loveScore}%) على الصدق العملي لا الوعود النظرية؛ فالتفاصيل الصغيرة مثل الوفاء بالمواعيد والدعم المعنوي تمنح العلاقة مناعة قوية ضد الخلافات العابرة.`,
+  (a: ZodiacSign, b: ZodiacSign, loveScore: number) =>
+    `يميل قلب ${a.nameAr} نحو ${b.nameAr} بنسبة انسجام تبلغ ${loveScore}% بفضل التقاطع الإيجابي بين ذكاء التواصل والدفء الإنساني. الابتعاد عن فرض التوقعات المسبقة يمنح قصتكما نضجاً وإشراقاً مستمراً.`,
+  (a: ZodiacSign, b: ZodiacSign, loveScore: number) =>
+    `تجمع العلاقة العاطفية (${loveScore}%) بين ${a.fullNameAr} و${b.fullNameAr} طاقة حيوية تتجدد بالسفر والاهتمامات المشتركة؛ عندما يوازن ${b.nameAr} أمام «${b.challenges[0]}» بهدوء، تصبح العلاقة مصدر إلهام حقيقي لكليهما.`,
+  (a: ZodiacSign, b: ZodiacSign, loveScore: number) =>
+    `في عالم الحب (${loveScore}%)، يكتشف ${a.nameAr} و${b.nameAr} أن التفاهم لا يتطلب تطابقاً تاماً، بل مرونة في تقبّل اختلاف الطباع الـ${a.element}ة والـ${b.element}ة وتحويله إلى لغة حب ثرية وممتعة.`,
+  (a: ZodiacSign, b: ZodiacSign, loveScore: number) =>
+    `تحمل شراكة المشاعر بين ${a.nameAr} و${b.nameAr} (${loveScore}%) فرصة حقيقية للثبات والعمق متى اجتمع اللطف في الكلمة مع الوضوح في الأهداف العاطفية بعيداً عن الحساسية الزائدة.`,
+];
+
+const MARRIAGE_ANGLES = [
+  (a: ZodiacSign, b: ZodiacSign, marriageScore: number) =>
+    `في الزواج وتأسيس الأسرة (${marriageScore}%)، يبني ${a.fullNameAr} و${b.fullNameAr} بيتاً متوازناً عبر توزيع الأدوار وفق نقاط القوة الفطرية لكل منهما وتخصيص جلسة حوار هادئة أسبوعياً.`,
+  (a: ZodiacSign, b: ZodiacSign, marriageScore: number) =>
+    `تحمل شراكة الحياة الزوجية (${marriageScore}%) بين ${a.nameAr} و${b.nameAr} فرصاً عالية للاستقرار المالي والعائلي حين يتفقان مبكراً على أولويات المنزل وأسلوب إدارة الميزانية بمرونة.`,
+  (a: ZodiacSign, b: ZodiacSign, marriageScore: number) =>
+    `على المدى الطويل وفي إطار الزواج (${marriageScore}%)، يتكامل صبر ${b.nameAr} مع مبادرة ${a.nameAr}؛ والسر الذهبي لإدارة البيت بنجاح هو حفظ خصوصية الحياة الزوجية وإشاعة روح التقدير اليومي.`,
+  (a: ZodiacSign, b: ZodiacSign, marriageScore: number) =>
+    `تستند الحياة الأسرية (${marriageScore}%) بين ${a.fullNameAr} و${b.fullNameAr} إلى الاحترام المتبادل تحت تأثير ${a.rulingPlanetAr} و${b.rulingPlanetAr}، مع أهمية إبقاء مساحة للترفيه وكسر الرتابة الأسرية.`,
+  (a: ZodiacSign, b: ZodiacSign, marriageScore: number) =>
+    `يميل الزواج بين ${a.nameAr} و${b.nameAr} (${marriageScore}%) إلى النمو التدريجي مع الزمن؛ فكل عام مشترك يعمّق الثقة ويعلمهما كيف يتجاوزان تحديات «${a.challenges[0]}» و«${b.challenges[0]}» بروح الفريق الواحد.`,
+  (a: ZodiacSign, b: ZodiacSign, marriageScore: number) =>
+    `في البيت المشترك والارتباط الرسمي (${marriageScore}%)، يجد ${a.nameAr} في ${b.nameAr} سنداً حقيقياً في القرارات المصيرية، بشرط تجنب تأجيل النقاشات التنظيمية والاعتماد على المصارحة اللطيفة.`,
+  (a: ZodiacSign, b: ZodiacSign, marriageScore: number) =>
+    `توفر العلاقة الزوجية بين ${a.fullNameAr} و${b.fullNameAr} (${marriageScore}%) بيئة دافئة وداعمة للأسرة بفضل اجتماع «${a.strengths[0]}» و«${b.strengths[2]}» مع القدرة على تنظيم المسؤوليات بوضوح.`,
+  (a: ZodiacSign, b: ZodiacSign, marriageScore: number) =>
+    `ينجح الزواج بين ${a.nameAr} و${b.nameAr} بنسبة ${marriageScore}% عندما يتحول الاختلاف في أسلوب الإنفاق أو التخطيط إلى تكامل مدروس يراعي الأمان المستقبلي وجودة الحياة اليومية معاً.`,
+  (a: ZodiacSign, b: ZodiacSign, marriageScore: number) =>
+    `في الارتباط طويل الأمد (${marriageScore}%)، يحتاج ${a.nameAr} و${b.nameAr} إلى التخطيط المسبق للقرارات العائلية الكبرى والابتعاد عن رد الفعل الفوري وقت الضغوط اليومية.`,
+  (a: ZodiacSign, b: ZodiacSign, marriageScore: number) =>
+    `يعزّز الزواج (${marriageScore}%) بين ${a.fullNameAr} و${b.fullNameAr} روح الشراكة والمسؤولية المشتركة، ولا سيما حين يحتفي الطرفان بالإنجازات الأسرية الصغيرة ويقدّران جهد بعضهما بوضوح.`,
+  (a: ZodiacSign, b: ZodiacSign, marriageScore: number) =>
+    `يمتلك ثنائي ${a.nameAr} و${b.nameAr} مقومات استقرار أسري تبلغ ${marriageScore}%، بفضل التناغم بين القيم المشتركة والمرونة في توزيع الالتزامات اليومية بين العمل والبيت.`,
+  (a: ZodiacSign, b: ZodiacSign, marriageScore: number) =>
+    `في الحياة الزوجية (${marriageScore}%)، يصنع ${a.nameAr} و${b.nameAr} توازناً مريحاً بين الجدية في بناء المستقبل والدفء العائلي عبر الاحترام الصادق والتواصل المستمر.`,
+];
+
+const WORK_ANGLES = [
+  (a: ZodiacSign, b: ZodiacSign, workScore: number) =>
+    `في الشراكة المهنية والمالية (${workScore}%)، يجمع ${a.fullNameAr} و${b.fullNameAr} بين وضوح الرؤية ودقة التنفيذ، ما يؤهلهما لقيادة مشاريع ناجحة إذا وُضعت صلاحيات كل طرف مكتوبة منذ البداية.`,
+  (a: ZodiacSign, b: ZodiacSign, workScore: number) =>
+    `تصل فعالية التعاون العملي بين ${a.nameAr} و${b.nameAr} إلى ${workScore}%؛ إذ يتولّى «${a.strengths[0]}» دفع المشروع للأمام بينما تحمي «${b.strengths[1]}» جودة التفاصيل والنتائج النهائية.`,
+  (a: ZodiacSign, b: ZodiacSign, workScore: number) =>
+    `مهنياً ومالياً (${workScore}%)، يكمّل أسلوب ${a.nameAr} الـ${a.element}ي منهجية ${b.nameAr} الـ${b.element}ية في التخطيط والمتابعة، وهو ما يصنع فريق عمل مرناً قادراً على الابتكار والالتزام بالمواعيد.`,
+  (a: ZodiacSign, b: ZodiacSign, workScore: number) =>
+    `في المشاريع والأعمال (${workScore}%)، يبرع ثنائي ${a.nameAr} و${b.nameAr} حين يتقاسمان الملفات حسب الكفاءة لا التنافس؛ الشفافية في الأرقام وتقييم التقدم أسبوعياً تضمن أعلى عائد مهني.`,
+  (a: ZodiacSign, b: ZodiacSign, workScore: number) =>
+    `تتمتع الشراكة المهنية (${workScore}%) بين ${a.fullNameAr} و${b.fullNameAr} بقدرة ممتازة على حل المشكلات تحت الضغط، حيث تتوازن سرعة المبادرة مع الرؤية التحليلية العميقة.`,
+  (a: ZodiacSign, b: ZodiacSign, workScore: number) =>
+    `في بيئة العمل (${workScore}%)، يساعد التناغم بين مهارات الإقناع لدى ${a.nameAr} والانضباط التنظيمي لدى ${b.nameAr} على كسب ثقة العملاء وإبرام اتفاقات مثمرة ومستدامة.`,
+  (a: ZodiacSign, b: ZodiacSign, workScore: number) =>
+    `تشير مؤشرات العمل المشترك (${workScore}%) إلى انسجام لافت في المشاريع الإبداعية والتجارية بين ${a.nameAr} و${b.nameAr}، بشرط وضع جدول زمني واضح للمراجعات والتسليم.`,
+  (a: ZodiacSign, b: ZodiacSign, workScore: number) =>
+    `يمتلك ${a.fullNameAr} مع ${b.fullNameAr} كيمياء إنتاجية قوية (${workScore}%) تقوم على تبادل الخبرات وسرعة الفهم؛ استثمار هذا التفاهم في مشروع محدد الأهداف يحقق نمواً ملموساً.`,
+  (a: ZodiacSign, b: ZodiacSign, workScore: number) =>
+    `في التعاون الإداري أو التجاري (${workScore}%)، يُنصح ${a.nameAr} و${b.nameAr} بتحديد أهداف قصيرة قابلة للقياس، حتى يتحول الحماس المشترك إلى أرباح وإنجازات ثابتة.`,
+  (a: ZodiacSign, b: ZodiacSign, workScore: number) =>
+    `تُظهر شراكة العمل (${workScore}%) بين ${a.nameAr} و${b.nameAr} مرونة عالية في التعامل مع متغيرات السوق، إذ يدعم كل منهما نقاط ضعف الآخر بتكامل احترافي واضح.`,
+  (a: ZodiacSign, b: ZodiacSign, workScore: number) =>
+    `على صعيد العمل والمشاريع (${workScore}%)، يجلب ${a.nameAr} الأفكار المتجددة ويجلب ${b.nameAr} الاستمرارية والتركيز، ما يخلق معادلة متوازنة للنجاح المستمر.`,
+  (a: ZodiacSign, b: ZodiacSign, workScore: number) =>
+    `تنجح الزمالة المهنية بين ${a.nameAr} و${b.nameAr} (${workScore}%) عبر وضوح التوقعات وتبادل التقدير، ما يرفع الروح المعنوية ويضاعف جودة المخرجات المشتركة.`,
+];
+
+const ADVICE_ANGLES = [
+  (a: ZodiacSign, b: ZodiacSign) =>
+    `اجعلوا الاختلاف بين طباع ${a.fullNameAr} و${b.fullNameAr} مساحة للتكامل لا للمقارنة؛ التقدير الصادق والوضوح يحوّلان هذه العلاقة إلى شراكة مريحة ومثمرة.`,
+  (a: ZodiacSign, b: ZodiacSign) =>
+    `التزموا بقاعدة «الاستماع أولاً» عند أي اختلاف في وجهات النظر بين ${a.nameAr} و${b.nameAr}؛ فالفهم الهادئ يختصر المسافات ويحفظ الود دائماً.`,
+  (a: ZodiacSign, b: ZodiacSign) =>
+    `تذكّروا أن كسر الروتين بلفتة لطيفة أو هدف مشترك متجدد هو أفضل وقود يحافظ على حيوية التوافق بين ${a.nameAr} و${b.nameAr}.`,
+  (a: ZodiacSign, b: ZodiacSign) =>
+    `امنحوا علاقة ${a.fullNameAr} و${b.fullNameAr} الوقت الكافي للنضج والتفاهم، ولا تجعلوا التسرّع اللحظي يحجب ما بينكما من نقاط قوة مشتركة.`,
+  (a: ZodiacSign, b: ZodiacSign) =>
+    `وازنوا بين الاستقلالية الشخصية والوقت المشترك؛ فكلما شعر ${a.nameAr} و${b.nameAr} بالأمان والحرية معاً ازداد تعلقكما واحترامكما.`,
+  (a: ZodiacSign, b: ZodiacSign) =>
+    `ركزوا على إبراز أجمل ما في شخصيتكما — مثل «${a.strengths[0]}» و«${b.strengths[0]}» — بدلاً من الوقوف طويلاً أمام الصغائر العابرة.`,
+  (a: ZodiacSign, b: ZodiacSign) =>
+    `الصراحة المهذبة في توقيتها الصحيح هي الدرع الحقيقي لنجاح علاقة ${a.nameAr} و${b.nameAr} في الحب والأسرة والعمل.`,
+  (a: ZodiacSign, b: ZodiacSign) =>
+    `احتفلوا بالإنجازات الصغيرة معاً واحفظوا الوعود اليومية البسيطة؛ الثقة بين ${a.nameAr} و${b.nameAr} تُبنى في التفاصيل الهادئة.`,
+  (a: ZodiacSign, b: ZodiacSign) =>
+    `عند احتدام أي نقاش، خذوا استراحة قصيرة ثم عودوا بروح الفريق؛ نجاح ${a.nameAr} مع ${b.nameAr} يقوم على التعاون لا الغلبة.`,
+  (a: ZodiacSign, b: ZodiacSign) =>
+    `تعلّموا لغة التقدير التي يفضلها الطرف الآخر؛ حين يلتقي اهتمام ${a.nameAr} بوفاء ${b.nameAr} تزدهر العلاقة وتنعم بالسكينة.`,
+  (a: ZodiacSign, b: ZodiacSign) =>
+    `اجعلوا التخطيط المشترك للمستقبل مصحوباً بالمرونة وحسن الظن، وستجدان في هذه العلاقة سنداً حقيقياً في كل المراحل.`,
+  (a: ZodiacSign, b: ZodiacSign) =>
+    `الحوار الأسبوعي الصريح الخالي من اللوم كفيل بجعل علاقة ${a.fullNameAr} و${b.fullNameAr} نموذجاً في التفاهم والاحترام المتبادل.`,
+];
+
 export function getCompatibilityReport(slugA: string, slugB: string): CompatibilityReport | null {
   const signA = getSignBySlug(slugA);
   const signB = getSignBySlug(slugB);
@@ -161,6 +269,11 @@ export function getCompatibilityReport(slugA: string, slugB: string): Compatibil
   const workScore = clamp(overallScore + 2 + (((h >> 3) % 6) - 3));
   const friendshipScore = clamp(overallScore + 3 + (((h >> 1) % 5) - 2));
 
+  const angleIdx = (signA.index * 5 + signB.index * 7) % 12;
+  const marriageIdx = (signA.index * 7 + signB.index * 3 + 2) % 12;
+  const workIdx = (signA.index * 11 + signB.index * 5 + 4) % 12;
+  const adviceIdx = (signA.index * 3 + signB.index * 11 + 1) % 12;
+
   return {
     pairSlug: `${signA.slug}-${signB.slug}`,
     signA,
@@ -173,20 +286,20 @@ export function getCompatibilityReport(slugA: string, slugB: string): Compatibil
     friendshipScore,
     harmonyTitleAr: matrix.dynamic,
     summaryAr: `يجمع لقاء ${signA.fullNameAr} (${signA.element}) و${signB.fullNameAr} (${signB.element}) بين ${matrix.dynamic}. ${matrix.note} ${aspectNoteAr}`,
-    loveAnalysisAr: `على صعيد الحب والعاطفة، تصل الكيمياء بين ${signA.fullNameAr} و${signB.fullNameAr} إلى ${loveScore}%. ينجذب مولود ${signA.nameAr} إلى ${signB.strengths[0]} لدى ${signB.nameAr}، فيما يقدّر ${signB.nameAr} روح ${signA.strengths[1]} في شريكه. سر استمرار الشغف هو الحفاظ على الصراحة واللفتات الدافئة.`,
-    marriageAnalysisAr: `في الزواج وتأسيس الأسرة (${marriageScore}%)، يمتلك الثنائي قدرة حقيقية على بناء بيت متوازن حين يتم توزيع المسؤوليات بوضوح وفق طبيعة كوكب ${signA.rulingPlanetAr} وكوكب ${signB.rulingPlanetAr}، مع الحرص على جلسات حوار أسبوعية هادئة.`,
-    workAnalysisAr: `في الشراكة المهنية والمالية (${workScore}%)، يكمّل أسلوب ${signA.fullNameAr} قدرات ${signB.fullNameAr} بشكل لافت؛ حيث يجمعان بين الرؤية والتنفيذ، مما يجعلهما فريقاً قوياً في المشاريع الإبداعية والتجارية.`,
+    loveAnalysisAr: LOVE_ANGLES[angleIdx](signA, signB, loveScore),
+    marriageAnalysisAr: MARRIAGE_ANGLES[marriageIdx](signA, signB, marriageScore),
+    workAnalysisAr: WORK_ANGLES[workIdx](signA, signB, workScore),
     strengthsAr: [
-      `تقدير متبادل بين طاقة ${signA.element}ة وروح ${signB.element}ة`,
-      `قدرة عالية على الدعم المعنوي في اللحظات المفصلية`,
-      `نسبة انسجام متميزة في الصداقة والشراكة (${friendshipScore}%)`,
+      `تقدير متبادل بين طاقة ${signA.element}ة (${signA.strengths[angleIdx % signA.strengths.length]}) وروح ${signB.element}ة (${signB.strengths[marriageIdx % signB.strengths.length]})`,
+      `قدرة عالية على الدعم المعنوي وتجاوز ${signA.challenges[0]} و${signB.challenges[0]}`,
+      `نسبة انسجام متميزة في التواصل (${communicationScore}%) والصداقة والشراكة (${friendshipScore}%)`,
     ],
     challengesAr: [
       `الاختلاف في سرعة اتخاذ القرار بين ${signA.nameAr} و${signB.nameAr}`,
       `الحاجة إلى توازن مستمر بين المساحة الشخصية والالتزام العاطفي`,
       `تجنب تراكم العتاب الصامت عند اختلاف وجهات النظر`,
     ],
-    goldenAdviceAr: `اجعلوا الاختلاف بين طباع ${signA.fullNameAr} و${signB.fullNameAr} مساحة للتكامل لا للمقارنة؛ عندما تمنحان بعضكما التقدير والوضوح تتحول هذه العلاقة إلى إحدى أجمل قصص النجاح الفلكي.`,
+    goldenAdviceAr: ADVICE_ANGLES[adviceIdx](signA, signB),
     faqs: [
       {
         q: `كم نسبة التوافق بين ${signA.fullNameAr} و${signB.fullNameAr} في الحب والزواج؟`,
