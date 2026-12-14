@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   publish-next-day-articles:
@@ -49,3 +49,37 @@ jobs:
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_ABRAG_70837 }}
           channelId: live
           projectId: abrag-70837
+
+      - name: Keep GitHub scheduled workflow permanently active (weekly heartbeat)
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const { execSync } = require("node:child_process");
+            const path = ".github/auto-publish-heartbeat.json";
+            const weekMs = 7 * 86400 * 1000;
+            let lastMs = 0;
+            if (fs.existsSync(path)) {
+              try {
+                lastMs = Number(JSON.parse(fs.readFileSync(path, "utf8")).lastHeartbeatMs) || 0;
+              } catch {}
+            }
+            const nowMs = Date.now();
+            if (nowMs - lastMs < weekMs) {
+              console.log("Heartbeat fresh (< 7 days old) — skipping commit.");
+              process.exit(0);
+            }
+            const payload = {
+              site: "https://abrag.net",
+              lastHeartbeatUtc: new Date(nowMs).toISOString(),
+              lastHeartbeatMs: nowMs,
+              note: "Automated weekly keepalive preventing GitHub 60-day schedule suspension",
+            };
+            fs.writeFileSync(path, JSON.stringify(payload, null, 2) + "\n");
+            execSync("git config user.name \"abrag-bot\"");
+            execSync("git config user.email \"github-actions[bot]@users.noreply.github.com\"");
+            execSync("git add " + path, { stdio: "inherit" });
+            execSync("git commit -m \"chore(keepalive): refresh abrag.net auto-publish heartbeat [skip ci]\"", { stdio: "inherit" });
+            execSync("git pull --rebase origin main", { stdio: "inherit" });
+            execSync("git push origin HEAD:main", { stdio: "inherit" });
+            console.log("Weekly keepalive heartbeat committed and pushed to main.");
+          '
