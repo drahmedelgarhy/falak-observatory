@@ -9,7 +9,7 @@ import { SEED_MEMBERS, SEED_POSTS } from "@/data/community-seed";
 import { getGeneratedArticles } from "@/lib/db";
 import { SITE_URL } from "@/lib/abrag-config";
 import {
-  getAutoPublishedDailySignArticles,
+  getAutoPublishedDailySignArticlesWindow,
   getAutoPublishedGeneralArticles,
 } from "@/lib/free-article-engine";
 
@@ -36,6 +36,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: pageUrl("/tools"), lastModified: now, changeFrequency: "weekly", priority: 0.9 },
     { url: pageUrl("/articles"), lastModified: now, changeFrequency: "daily", priority: 0.9 },
     { url: pageUrl("/about"), lastModified: now, changeFrequency: "monthly", priority: 0.8 },
+    { url: pageUrl("/contact"), lastModified: now, changeFrequency: "monthly", priority: 0.7 },
     { url: pageUrl("/vip"), lastModified: now, changeFrequency: "monthly", priority: 0.7 },
     { url: pageUrl("/privacy"), lastModified: now, changeFrequency: "yearly", priority: 0.5 },
     { url: pageUrl("/terms"), lastModified: now, changeFrequency: "yearly", priority: 0.5 },
@@ -71,8 +72,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     });
   }
 
-  // 12 Auto-Published Standalone Daily Sign Articles + 2 New General Zodiac Articles/Day (15 articles/day total)
-  for (const d of getAutoPublishedDailySignArticles()) {
+  // Today + Tomorrow 24 Dedicated Daily Sign Articles (+ 2 General Articles/Day)
+  for (const d of getAutoPublishedDailySignArticlesWindow(0, 1)) {
     entries.push({
       url: pageUrl(`/articles/${d.slug}`),
       lastModified: now,

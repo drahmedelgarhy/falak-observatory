@@ -628,6 +628,26 @@ export function getAutoPublishedDailySignArticles(overrideDateIso?: string): Gen
 }
 
 /**
+ * Generates a rolling multi-day window (-daysBack .. +daysForward) of individual daily sign articles
+ * so yesterday, today, tomorrow, and upcoming days always exist as static routes on disk.
+ */
+export function getAutoPublishedDailySignArticlesWindow(
+  daysBack = 2,
+  daysForward = 4,
+  baseDateIso?: string
+): GeneratedLongArticle[] {
+  const base = baseDateIso || getPublishingWindow().todayIso;
+  const articles: GeneratedLongArticle[] = [];
+  for (let delta = -daysBack; delta <= daysForward; delta++) {
+    const dateIso = addDaysIso(base, delta);
+    for (const sign of ZODIAC_SIGNS) {
+      articles.push(buildFullDailyZodiacArticle(sign.slug, dateIso));
+    }
+  }
+  return articles;
+}
+
+/**
  * Deterministic Drip General Magazine Publisher:
  * Unlocks +2 brand-new permanent general astrology/zodiac articles (≥ 750 words each, 0% future prediction)
  * EVERY single day since launch (2026-12-08) from the 5,000-topic blueprint.
@@ -668,7 +688,7 @@ export function getAutoPublishedArticleBySlug(slug: string): GeneratedLongArticl
     }
   }
 
-  const generalList = getAutoPublishedGeneralArticles();
+  const generalList = getAutoPublishedGeneralArticles(addDaysIso(getPublishingWindow().todayIso, 4));
   const foundGeneral = generalList.find((a) => a.slug === slug);
   if (foundGeneral) return foundGeneral;
 

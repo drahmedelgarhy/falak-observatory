@@ -9,7 +9,7 @@ import { NativeAppRuntime } from "@/components/NativeAppRuntime";
 import { JsonLd } from "@/components/JsonLd";
 import { getArabicDates, getLunarTelemetry, getPlanetaryPositions } from "@/lib/astronomy";
 import { getPlatformStats } from "@/lib/db";
-import { ARTICLE_IMAGE_LIBRARY, BRAND_DOMAIN, BRAND_NAME_AR, SITE_URL } from "@/lib/abrag-config";
+import { ADSENSE_CLIENT_ID, ARTICLE_IMAGE_LIBRARY, BRAND_DOMAIN, BRAND_NAME_AR, SITE_URL } from "@/lib/abrag-config";
 
 const tajawal = Tajawal({
   subsets: ["arabic", "latin"],
@@ -176,10 +176,16 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       suppressHydrationWarning
     >
       <head>
+        <meta name="google-adsense-account" content={ADSENSE_CLIENT_ID} />
         <script
           dangerouslySetInnerHTML={{
             __html: `(function(){try{var t=localStorage.getItem('falak_theme');if(t==='dark'||t==='light'||t==='obsidian'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}})();`,
           }}
+        />
+        <script
+          async
+          src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT_ID}`}
+          crossOrigin="anonymous"
         />
       </head>
       <body>

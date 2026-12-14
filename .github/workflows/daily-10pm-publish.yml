@@ -2,8 +2,10 @@ name: Abrag.net Free Daily 10 PM Auto-Publish
 
 on:
   schedule:
-    # Runs every day at 20:00 UTC = 10:00 PM Cairo time (publishes next day's horoscopes & articles)
-    - cron: "0 20 * * *"
+    # Off-peak schedules avoiding top-of-hour (:00) GitHub Actions delay (times in UTC, Cairo UTC+2)
+    - cron: "7 20 * * *"  # 10:07 PM Cairo: publish next-day horoscopes & +2 new articles
+    - cron: "19 22 * * *" # 12:19 AM Cairo: post-midnight date & sitemap refresh
+    - cron: "11 4 * * *"  # 06:11 AM Cairo: morning failsafe refresh
   workflow_dispatch:
 
 permissions:

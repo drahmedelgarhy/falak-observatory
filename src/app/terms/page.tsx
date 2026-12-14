@@ -1,10 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { SITE_URL } from "@/lib/abrag-config";
 
 export const metadata: Metadata = {
   title: "شروط الاستخدام وإخلاء المسؤولية — أبراج نت (abrag.net)",
   description:
     "الشروط والأحكام القانونية والتنويه الثقافي والترفيهي لاستخدام موقع وتطبيق أبراج نت (abrag.net) بدون أي تنبؤات مستقبلية.",
+  alternates: {
+    canonical: `${SITE_URL}/terms/`,
+  },
 };
 
 export default function TermsPage() {
@@ -37,9 +41,12 @@ export default function TermsPage() {
           جميع التصاميم والبرمجيات والنصوص التحريرية الأصلية في منصة «أبراج» محمية بحقوق الملكية الفكرية. يُسمح بمشاركة بطاقات «حظك اليوم» والروابط الشخصية على منصات التواصل الاجتماعي مع الإبقاء على نسبتها للمنصة.
         </p>
 
-        <h2>4. الاشتراكات والتعديلات</h2>
+        <h2>4. الاشتراكات والتواصل</h2>
         <p>
-          تُدار اشتراكات VIP داخل تطبيق الأندرويد عبر أنظمة الدفع الرسمية لمتجر Google Play أو Huawei AppGallery وتخضع لسياسات الإلغاء والاسترداد المعتمدة لديهما.
+          تُدار اشتراكات VIP داخل التطبيق عبر أنظمة الدفع الرسمية لمتجر <strong>Google Play</strong> و <strong>Apple App Store</strong> و <strong>Huawei AppGallery</strong> وتخضع لسياسات الإلغاء والاسترداد المعتمدة لديها. لأي استفسار راجع{" "}
+          <Link href="/privacy" style={{ color: "var(--gold)", textDecoration: "underline" }}>سياسة الخصوصية</Link>{" "}
+          أو تواصل معنا عبر صفحة{" "}
+          <Link href="/contact" style={{ color: "var(--gold)", textDecoration: "underline" }}>اتصل بنا</Link>.
         </p>
       </article>
     </div>

@@ -18,6 +18,10 @@ export default function robots(): MetadataRoute.Robots {
         disallow: ["/api/", "/admin"],
       },
       {
+        userAgent: ["Mediapartners-Google", "AdsBot-Google", "AdsBot-Google-Mobile", "Google-adstxt"],
+        allow: "/",
+      },
+      {
         userAgent: ["GPTBot", "ClaudeBot", "Google-Extended", "Applebot-Extended"],
         allow: "/",
         disallow: ["/api/", "/admin"],

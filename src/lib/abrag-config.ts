@@ -8,6 +8,10 @@ export const BRAND_NAME_AR = "أبراج";
 export const BRAND_DOMAIN = "abrag.net";
 export const BRAND_TAGLINE_AR = "المرصد العربي للأبراج اليومية والنصائح القوية والترفيه الثقافي";
 
+/** Verified Google AdSense publisher & client identifiers */
+export const ADSENSE_PUBLISHER_ID = "pub-6585513721433011";
+export const ADSENSE_CLIENT_ID = "ca-pub-6585513721433011";
+
 /** Unified professional image library shared across daily & evergreen articles */
 export const ARTICLE_IMAGE_LIBRARY = {
   dailyHoroscopeCover: "/images/library/daily-horoscope-cover.jpg",

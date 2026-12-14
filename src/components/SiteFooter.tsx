@@ -65,6 +65,7 @@ export function SiteFooter({ totalPages }: { totalPages: number }) {
               <li><Link href="/tools#story-card">استوديو بطاقات الستوري 3D</Link></li>
               <li><Link href="/vip">باقة أبراج VIP بلس</Link></li>
               <li><Link href="/about">عن {BRAND_DOMAIN} وفريق التحرير</Link></li>
+              <li><Link href="/contact">اتصل بنا</Link></li>
               <li><Link href="/privacy">سياسة الخصوصية</Link></li>
               <li><Link href="/terms">شروط الاستخدام وإخلاء المسؤولية</Link></li>
               <li style={{ color: "var(--gold)", marginTop: "0.35rem", fontWeight: 700 }}>

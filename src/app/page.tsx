@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, Award, Coffee, Hand, Smile, Smartphone, Sparkles } from "lucide-react";
+import { ArrowLeft, Award, Coffee, Hand, Smile, Smartphone } from "lucide-react";
 import { getArabicDates, getLunarTelemetry, getPlanetaryPositions } from "@/lib/astronomy";
 import { assetPath } from "@/lib/asset-path";
 import { ensureDailyHoroscopesForDate, getPlatformStats } from "@/lib/db";
@@ -13,10 +13,11 @@ import {
   SITE_URL,
   getPublishingWindow,
 } from "@/lib/abrag-config";
-import { buildDailyRoundupArticle, buildFullDailyZodiacArticle } from "@/lib/free-article-engine";
+import { buildFullDailyZodiacArticle } from "@/lib/free-article-engine";
 import { HeroObservatory } from "@/components/HeroObservatory";
 import { MobileAppHome } from "@/components/MobileAppHome";
 import { ZodiacCardsGrid } from "@/components/ZodiacCardsGrid";
+import { HomeDailyRoundupCard } from "@/components/HomeDailyRoundupCard";
 import { DailyOracleCard } from "@/components/DailyOracleCard";
 import { AdBannerSlot } from "@/components/AdBannerSlot";
 import { DreamInterpreterWidget } from "@/components/DreamInterpreterWidget";
@@ -37,7 +38,6 @@ export default function HomePage() {
     wordCountMap[s.slug] = buildFullDailyZodiacArticle(s.slug, pub.activeHeadlineDateIso).wordCount;
   }
 
-  const tomorrowRoundup = buildDailyRoundupArticle(pub.tomorrowIso);
   const leadArticle = EDITORIAL_ARTICLES[0];
   const secondaryArticles = EDITORIAL_ARTICLES.slice(1, 3);
   const trendingArticles = EDITORIAL_ARTICLES.slice(0, 5);
@@ -82,6 +82,8 @@ export default function HomePage() {
 
       {/* 2. 12 SCULPTED 3D MEDALLION ZODIAC CARDS (CLICK FOR FULL >=945-WORD DAILY ARTICLE) */}
       <ZodiacCardsGrid
+        todayDateIso={pub.todayIso}
+        tomorrowDateIso={pub.tomorrowIso}
         todayDateArabic={pub.todayArabic}
         tomorrowDateArabic={pub.tomorrowArabic}
         todayHoroscopes={todayHoroscopes}
@@ -112,22 +114,7 @@ export default function HomePage() {
           </div>
 
           <div className="magazine-grid">
-            <Link href="/daily-horoscopes" className="editorial-pane" style={{ padding: 0, display: "block", overflow: "hidden" }}>
-              <div className="photo-frame" style={{ height: "100%", minHeight: "420px", border: "none" }}>
-                <img src={assetPath(ARTICLE_IMAGE_LIBRARY.dailyHoroscopeCover)} alt={tomorrowRoundup.titleAr} />
-                <div className="photo-overlay-caption">
-                  <span className="tag-pill tag-pill-gold" style={{ width: "fit-content", marginBottom: "0.75rem" }}>
-                    إصدار الساعة 10 مساءً · {tomorrowRoundup.wordCount} كلمة
-                  </span>
-                  <h3 className="font-serif" style={{ fontSize: "clamp(1.5rem, 2.4vw, 2.15rem)", lineHeight: 1.32, color: "#fff" }}>
-                    {tomorrowRoundup.titleAr}
-                  </h3>
-                  <p style={{ fontSize: "0.88rem", opacity: 0.9, marginTop: "0.55rem", maxWidth: "56ch", color: "#e5ecf7" }}>
-                    {tomorrowRoundup.quickAnswerAr}
-                  </p>
-                </div>
-              </div>
-            </Link>
+            <HomeDailyRoundupCard initialDateIso={pub.activeHeadlineDateIso} />
 
             <div className="editorial-pane" style={{ justifyContent: "space-between", gap: "1.25rem" }}>
               {secondaryArticles.map((art) => (
@@ -288,9 +275,7 @@ export default function HomePage() {
       {/* 6. INTERACTIVE 3D DAILY ADVICE CARD */}
       <DailyOracleCard dateIso={pub.todayIso} />
 
-      <div className="container" style={{ paddingBlock: "1rem" }}>
-        <AdBannerSlot variant="banner" slotId="abrag-home-mid" />
-      </div>
+      <AdBannerSlot variant="banner" slotId="abrag-home-mid" />
 
       {/* 7. DUAL-ORBIT COMPATIBILITY LAB */}
       <section className="arch-section">
@@ -348,7 +333,7 @@ export default function HomePage() {
               </p>
               <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap", marginTop: "0.5rem" }}>
                 <Link href="/community" className="btn-primary">
-                  <Sparkles size={15} />
+                  <ArrowLeft size={15} />
                   <span>دخول مجتمع أبراج والريلز</span>
                 </Link>
                 <Link href="/profile" className="btn-outline">

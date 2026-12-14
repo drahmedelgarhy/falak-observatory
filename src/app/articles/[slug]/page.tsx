@@ -8,14 +8,14 @@ import { BRAND_DOMAIN, BRAND_NAME_AR, SITE_URL } from "@/lib/abrag-config";
 import { getGeneratedArticleBySlug, getGeneratedArticles } from "@/lib/db";
 import {
   getAutoPublishedArticleBySlug,
-  getAutoPublishedDailySignArticles,
+  getAutoPublishedDailySignArticlesWindow,
   getAutoPublishedGeneralArticles,
 } from "@/lib/free-article-engine";
 import { JsonLd } from "@/components/JsonLd";
 
 export function generateStaticParams() {
   const slugs = new Set(EDITORIAL_ARTICLES.map((a) => a.slug));
-  for (const d of getAutoPublishedDailySignArticles()) slugs.add(d.slug);
+  for (const d of getAutoPublishedDailySignArticlesWindow(2, 4)) slugs.add(d.slug);
   for (const g of getAutoPublishedGeneralArticles()) slugs.add(g.slug);
   for (const g of getGeneratedArticles("zodiac", 500, 0)) slugs.add(g.slug);
   for (const g of getGeneratedArticles("trends", 500, 0)) slugs.add(g.slug);
@@ -246,7 +246,10 @@ export default async function ArticleDetailPage({ params }: PageProps) {
           {autoArt.signSlug && (
             <div style={{ marginTop: "2rem", display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
               <Link href={`/horoscope/${autoArt.signSlug}`} className="btn-primary">
-                ملف البرج الكامل والموسوعة الشاملة ←
+                موسوعة صفات البرج الكاملة ←
+              </Link>
+              <Link href="/daily-horoscopes" className="btn-outline">
+                دليل الأبراج اليومي الشامل
               </Link>
               <Link href={`/tools?sign=${autoArt.signSlug}#story-card`} className="btn-outline">
                 صمّم بطاقة ستوري 3D لهذا البرج

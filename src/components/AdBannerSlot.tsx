@@ -1,24 +1,40 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Crown, PlayCircle } from "lucide-react";
+import { ADSENSE_CLIENT_ID } from "@/lib/abrag-config";
 import { loadUserProfile, saveUserProfile } from "@/lib/user-store";
 import { triggerHaptic } from "@/lib/native-bridge";
+
+declare global {
+  interface Window {
+    adsbygoogle?: Array<Record<string, unknown>>;
+  }
+}
 
 interface AdBannerSlotProps {
   variant?: "banner" | "rewarded";
   slotId?: string;
+  /** Numeric Google AdSense unit ID (8–12 digits). Banner renders nothing unless set. */
+  adSlot?: string;
   onRewardUnlocked?: () => void;
 }
 
 /**
- * VIP-Aware Monetization Slot ready for Google AdMob (Play Store), Huawei Ads Kit (AppGallery), and AdSense (Web).
- * Automatically hides all ads when the user has Abrag VIP enabled.
+ * VIP-Aware Monetization Slot for Google AdSense (Web), Google AdMob (Play Store), and Huawei Ads Kit.
+ * Renders zero placeholder chrome on Web when `adSlot` is omitted and hides all ads for Abrag VIP members.
  */
-export function AdBannerSlot({ variant = "banner", slotId = "abrag-main", onRewardUnlocked }: AdBannerSlotProps) {
+export function AdBannerSlot({
+  variant = "banner",
+  slotId = "abrag-main",
+  adSlot,
+  onRewardUnlocked,
+}: AdBannerSlotProps) {
   const [isVip, setIsVip] = useState(false);
   const [rewardState, setRewardState] = useState<"idle" | "watching" | "unlocked">("idle");
+  const pushedRef = useRef(false);
+  const hasValidAdSlot = Boolean(adSlot && /^\d{8,12}$/.test(adSlot));
 
   useEffect(() => {
     const sync = () => setIsVip(loadUserProfile().isVip);
@@ -27,12 +43,21 @@ export function AdBannerSlot({ variant = "banner", slotId = "abrag-main", onRewa
     return () => window.removeEventListener("abrag:profile-updated", sync);
   }, []);
 
+  useEffect(() => {
+    if (variant !== "banner" || isVip || !hasValidAdSlot || pushedRef.current) return;
+    try {
+      pushedRef.current = true;
+      (window.adsbygoogle = window.adsbygoogle || []).push({});
+    } catch {
+      // AdSense script not yet ready or blocked
+    }
+  }, [variant, isVip, hasValidAdSlot]);
+
   if (isVip) return null;
 
   const handleRewardClick = async () => {
     await triggerHaptic("medium");
     setRewardState("watching");
-    // Production hook: invoke AdMob.showRewardVideoAd() or HuaweiAds.showRewardedAd()
     setTimeout(() => {
       const p = loadUserProfile();
       saveUserProfile({ bonusReadingsUnlocked: (p.bonusReadingsUnlocked || 0) + 1 });
@@ -89,27 +114,18 @@ export function AdBannerSlot({ variant = "banner", slotId = "abrag-main", onRewa
     );
   }
 
+  if (!hasValidAdSlot) return null;
+
   return (
-    <div
-      data-ad-slot={slotId}
-      style={{
-        border: "1px dashed var(--hairline)",
-        background: "var(--bg-surface)",
-        padding: "0.85rem 1.25rem",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "space-between",
-        gap: "1rem",
-        flexWrap: "wrap",
-        fontSize: "0.8rem",
-        color: "var(--ink-muted)",
-      }}
-    >
-      <span>مساحة إعلانية ذكية غير مزعجة (AdMob · Huawei Ads Kit · AdSense — معرّف الوحدة: {slotId})</span>
-      <Link href="/vip" style={{ color: "var(--gold)", display: "inline-flex", alignItems: "center", gap: "0.35rem", fontWeight: 600 }}>
-        <Crown size={13} />
-        <span>إزالة الإعلانات مع أبراج VIP</span>
-      </Link>
+    <div className="container" data-ad-slot={slotId} style={{ paddingBlock: "1rem" }}>
+      <ins
+        className="adsbygoogle"
+        style={{ display: "block" }}
+        data-ad-client={ADSENSE_CLIENT_ID}
+        data-ad-slot={adSlot}
+        data-ad-format="auto"
+        data-full-width-responsive="true"
+      />
     </div>
   );
 }
