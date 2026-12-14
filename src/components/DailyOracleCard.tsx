@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Bookmark, RotateCcw, Share2, Sparkles } from "lucide-react";
 import { getSignBySlug } from "@/data/zodiac";
+import { getPublishingWindow } from "@/lib/abrag-config";
 import { useFalakTheme } from "./ThemeProvider";
 import { shareContent, triggerHaptic } from "@/lib/native-bridge";
 import { addJournalEntry } from "@/lib/user-store";
@@ -60,19 +61,24 @@ const ORACLE_MESSAGES = [
 
 export function DailyOracleCard({ dateIso }: { dateIso: string }) {
   const { pinnedSign } = useFalakTheme();
+  const [liveDateIso, setLiveDateIso] = useState(dateIso);
   const [flipped, setFlipped] = useState(false);
   const [savedToast, setSavedToast] = useState(false);
+
+  useEffect(() => {
+    setLiveDateIso(getPublishingWindow(new Date()).activeHeadlineDateIso);
+  }, []);
 
   const sign = getSignBySlug(pinnedSign);
 
   const todayCard = useMemo(() => {
-    const seedStr = `${dateIso}:${pinnedSign}:abrag-oracle`;
+    const seedStr = `${liveDateIso}:${pinnedSign}:abrag-oracle`;
     let h = 0;
     for (let i = 0; i < seedStr.length; i++) {
       h = (h * 31 + seedStr.charCodeAt(i)) % 997;
     }
     return ORACLE_MESSAGES[h % ORACLE_MESSAGES.length];
-  }, [dateIso, pinnedSign]);
+  }, [liveDateIso, pinnedSign]);
 
   const handleFlip = async () => {
     await triggerHaptic("medium");
@@ -90,7 +96,7 @@ export function DailyOracleCard({ dateIso }: { dateIso: string }) {
     await triggerHaptic("light");
     addJournalEntry({
       type: "oracle",
-      title: `${todayCard.title} — ${dateIso}`,
+      title: `${todayCard.title} — ${liveDateIso}`,
       content: todayCard.message,
       summary: todayCard.affirmation,
     });
@@ -152,7 +158,7 @@ export function DailyOracleCard({ dateIso }: { dateIso: string }) {
                         اضغط لكشف رسالة اليوم
                       </div>
                       <div style={{ fontSize: "0.78rem", color: "var(--gold)", marginTop: "0.25rem" }}>
-                        {sign?.symbol} {sign?.fullNameAr} · {dateIso}
+                        {sign?.symbol} {sign?.fullNameAr} · {liveDateIso}
                       </div>
                     </div>
                   </div>

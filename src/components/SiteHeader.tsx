@@ -25,9 +25,9 @@ import {
   Users,
   X,
 } from "lucide-react";
-import { LunarTelemetry, normalizeArabic } from "@/lib/astronomy";
+import { LunarTelemetry, getArabicDates, getLunarTelemetry, getPlanetaryPositions, normalizeArabic } from "@/lib/astronomy";
 import { assetPath } from "@/lib/asset-path";
-import { ARTICLE_IMAGE_LIBRARY, BRAND_DOMAIN, BRAND_NAME_AR } from "@/lib/abrag-config";
+import { ARTICLE_IMAGE_LIBRARY, BRAND_DOMAIN, BRAND_NAME_AR, getPublishingWindow } from "@/lib/abrag-config";
 import { Theme, useFalakTheme } from "./ThemeProvider";
 import { useAbragAuth } from "./AuthProvider";
 import { subscribeDailyHoroscopePush } from "@/lib/native-bridge";
@@ -187,6 +187,29 @@ export function SiteHeader({
   const [hits, setHits] = useState<SearchHit[]>([]);
   const [loading, setLoading] = useState(false);
   const [pushToast, setPushToast] = useState<string | null>(null);
+  const [liveTelemetry, setLiveTelemetry] = useState(() => ({
+    lunar,
+    gregorianDate,
+    hijriDate,
+    mercuryTransit,
+    venusTransit,
+  }));
+
+  useEffect(() => {
+    const win = getPublishingWindow(new Date());
+    const dates = getArabicDates(win.todayIso);
+    const liveLunar = getLunarTelemetry(win.todayIso);
+    const planets = getPlanetaryPositions(win.todayIso);
+    const mercury = planets.find((p) => p.id === "mercury");
+    const venus = planets.find((p) => p.id === "venus");
+    setLiveTelemetry({
+      lunar: liveLunar,
+      gregorianDate: dates.gregorian,
+      hijriDate: dates.hijri,
+      mercuryTransit: mercury ? `عطارد في ${mercury.signNameAr}${mercury.retrograde ? " (تراجع)" : ""}` : "",
+      venusTransit: venus ? `الزهرة في ${venus.signNameAr}` : "",
+    });
+  }, []);
 
   const themeWrapRef = useRef<HTMLDivElement>(null);
   const studiosWrapRef = useRef<HTMLLIElement>(null);
@@ -274,33 +297,33 @@ export function SiteHeader({
             <span className="telemetry-item">
               <img src={assetPath("/images/lunar-macro.jpg")} alt="طور القمر اليوم" className="telemetry-moon-thumb" />
               <span>
-                القمر في <strong className="telemetry-gold">{lunar.moonSignNameAr}</strong> ({lunar.moonDegree}°)
+                القمر في <strong className="telemetry-gold">{liveTelemetry.lunar.moonSignNameAr}</strong> ({liveTelemetry.lunar.moonDegree}°)
               </span>
             </span>
             <span className="telemetry-divider" />
             <span className="telemetry-item">
-              {lunar.phaseNameAr} · إضاءة <strong className="telemetry-gold">{lunar.illuminationPct}%</strong>
+              {liveTelemetry.lunar.phaseNameAr} · إضاءة <strong className="telemetry-gold">{liveTelemetry.lunar.illuminationPct}%</strong>
             </span>
-            {mercuryTransit && (
+            {liveTelemetry.mercuryTransit && (
               <>
                 <span className="telemetry-divider" />
-                <span className="telemetry-item">{mercuryTransit}</span>
+                <span className="telemetry-item">{liveTelemetry.mercuryTransit}</span>
               </>
             )}
-            {venusTransit && (
+            {liveTelemetry.venusTransit && (
               <>
                 <span className="telemetry-divider" />
-                <span className="telemetry-item">{venusTransit}</span>
+                <span className="telemetry-item">{liveTelemetry.venusTransit}</span>
               </>
             )}
           </div>
 
           <div className="telemetry-group">
-            <span className="telemetry-item">{gregorianDate}</span>
-            {hijriDate && (
+            <span className="telemetry-item">{liveTelemetry.gregorianDate}</span>
+            {liveTelemetry.hijriDate && (
               <>
                 <span className="telemetry-divider" />
-                <span className="telemetry-item">{hijriDate}</span>
+                <span className="telemetry-item">{liveTelemetry.hijriDate}</span>
               </>
             )}
             <span className="telemetry-divider" />

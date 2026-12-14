@@ -7,11 +7,21 @@ import {
   DailyHoroscopeRecord,
   ZODIAC_SIGNS,
   ZodiacElement,
+  buildDailyHoroscope,
   getPeriodicForecasts,
   getSignBySlug,
   getZodiacImage,
 } from "@/data/zodiac";
-import { GoldenWindow, LunarTelemetry, PlanetPosition, getGoldenWindows } from "@/lib/astronomy";
+import {
+  GoldenWindow,
+  LunarTelemetry,
+  PlanetPosition,
+  getArabicDates,
+  getGoldenWindows,
+  getLunarTelemetry,
+  getPlanetaryPositions,
+} from "@/lib/astronomy";
+import { getPublishingWindow } from "@/lib/abrag-config";
 import { assetPath } from "@/lib/asset-path";
 import { AstronomicalWheel } from "./AstronomicalWheel";
 import { useFalakTheme } from "./ThemeProvider";
@@ -83,6 +93,26 @@ export function HeroObservatory({
   const [facetTab, setFacetTab] = useState<"general" | "career" | "love" | "money" | "health">("general");
   const [elementFilter, setElementFilter] = useState<"الكل" | ZodiacElement>("الكل");
   const [isSpeaking, setIsSpeaking] = useState(false);
+  const [liveState, setLiveState] = useState(() => ({
+    dailyHoroscopes,
+    planets,
+    lunar,
+    gregorianDate,
+    dateIso,
+  }));
+
+  useEffect(() => {
+    const win = getPublishingWindow(new Date());
+    if (win.activeHeadlineDateIso !== dateIso) {
+      setLiveState({
+        dailyHoroscopes: ZODIAC_SIGNS.map((s) => buildDailyHoroscope(s.slug, win.activeHeadlineDateIso)),
+        planets: getPlanetaryPositions(win.todayIso),
+        lunar: getLunarTelemetry(win.todayIso),
+        gregorianDate: getArabicDates(win.activeHeadlineDateIso).gregorian,
+        dateIso: win.activeHeadlineDateIso,
+      });
+    }
+  }, [dateIso]);
 
   useEffect(() => {
     const syncProfile = () => {
@@ -99,8 +129,8 @@ export function HeroObservatory({
   }, [pinnedSign]);
 
   useEffect(() => {
-    cacheOfflineSnapshot(`daily_${dateIso}`, dailyHoroscopes);
-  }, [dailyHoroscopes, dateIso]);
+    cacheOfflineSnapshot(`daily_${liveState.dateIso}`, liveState.dailyHoroscopes);
+  }, [liveState.dailyHoroscopes, liveState.dateIso]);
 
   useEffect(() => {
     return () => {
@@ -111,9 +141,9 @@ export function HeroObservatory({
   }, [selectedSlug]);
 
   const activeSign = getSignBySlug(selectedSlug) || ZODIAC_SIGNS[4];
-  const daily = dailyHoroscopes.find((h) => h.signSlug === activeSign.slug) || dailyHoroscopes[0];
+  const daily = liveState.dailyHoroscopes.find((h) => h.signSlug === activeSign.slug) || liveState.dailyHoroscopes[0];
   const periodic = getPeriodicForecasts(activeSign.slug);
-  const goldenWindows: GoldenWindow[] = getGoldenWindows(activeSign.index, dateIso);
+  const goldenWindows: GoldenWindow[] = getGoldenWindows(activeSign.index, liveState.dateIso);
   const bestMatchSign = getSignBySlug(daily.bestMatchSlug);
 
   const visibleSigns =
@@ -168,7 +198,7 @@ export function HeroObservatory({
                     <span className="eyebrow" style={{ marginBottom: "0.35rem" }}>
                       <span className="eyebrow-rule" />
                       {userName ? `أهلاً يا ${userName} · ` : "المرصد اليومي · "}
-                      {gregorianDate}
+                      {liveState.gregorianDate}
                     </span>
                     <h1 className="hero-title" style={{ margin: 0, lineHeight: 1.2 }}>{activeSign.fullNameAr}</h1>
                     <div className="hero-date-range">
@@ -325,7 +355,7 @@ export function HeroObservatory({
           {/* COLUMN 2 (Center): Live Interactive 360° Astronomical Ephemeris Wheel */}
           <div className="hero-col hero-col-wheel">
             <AstronomicalWheel
-              planets={planets}
+              planets={liveState.planets}
               activeSignSlug={activeSign.slug}
               onSelectSign={(slug) => {
                 setSelectedSlug(slug);
@@ -338,14 +368,14 @@ export function HeroObservatory({
           <div className="hero-col hero-col-telemetry">
             {/* Photorealistic Lunar Card */}
             <div className="lunar-card">
-              <img src={assetPath("/images/lunar-macro.jpg")} alt={lunar.phaseNameAr} className="lunar-photo" />
+              <img src={assetPath("/images/lunar-macro.jpg")} alt={liveState.lunar.phaseNameAr} className="lunar-photo" />
               <div>
                 <div style={{ fontSize: "0.72rem", color: "var(--gold)", fontWeight: 600 }}>مؤشر القمر اللحظي</div>
                 <div className="font-serif" style={{ fontSize: "1.2rem", fontWeight: 700, lineHeight: 1.3 }}>
-                  {lunar.phaseNameAr}
+                  {liveState.lunar.phaseNameAr}
                 </div>
                 <div style={{ fontSize: "0.78rem", color: "var(--ink-secondary)", marginTop: "0.2rem" }}>
-                  في برج {lunar.moonSignNameAr} · إضاءة {lunar.illuminationPct}%
+                  في برج {liveState.lunar.moonSignNameAr} · إضاءة {liveState.lunar.illuminationPct}%
                 </div>
               </div>
             </div>

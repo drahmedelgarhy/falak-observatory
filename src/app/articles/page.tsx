@@ -6,7 +6,6 @@ import { assetPath } from "@/lib/asset-path";
 import { BRAND_DOMAIN, BRAND_NAME_AR } from "@/lib/abrag-config";
 import { getGeneratedArticles } from "@/lib/db";
 import {
-  getAutoPublishedGeneralArticles,
   getDailyAutoPublishingStats,
 } from "@/lib/free-article-engine";
 import { ArticlesDailyLiveSection } from "@/components/ArticlesDailyLiveSection";
@@ -18,7 +17,6 @@ export const metadata: Metadata = {
 
 export default function ArticlesIndexPage() {
   const stats = getDailyAutoPublishingStats();
-  const autoGeneralArticles = getAutoPublishedGeneralArticles(stats.activeDateIso);
   const generatedZodiac = getGeneratedArticles("zodiac", 24, 0);
 
   return (
@@ -54,47 +52,7 @@ export default function ArticlesIndexPage() {
         </div>
       </div>
 
-      {/* Section 1: Daily Auto-Published General Zodiac Articles (+2 Permanent Articles/Day) */}
-      <section style={{ marginTop: "1.75rem" }}>
-        <div className="section-header-bar">
-          <div>
-            <span className="eyebrow">نمو أرشيفي دائم · +2 مقالتان عامتان كل يوم</span>
-            <h2 className="section-title">أحدث المقالات العامة المنشورة تلقائياً عن الأبراج</h2>
-          </div>
-          <span className="tag-pill tag-pill-gold">
-            منشور حتى الآن: {stats.totalGeneralPublishedToDate} من {stats.totalBlueprintCapacity.toLocaleString("ar-EG")} موضوع
-          </span>
-        </div>
-        <div className="hairline-grid-3">
-          {autoGeneralArticles.slice(0, 12).map((art) => (
-            <Link key={art.slug} href={`/articles/${art.slug}`} className="hairline-cell" style={{ padding: 0 }}>
-              <div
-                className="photo-frame"
-                style={{ aspectRatio: "16 / 10", border: "none", borderBottom: "1px solid var(--hairline)" }}
-              >
-                <img src={assetPath(art.coverImage)} alt={art.titleAr} />
-              </div>
-              <div style={{ padding: "1.25rem", display: "flex", flexDirection: "column", gap: "0.45rem" }}>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.5rem" }}>
-                  <span className="tag-pill tag-pill-gold">{art.categoryLabelAr}</span>
-                  <span style={{ fontSize: "0.74rem", color: "var(--ink-muted)" }}>{art.wordCount} كلمة</span>
-                </div>
-                <h3 className="font-serif" style={{ fontSize: "1.18rem", lineHeight: 1.4, fontWeight: 700 }}>
-                  {art.titleAr}
-                </h3>
-                <p style={{ fontSize: "0.84rem", color: "var(--ink-secondary)", lineHeight: 1.65 }}>
-                  {art.quickAnswerAr.slice(0, 135)}...
-                </p>
-                <span style={{ fontSize: "0.74rem", color: "var(--ink-muted)", marginTop: "0.25rem" }}>
-                  نشر تلقائي · {art.dateArabic}
-                </span>
-              </div>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      {/* Section 2: 12 Dedicated Individual Daily Zodiac Articles */}
+      {/* Section 1 & 2: Live Cairo Synced General + Daily Sign Articles */}
       <ArticlesDailyLiveSection initialDateIso={stats.activeDateIso} />
 
       {/* Section 3: Curated Editorial Feature Articles */}

@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { CheckCircle2, ShieldCheck } from "lucide-react";
 import { EDITORIAL_ARTICLES, getArticleBySlug } from "@/data/articles";
 import { assetPath } from "@/lib/asset-path";
-import { BRAND_DOMAIN, BRAND_NAME_AR, SITE_URL } from "@/lib/abrag-config";
+import { BRAND_DOMAIN, BRAND_NAME_AR, SITE_URL, addDaysIso, getPublishingWindow } from "@/lib/abrag-config";
 import { getGeneratedArticleBySlug, getGeneratedArticles } from "@/lib/db";
 import {
   getAutoPublishedArticleBySlug,
@@ -16,7 +16,8 @@ import { JsonLd } from "@/components/JsonLd";
 export function generateStaticParams() {
   const slugs = new Set(EDITORIAL_ARTICLES.map((a) => a.slug));
   for (const d of getAutoPublishedDailySignArticlesWindow(2, 4)) slugs.add(d.slug);
-  for (const g of getAutoPublishedGeneralArticles()) slugs.add(g.slug);
+  const generalForwardIso = addDaysIso(getPublishingWindow().todayIso, 4);
+  for (const g of getAutoPublishedGeneralArticles(generalForwardIso)) slugs.add(g.slug);
   for (const g of getGeneratedArticles("zodiac", 500, 0)) slugs.add(g.slug);
   for (const g of getGeneratedArticles("trends", 500, 0)) slugs.add(g.slug);
   return Array.from(slugs).map((slug) => ({ slug }));

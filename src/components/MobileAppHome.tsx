@@ -18,8 +18,9 @@ import {
   Sun,
   Users,
 } from "lucide-react";
-import { DailyHoroscopeRecord, ZODIAC_SIGNS, getSignBySlug, getZodiacImage } from "@/data/zodiac";
-import { LunarTelemetry } from "@/lib/astronomy";
+import { DailyHoroscopeRecord, ZODIAC_SIGNS, buildDailyHoroscope, getSignBySlug, getZodiacImage } from "@/data/zodiac";
+import { LunarTelemetry, getArabicDates, getLunarTelemetry } from "@/lib/astronomy";
+import { getPublishingWindow } from "@/lib/abrag-config";
 import { EditorialArticle } from "@/data/articles";
 import { assetPath } from "@/lib/asset-path";
 import { useFalakTheme } from "./ThemeProvider";
@@ -82,6 +83,25 @@ export function MobileAppHome({
   const [selectedSlug, setSelectedSlug] = useState<string>("leo");
   const [showAllGrid, setShowAllGrid] = useState<boolean>(false);
   const [isSpeaking, setIsSpeaking] = useState<boolean>(false);
+  const [liveData, setLiveData] = useState(() => ({
+    dailyHoroscopes,
+    lunar,
+    gregorianDate,
+    activeDateIso: dailyHoroscopes[0]?.dateIso || "",
+  }));
+
+  useEffect(() => {
+    const win = getPublishingWindow(new Date());
+    const initialIso = dailyHoroscopes[0]?.dateIso || "";
+    if (win.activeHeadlineDateIso !== initialIso) {
+      setLiveData({
+        dailyHoroscopes: ZODIAC_SIGNS.map((s) => buildDailyHoroscope(s.slug, win.activeHeadlineDateIso)),
+        lunar: getLunarTelemetry(win.todayIso),
+        gregorianDate: getArabicDates(win.activeHeadlineDateIso).gregorian,
+        activeDateIso: win.activeHeadlineDateIso,
+      });
+    }
+  }, [dailyHoroscopes]);
 
   useEffect(() => {
     const p = loadUserProfile();
@@ -91,7 +111,7 @@ export function MobileAppHome({
 
   const activeSign = getSignBySlug(selectedSlug) || ZODIAC_SIGNS[4];
   const activeHoroscope =
-    dailyHoroscopes.find((h) => h.signSlug === activeSign.slug) || dailyHoroscopes[0];
+    liveData.dailyHoroscopes.find((h) => h.signSlug === activeSign.slug) || liveData.dailyHoroscopes[0];
 
   const handleSelectSign = (slug: string) => {
     triggerHaptic("light");
@@ -133,12 +153,12 @@ export function MobileAppHome({
               {firstName ? `أهلاً، ${firstName}` : "أهلاً بك في أبراج"}
             </p>
             <p className="mapp-greeting-sub">
-              {gregorianDate} · القمر في {lunar.moonSignNameAr}
+              {liveData.gregorianDate} · القمر في {liveData.lunar.moonSignNameAr}
             </p>
           </div>
-          <div className="mapp-lunar-pill" aria-label={`طور القمر ${lunar.phaseNameAr}`}>
+          <div className="mapp-lunar-pill" aria-label={`طور القمر ${liveData.lunar.phaseNameAr}`}>
             <Moon size={14} />
-            <span>{lunar.illuminationPct}%</span>
+            <span>{liveData.lunar.illuminationPct}%</span>
           </div>
         </header>
 
@@ -239,10 +259,17 @@ export function MobileAppHome({
             </button>
           </div>
 
-          <div className="mapp-hero-summary">
+          <Link
+            href={`/articles/daily-${activeSign.slug}-${liveData.activeDateIso}`}
+            className="mapp-hero-summary"
+            style={{ display: "block" }}
+          >
             <strong className="mapp-hero-headline">«{activeHoroscope.headline}»</strong>
             <p className="mapp-hero-excerpt">{activeHoroscope.generalText}</p>
-          </div>
+            <span style={{ display: "inline-flex", alignItems: "center", gap: "0.3rem", fontSize: "0.76rem", color: "var(--gold)", fontWeight: 700, marginTop: "0.35rem" }}>
+              اقرأ مقالة حظك اليوم الكاملة ←
+            </span>
+          </Link>
 
           {/* 3 Compact Circular KPI Widgets (Inspired by Bento UI Kit) */}
           <div className="mapp-kpi-row">

@@ -193,8 +193,27 @@ export function getLunarTelemetry(dateInput: Date | string = new Date()): LunarT
 }
 
 export function getArabicDates(dateInput: Date | string = new Date()) {
-  const date = typeof dateInput === "string" ? new Date(`${dateInput}T12:00:00Z`) : dateInput;
-  const iso = date.toISOString().slice(0, 10);
+  const isIsoString = typeof dateInput === "string";
+  const date = isIsoString ? new Date(`${dateInput}T12:00:00Z`) : dateInput;
+  const tz = isIsoString ? "UTC" : "Africa/Cairo";
+  let iso = "";
+
+  if (isIsoString) {
+    iso = dateInput;
+  } else {
+    try {
+      const parts = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Africa/Cairo",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+      }).formatToParts(date);
+      const getPart = (t: string) => parts.find((p) => p.type === t)?.value || "01";
+      iso = `${getPart("year")}-${getPart("month")}-${getPart("day")}`;
+    } catch {
+      iso = date.toISOString().slice(0, 10);
+    }
+  }
 
   let gregorian = iso;
   let hijri = "";
@@ -206,8 +225,9 @@ export function getArabicDates(dateInput: Date | string = new Date()) {
       day: "numeric",
       month: "long",
       year: "numeric",
+      timeZone: tz,
     }).format(date);
-    weekday = new Intl.DateTimeFormat("ar-EG", { weekday: "long" }).format(date);
+    weekday = new Intl.DateTimeFormat("ar-EG", { weekday: "long", timeZone: tz }).format(date);
   } catch {
     gregorian = iso;
   }
@@ -217,6 +237,7 @@ export function getArabicDates(dateInput: Date | string = new Date()) {
       day: "numeric",
       month: "long",
       year: "numeric",
+      timeZone: tz,
     }).format(date);
   } catch {
     try {
@@ -224,6 +245,7 @@ export function getArabicDates(dateInput: Date | string = new Date()) {
         day: "numeric",
         month: "long",
         year: "numeric",
+        timeZone: tz,
       }).format(date);
     } catch {
       hijri = "";

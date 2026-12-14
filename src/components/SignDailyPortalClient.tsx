@@ -3,8 +3,9 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { Calendar, CheckCircle2, Clock, Heart, Briefcase, Wallet, Activity, ShieldCheck, Sparkles } from "lucide-react";
-import { DailyHoroscopeRecord, ZodiacSign, getZodiacImage } from "@/data/zodiac";
-import { GeneratedLongArticle } from "@/lib/free-article-engine";
+import { DailyHoroscopeRecord, ZodiacSign, buildDailyHoroscope, getZodiacImage } from "@/data/zodiac";
+import { GeneratedLongArticle, buildFullDailyZodiacArticle } from "@/lib/free-article-engine";
+import { getPublishingWindow } from "@/lib/abrag-config";
 import { assetPath } from "@/lib/asset-path";
 import { triggerHaptic } from "@/lib/native-bridge";
 import { BookmarkButton } from "./BookmarkButton";
@@ -30,19 +31,36 @@ export function SignDailyPortalClient({
   nextPublishLabelAr,
 }: SignDailyPortalClientProps) {
   const { theme } = useFalakTheme();
+  const [livePortal, setLivePortal] = useState(() => ({
+    todayDaily,
+    tomorrowDaily,
+    todayArticle,
+    tomorrowArticle,
+    nextPublishLabelAr,
+  }));
   const [dayMode, setDayMode] = useState<"today" | "tomorrow">(defaultTomorrow ? "tomorrow" : "today");
 
   useEffect(() => {
-    if (typeof window !== "undefined") {
-      const params = new URLSearchParams(window.location.search);
-      if (params.get("day") === "tomorrow") {
-        setDayMode("tomorrow");
-      }
-    }
-  }, []);
+    const win = getPublishingWindow(new Date());
+    const hasTomorrowParam =
+      typeof window !== "undefined" && new URLSearchParams(window.location.search).get("day") === "tomorrow";
 
-  const daily = dayMode === "tomorrow" ? tomorrowDaily : todayDaily;
-  const article = dayMode === "tomorrow" ? tomorrowArticle : todayArticle;
+    if (win.todayIso !== todayDaily.dateIso || win.isTomorrowPublished !== defaultTomorrow) {
+      setLivePortal({
+        todayDaily: buildDailyHoroscope(sign.slug, win.todayIso),
+        tomorrowDaily: buildDailyHoroscope(sign.slug, win.tomorrowIso),
+        todayArticle: buildFullDailyZodiacArticle(sign.slug, win.todayIso),
+        tomorrowArticle: buildFullDailyZodiacArticle(sign.slug, win.tomorrowIso),
+        nextPublishLabelAr: win.nextPublishLabelAr,
+      });
+    }
+    if (hasTomorrowParam || win.isTomorrowPublished) {
+      setDayMode("tomorrow");
+    }
+  }, [sign.slug, todayDaily.dateIso, defaultTomorrow]);
+
+  const daily = dayMode === "tomorrow" ? livePortal.tomorrowDaily : livePortal.todayDaily;
+  const article = dayMode === "tomorrow" ? livePortal.tomorrowArticle : livePortal.todayArticle;
 
   return (
     <div>
@@ -71,7 +89,7 @@ export function SignDailyPortalClient({
             }}
           >
             <Calendar size={14} style={{ display: "inline", marginInlineEnd: "0.3rem" }} />
-            حظك اليوم ({todayArticle.dateArabic})
+            حظك اليوم ({livePortal.todayArticle.dateArabic})
           </button>
           <button
             type="button"
@@ -82,7 +100,7 @@ export function SignDailyPortalClient({
             }}
           >
             <Clock size={14} style={{ display: "inline", marginInlineEnd: "0.3rem" }} />
-            مقالة الغد — نشر 10 مساءً ({tomorrowArticle.dateArabic})
+            مقالة الغد — نشر 10 مساءً ({livePortal.tomorrowArticle.dateArabic})
           </button>
         </div>
 
@@ -189,8 +207,8 @@ export function SignDailyPortalClient({
           </div>
 
           <div style={{ fontSize: "0.78rem", color: "var(--ink-muted)", marginTop: "0.5rem" }}>
-            <Sparkles size={13} style={{ display: "inline", color: "var(--gold)", marginInlineEnd: "0.3rem" }} />
-            {nextPublishLabelAr}
+            <Clock size={13} style={{ display: "inline", color: "var(--gold)", marginInlineEnd: "0.3rem" }} />
+            {livePortal.nextPublishLabelAr}
           </div>
         </div>
       </div>
