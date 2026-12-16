@@ -5,6 +5,7 @@ import { WifiOff } from "lucide-react";
 import { initNativeShell } from "@/lib/native-bridge";
 import { recordDailyVisit } from "@/lib/user-store";
 import { OnboardingModal } from "./OnboardingModal";
+import { PwaInstallPrompt } from "./PwaInstallPrompt";
 
 export function NativeAppRuntime() {
   const [isOffline, setIsOffline] = useState(false);
@@ -39,6 +40,7 @@ export function NativeAppRuntime() {
         </div>
       )}
       <OnboardingModal />
+      <PwaInstallPrompt />
     </>
   );
 }
