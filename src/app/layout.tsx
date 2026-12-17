@@ -9,7 +9,14 @@ import { NativeAppRuntime } from "@/components/NativeAppRuntime";
 import { JsonLd } from "@/components/JsonLd";
 import { getArabicDates, getLunarTelemetry, getPlanetaryPositions } from "@/lib/astronomy";
 import { getPlatformStats } from "@/lib/db";
-import { ADSENSE_CLIENT_ID, ARTICLE_IMAGE_LIBRARY, BRAND_DOMAIN, BRAND_NAME_AR, SITE_URL } from "@/lib/abrag-config";
+import {
+  ADSENSE_CLIENT_ID,
+  ARTICLE_IMAGE_LIBRARY,
+  BRAND_DOMAIN,
+  BRAND_NAME_AR,
+  GA4_MEASUREMENT_ID,
+  SITE_URL,
+} from "@/lib/abrag-config";
 
 const tajawal = Tajawal({
   subsets: ["arabic", "latin"],
@@ -201,6 +208,19 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT_ID}`}
           crossOrigin="anonymous"
         />
+        {GA4_MEASUREMENT_ID ? (
+          <>
+            <script
+              async
+              src={`https://www.googletagmanager.com/gtag/js?id=${GA4_MEASUREMENT_ID}`}
+            />
+            <script
+              dangerouslySetInnerHTML={{
+                __html: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${GA4_MEASUREMENT_ID}',{anonymize_ip:true});`,
+              }}
+            />
+          </>
+        ) : null}
       </head>
       <body>
         <JsonLd data={sitelinksGraphSchema} />

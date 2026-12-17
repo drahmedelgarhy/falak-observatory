@@ -12,6 +12,13 @@ export const BRAND_TAGLINE_AR = "المرصد العربي للأبراج الي
 export const ADSENSE_PUBLISHER_ID = "pub-6585513721433011";
 export const ADSENSE_CLIENT_ID = "ca-pub-6585513721433011";
 
+/** Verified Google Analytics 4 (GA4) Measurement ID for abrag.net */
+export const GA4_MEASUREMENT_ID = (
+  process.env.NEXT_PUBLIC_GA4_MEASUREMENT_ID ||
+  process.env.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID ||
+  "G-D1ESRTYLVF"
+).trim();
+
 /** Unified professional image library shared across daily & evergreen articles */
 export const ARTICLE_IMAGE_LIBRARY = {
   dailyHoroscopeCover: "/images/library/daily-horoscope-cover.jpg",

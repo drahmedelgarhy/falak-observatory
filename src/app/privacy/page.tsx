@@ -44,9 +44,9 @@ export default function PrivacyPage() {
           عند موافقتك على تفعيل تنبيهات «حظك اليوم»، يقوم التطبيق بجدولة إشعار محلي على هاتفك في الساعة التي تختارها. يمكنك إيقاف الإشعارات أو تعديل وقتها في أي لحظة من صفحة «ملفي الشخصي» أو من إعدادات نظام الجهاز.
         </p>
 
-        <h2>4. ملفات تعريف الارتباط (Cookies) وإعلانات Google AdSense</h2>
+        <h2>4. ملفات تعريف الارتباط (Cookies)، تحليلات Google Analytics 4 وإعلانات Google AdSense</h2>
         <p>
-          تستخدم النسخة المجانية من موقع <strong>{BRAND_DOMAIN}</strong> خدمة <strong>Google AdSense</strong> وشبكات إعلانية معتمدة في التطبيقات مثل <strong>Google AdMob</strong> و <strong>Huawei Ads Kit</strong> لعرض إعلانات متوافقة مع السياسات، وتُزال جميع الإعلانات فور تفعيل اشتراك «أبراج VIP بلس».
+          يستخدم موقع <strong>{BRAND_DOMAIN}</strong> خدمة <strong>Google Analytics 4 (GA4)</strong> لقياس إحصائيات الزيارات والأداء بصورة مجمّعة ومجهولة الهوية لتحسين تجربة التصفح، كما تستخدم النسخة المجانية من الموقع خدمة <strong>Google AdSense</strong> وشبكات إعلانية معتمدة في التطبيقات مثل <strong>Google AdMob</strong> و <strong>Huawei Ads Kit</strong> لعرض إعلانات متوافقة مع السياسات، وتُزال جميع الإعلانات فور تفعيل اشتراك «أبراج VIP بلس».
         </p>
         <ul>
           <li>
