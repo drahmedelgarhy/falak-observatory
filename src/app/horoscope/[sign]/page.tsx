@@ -13,7 +13,6 @@ import {
   Heart,
   Layers,
   ShieldCheck,
-  Sparkles,
   Star,
   Sun,
   User,
@@ -51,21 +50,36 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const sign = getSignBySlug(slug);
   if (!sign) return { title: "البرج غير موجود" };
   const enc = getZodiacEncyclopedia(sign.slug);
+  const bestMatchNames = sign.bestMatches
+    .slice(0, 3)
+    .map((s) => getSignBySlug(s)?.fullNameAr)
+    .filter(Boolean)
+    .join(" و");
 
-  const title = `ملف ${sign.fullNameAr} الكامل (${sign.nameEn}): الصفات، العيوب، الحب، الرجل والمرأة، العشريات، وحظك اليوم`;
-  const description = `الموسوعة الشاملة لـ ${sign.fullNameAr} (${sign.dateRangeAr}): اكتشف صفات ومميزات وعيوب وأسرار ${sign.fullNameAr}، ملف الرجل والمرأة والطفل، العشريات الثلاث، الحب والزواج، العمل والمال، المشاهير، والتوافق مع الأبراج الـ 12 وحظك اليوم على ${BRAND_DOMAIN}.`;
+  const title = `${sign.fullNameAr}: حظك اليوم، الصفات والعيوب والحب والتوافق | ${BRAND_NAME_AR}`;
+  const description = `${sign.fullNameAr} (${sign.dateRangeAr}): صفات ومميزات وعيوب ${sign.nameAr}، حظك اليوم، الرجل والمرأة، والتوافق في الحب مع ${bestMatchNames}.`;
 
   return {
-    title,
+    title: { absolute: title },
     description,
     keywords: enc.seoKeywordsAr,
     alternates: {
       canonical: `${SITE_URL}/horoscope/${sign.slug}/`,
     },
     openGraph: {
+      type: "article",
+      locale: "ar_AR",
+      url: `${SITE_URL}/horoscope/${sign.slug}/`,
+      siteName: BRAND_NAME_AR,
       title,
       description,
-      images: [{ url: ARTICLE_IMAGE_LIBRARY.dailyHoroscopeCover, width: 1200, height: 675 }],
+      images: [{ url: ARTICLE_IMAGE_LIBRARY.dailyHoroscopeCover, width: 1200, height: 675, alt: `${sign.fullNameAr} — ${BRAND_NAME_AR}` }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [ARTICLE_IMAGE_LIBRARY.dailyHoroscopeCover],
     },
   };
 }
@@ -94,17 +108,36 @@ export default async function SignPortalPage({ params }: PageProps) {
     "@context": "https://schema.org",
     "@graph": [
       {
+        "@type": "WebPage",
+        "@id": `${SITE_URL}/horoscope/${sign.slug}/#webpage`,
+        url: `${SITE_URL}/horoscope/${sign.slug}/`,
+        name: `${sign.fullNameAr}: حظك اليوم، الصفات والعيوب والحب والتوافق | ${BRAND_NAME_AR}`,
+        description: enc.geoDefinitionAr,
+        isPartOf: { "@id": `${SITE_URL}/#website` },
+        inLanguage: "ar",
+        dateModified: activeArticle.dateIso,
+        mainEntity: { "@id": `${SITE_URL}/horoscope/${sign.slug}/#article` },
+      },
+      {
         "@type": "BreadcrumbList",
         itemListElement: [
           { "@type": "ListItem", position: 1, name: "الرئيسية", item: `${SITE_URL}/` },
           { "@type": "ListItem", position: 2, name: "موسوعة الأبراج", item: `${SITE_URL}/daily-horoscopes/` },
-          { "@type": "ListItem", position: 3, name: `ملف ${sign.fullNameAr} الكامل`, item: `${SITE_URL}/horoscope/${sign.slug}/` },
+          { "@type": "ListItem", position: 3, name: sign.fullNameAr, item: `${SITE_URL}/horoscope/${sign.slug}/` },
         ],
       },
       {
         "@type": "Article",
-        headline: `ملف ${sign.fullNameAr} الكامل (${sign.nameEn}): كل ما تريد معرفته عن شخصيته وتفاصيله وحظه اليوم`,
+        "@id": `${SITE_URL}/horoscope/${sign.slug}/#article`,
+        mainEntityOfPage: { "@id": `${SITE_URL}/horoscope/${sign.slug}/#webpage` },
+        headline: `${sign.fullNameAr} (${sign.nameEn}): حظك اليوم، الصفات والعيوب، الحب والزواج، والدليل الشامل`,
         description: enc.geoDefinitionAr,
+        about: {
+          "@type": "Thing",
+          name: sign.fullNameAr,
+          alternateName: sign.nameEn,
+          description: sign.overviewAr,
+        },
         image: `${SITE_URL}${ARTICLE_IMAGE_LIBRARY.dailyHoroscopeCover}`,
         datePublished: activeArticle.dateIso,
         dateModified: activeArticle.dateIso,
@@ -116,11 +149,7 @@ export default async function SignPortalPage({ params }: PageProps) {
           name: "فريق تحرير موسوعة أبراج",
           jobTitle: "قسم تحليل الشخصيات والأدلة الثقافية للأبراج",
         },
-        publisher: {
-          "@type": "Organization",
-          name: `${BRAND_NAME_AR} (${BRAND_DOMAIN})`,
-          url: SITE_URL,
-        },
+        publisher: { "@id": `${SITE_URL}/#organization` },
       },
       {
         "@type": "FAQPage",
@@ -166,7 +195,7 @@ export default async function SignPortalPage({ params }: PageProps) {
         <span>/</span>
         <Link href="/daily-horoscopes">موسوعة الأبراج</Link>
         <span>/</span>
-        <strong style={{ color: "var(--gold)" }}>ملف {sign.fullNameAr} الكامل</strong>
+        <strong style={{ color: "var(--gold)" }}>{sign.fullNameAr}</strong>
       </nav>
 
       {/* 1. COMPREHENSIVE ENCYCLOPEDIA DOSSIER HERO */}
@@ -193,7 +222,7 @@ export default async function SignPortalPage({ params }: PageProps) {
             </div>
 
             <h1 className="font-serif encyclopedia-h1">
-              ملف {sign.fullNameAr} الكامل ({sign.nameEn}): الصفات، العيوب، الحب، الرجل والمرأة، العشريات، وحظك اليوم
+              {sign.fullNameAr} ({sign.nameEn}): حظك اليوم، الصفات والعيوب، الحب والزواج، والدليل الشامل
             </h1>
 
             <p className="encyclopedia-motto">«{sign.mottoAr}»</p>
@@ -436,7 +465,7 @@ export default async function SignPortalPage({ params }: PageProps) {
           {/* Woman Dossier */}
           <div className="editorial-pane">
             <span className="eyebrow">
-              <Sparkles size={14} /> ملف المرأة
+              <Heart size={14} /> ملف المرأة
             </span>
             <h3 className="font-serif" style={{ fontSize: "1.35rem", color: "var(--gold)" }}>
               صفات امرأة وأنثى {sign.fullNameAr}
@@ -615,7 +644,7 @@ export default async function SignPortalPage({ params }: PageProps) {
         <div className="section-header-bar">
           <div>
             <span className="eyebrow">
-              <Sparkles size={14} /> التوازن النفسي وأسلوب الحياة
+              <Sun size={14} /> التوازن النفسي وأسلوب الحياة
             </span>
             <h2 className="section-title">مصادر التوتر وكيف يستعيد {sign.fullNameAr} طاقته الإيجابية</h2>
           </div>

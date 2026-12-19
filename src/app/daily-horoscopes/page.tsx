@@ -15,7 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const pub = getPublishingWindow();
   const roundup = buildDailyRoundupArticle(pub.activeHeadlineDateIso);
   return {
-    title: "حظك اليوم والأبراج اليومية — تحديث يومي الساعة 10 مساءً",
+    title: "حظك اليوم والأبراج اليومية — تحديث يومي لجميع الأبراج",
     description: roundup.metaDescription,
     alternates: {
       canonical: `${SITE_URL}/daily-horoscopes/`,

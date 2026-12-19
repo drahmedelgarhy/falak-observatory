@@ -7,7 +7,7 @@ import { BRAND_DOMAIN, BRAND_NAME_AR, SITE_URL } from "@/lib/abrag-config";
 import { getGeneratedArticles } from "@/lib/db";
 
 export const metadata: Metadata = {
-  title: "موسوعة تفسير الأحلام الكبرى لابن سيرين والنابلسي ومفسر الأحلام الذكي",
+  title: "موسوعة تفسير الأحلام — ابن سيرين والنابلسي",
   description:
     "ابحث في موسوعة أبراج الشاملة لتفسير الأحلام بالعربية حسب الحروف الأبجدية (ابن سيرين، النابلسي، التحليل النفسي) واستخدم مفسر الأحلام الذكي الفوري.",
   alternates: {
@@ -68,7 +68,7 @@ export default function DreamsHubPage() {
         <section style={{ marginTop: "3rem" }}>
           <div className="section-header-bar">
             <div>
-              <span className="eyebrow">أحدث إضافات مصنع الموسوعة (100K Library)</span>
+              <span className="eyebrow">رموز مضافة حديثاً إلى الموسوعة</span>
               <h2 className="section-title">تفاسير أحلام مضافة حديثاً</h2>
             </div>
           </div>

@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PalmReadingStudio } from "@/components/PalmReadingStudio";
-import { ARTICLE_IMAGE_LIBRARY, BRAND_DOMAIN, BRAND_NAME_AR } from "@/lib/abrag-config";
+import { ARTICLE_IMAGE_LIBRARY, BRAND_DOMAIN, BRAND_NAME_AR, SITE_URL } from "@/lib/abrag-config";
 
 export const metadata: Metadata = {
-  title: `قراءة كف اليد الترفيهية وتحليل الشخصية | ${BRAND_NAME_AR}`,
+  title: "قراءة كف اليد الترفيهية وتحليل الشخصية",
   description: `استوديو قراءة كف اليد الترفيهي على ${BRAND_DOMAIN}: استكشف الدلالات الثقافية لخطوط الكف واحصل على نصائح عملية قوية للعمل والعلاقات بدون أي تنبؤ مستقبلي.`,
+  alternates: {
+    canonical: `${SITE_URL}/palm-reading/`,
+  },
   openGraph: {
     images: [{ url: ARTICLE_IMAGE_LIBRARY.studiosCover, width: 1200, height: 675 }],
   },

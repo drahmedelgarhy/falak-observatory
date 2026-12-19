@@ -59,7 +59,7 @@ export function SiteFooter({ totalPages }: { totalPages: number }) {
           </div>
 
           <div>
-            <h3 className="footer-heading">كروت الأبراج اليومية (+750 كلمة)</h3>
+            <h3 className="footer-heading">بوابات الأبراج الاثني عشر</h3>
             <ul className="footer-links" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.45rem 1rem" }}>
               {ZODIAC_SIGNS.map((s) => (
                 <li key={s.slug}>
@@ -72,7 +72,7 @@ export function SiteFooter({ totalPages }: { totalPages: number }) {
           <div>
             <h3 className="footer-heading">الاستوديوهات والموسوعات</h3>
             <ul className="footer-links">
-              <li><Link href="/daily-horoscopes">دليل الأبراج اليومية (نشر 10 مساءً)</Link></li>
+              <li><Link href="/daily-horoscopes">حظك اليوم والأبراج اليومية</Link></li>
               <li><Link href="/astrologers">أشهر علماء وخبراء الأبراج</Link></li>
               <li><Link href="/face-reading">استوديو تحليل ملامح الوجه الترفيهي</Link></li>
               <li><Link href="/palm-reading">استوديو قراءة كف اليد الترفيهي</Link></li>

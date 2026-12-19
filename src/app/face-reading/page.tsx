@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { FaceReadingStudio } from "@/components/FaceReadingStudio";
-import { ARTICLE_IMAGE_LIBRARY, BRAND_DOMAIN, BRAND_NAME_AR } from "@/lib/abrag-config";
+import { ARTICLE_IMAGE_LIBRARY, BRAND_DOMAIN, BRAND_NAME_AR, SITE_URL } from "@/lib/abrag-config";
 
 export const metadata: Metadata = {
-  title: `تحليل ملامح الوجه الترفيهي (الفراسة والكاريزما) | ${BRAND_NAME_AR}`,
+  title: "تحليل ملامح الوجه الترفيهي (الفراسة والكاريزما)",
   description: `استوديو الفراسة الترفيهي على ${BRAND_DOMAIN}: اكتشف انطباع الكاريزما ونقاط قوتك في التواصل من خلال ملامح الوجه بأسلوب ترفيهي ونصائح عملية قوية بدون أي تنبؤات مستقبلية.`,
+  alternates: {
+    canonical: `${SITE_URL}/face-reading/`,
+  },
   openGraph: {
     images: [{ url: ARTICLE_IMAGE_LIBRARY.studiosCover, width: 1200, height: 675 }],
   },

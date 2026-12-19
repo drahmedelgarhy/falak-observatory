@@ -15,6 +15,7 @@ import {
   BRAND_DOMAIN,
   BRAND_NAME_AR,
   GA4_MEASUREMENT_ID,
+  GOOGLE_PLAY_APP_URL,
   SITE_URL,
 } from "@/lib/abrag-config";
 
@@ -34,40 +35,63 @@ const plusJakarta = Plus_Jakarta_Sans({
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
+  applicationName: BRAND_NAME_AR,
   title: {
-    default: `${BRAND_NAME_AR} (${BRAND_DOMAIN}) — المرصد العربي للأبراج اليومية والمجتمع التفاعلي`,
+    default: "أبراج - الأبراج اليومية وحظك اليوم وتوافق الأبراج لحظة بلحظة | Abrag",
     template: `%s | ${BRAND_NAME_AR}`,
   },
   description:
-    "منصة وتطبيق أبراج (abrag.net): حظك اليوم والأبراج اليومية المحدثة كل يوم الساعة 10 مساءً، مجتمع أبراج التفاعلي والريلز، خريطة السماء اللحظية، صفات وأسرار الأبراج، وتوافق الأبراج بدون تنبؤات مستقبلية.",
+    "أبراج (Abrag): دليلك العربي الأول للأبراج اليومية وحظك اليوم لحظة بلحظة، صفات وأسرار الأبراج الـ 12، توافق الأبراج في الحب والزواج، وتفسير الأحلام.",
   keywords: [
     "أبراج",
+    "Abrag",
     "abrag.net",
-    "مجتمع أبراج",
-    "حظك اليوم",
     "الأبراج اليومية",
+    "حظك اليوم",
     "توافق الأبراج",
     "صفات الأبراج",
-    "عيوب ومميزات الأبراج",
-    "أسرار الأبراج",
-    "علماء الأبراج المشهورين",
-    "قراءة الفنجان",
-    "تحليل ملامح الوجه",
-    "قراءة الكف",
+    "برج الحمل",
+    "برج الثور",
+    "برج الجوزاء",
+    "برج السرطان",
+    "برج الأسد",
+    "برج العذراء",
+    "برج الميزان",
+    "برج العقرب",
+    "برج القوس",
+    "برج الجدي",
+    "برج الدلو",
+    "برج الحوت",
+    "تفسير الأحلام",
+    "علماء الأبراج",
   ],
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
   openGraph: {
     type: "website",
     locale: "ar_AR",
-    siteName: `${BRAND_NAME_AR} — ${BRAND_DOMAIN}`,
-    title: `${BRAND_NAME_AR} (${BRAND_DOMAIN}) — المرصد العربي للأبراج اليومية والمجتمع`,
+    url: `${SITE_URL}/`,
+    siteName: BRAND_NAME_AR,
+    title: "أبراج - الأبراج اليومية وحظك اليوم وتوافق الأبراج لحظة بلحظة | Abrag",
     description:
-      "خريطة السماء اللحظية، حظك اليوم الصوتي والمكتوب (+945 كلمة)، مجتمع أبراج التفاعلي، صفات وأسرار الأبراج، وأشهر علماء الأبراج بدون تنبؤات مستقبلية.",
-    images: [{ url: ARTICLE_IMAGE_LIBRARY.dailyHoroscopeCover, width: 1200, height: 675, alt: "منصة أبراج" }],
+      "أبراج (Abrag): دليلك العربي الأول للأبراج اليومية وحظك اليوم لحظة بلحظة، صفات وأسرار الأبراج الـ 12، توافق الأبراج في الحب والزواج، وتفسير الأحلام.",
+    images: [{ url: ARTICLE_IMAGE_LIBRARY.dailyHoroscopeCover, width: 1200, height: 675, alt: "أبراج - الأبراج اليومية وحظك اليوم وتوافق الأبراج" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: `${BRAND_NAME_AR} (${BRAND_DOMAIN}) — المرصد العربي للأبراج اليومية`,
-    description: "حظك اليوم، مجتمع أبراج التفاعلي، خريطة الكواكب اللحظية، وتوافق الأبراج بلا تنبؤات مستقبلية.",
+    title: "أبراج - الأبراج اليومية وحظك اليوم وتوافق الأبراج لحظة بلحظة | Abrag",
+    description:
+      "أبراج (Abrag): دليلك العربي الأول للأبراج اليومية وحظك اليوم لحظة بلحظة، صفات وأسرار الأبراج الـ 12، توافق الأبراج في الحب والزواج، وتفسير الأحلام.",
+    images: [ARTICLE_IMAGE_LIBRARY.dailyHoroscopeCover],
   },
   alternates: {
     canonical: `${SITE_URL}/`,
@@ -108,33 +132,33 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   const sitelinkHubs = [
     {
       name: "حظك اليوم والأبراج اليومية",
-      description: "توقعات حظك اليوم والأبراج الـ 12 محدثة يومياً الساعة 10 مساءً بنصائح عملية في العمل والعاطفة والمال.",
+      description: "تصفّح حظك اليوم والأبراج الـ 12 محدثة يومياً بنصائح عملية في العمل والعاطفة والمال.",
       url: `${SITE_URL}/daily-horoscopes/`,
     },
     {
       name: "توافق الأبراج في الحب والزواج",
-      description: "اختبر نسبة التوافق بين أي برجين واستعرض مصفوفة التوافق الكاملة (144 ثنائياً) في الحب والزواج والعمل.",
+      description: "اختبر نسبة التوافق بين أي برجين واستعرض مصفوفة التوافق الكاملة لجميع الأبراج الاثني عشر.",
       url: `${SITE_URL}/compatibility/`,
     },
     {
-      name: "مجتمع أبراج والريلز",
-      description: "شارك منشوراتك وصورك، أضف أصدقاءك، وتابع أحدث مقاطع الريلز والمناقشات في مجتمع أبراج.",
-      url: `${SITE_URL}/community/`,
-    },
-    {
-      name: "موسوعة تفسير الأحلام الكبرى",
+      name: "موسوعة تفسير الأحلام",
       description: "ابحث في أشهر رموز الأحلام التراثية والنفسية حسب ابن سيرين والنابلسي مع شرح واضح ومنظم.",
       url: `${SITE_URL}/dreams/`,
     },
     {
-      name: "استوديو قراءة الفنجان والفراسة",
-      description: "اكتشف دلالات رموز فنجان القهوة التراثية واستوديوهات تحليل ملامح الوجه وكف اليد الترفيهية.",
-      url: `${SITE_URL}/coffee-reading/`,
+      name: "مجلة أبراج والمقالات اليومية",
+      description: "مقالات يومية متجددة حول صفات وأسرار الأبراج والعلاقات وتطوير الذات بأسلوب ثقافي إيجابي.",
+      url: `${SITE_URL}/articles/`,
     },
     {
-      name: "علماء الأبراج والمجلة اليومية",
-      description: "تغطية ثقافية لأشهر علماء وخبراء الأبراج العرب والعالميين ومقالات متجددة يومياً في أسرار الشخصيات.",
+      name: "علماء وخبراء الأبراج",
+      description: "تغطية ثقافية لأشهر علماء وخبراء الأبراج العرب والعالميين ومنهجهم التحريري.",
       url: `${SITE_URL}/astrologers/`,
+    },
+    {
+      name: "قراءة الفنجان والفراسة",
+      description: "اكتشف دلالات رموز فنجان القهوة التراثية واستوديوهات تحليل ملامح الوجه وكف اليد الترفيهية.",
+      url: `${SITE_URL}/coffee-reading/`,
     },
   ];
 
@@ -145,7 +169,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         "@type": "Organization",
         "@id": `${SITE_URL}/#organization`,
         name: BRAND_NAME_AR,
-        alternateName: ["أبراج", "Abrag", BRAND_DOMAIN],
+        alternateName: ["Abrag", "أبراج نت", BRAND_DOMAIN],
         url: SITE_URL,
         logo: {
           "@type": "ImageObject",
@@ -153,14 +177,16 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           width: 512,
           height: 512,
         },
-        sameAs: ["https://abrag.net", "https://github.com/drahmedelgarhy/falak-observatory"],
+        sameAs: ["https://abrag.net", GOOGLE_PLAY_APP_URL],
       },
       {
         "@type": "WebSite",
         "@id": `${SITE_URL}/#website`,
         name: BRAND_NAME_AR,
-        alternateName: `أبراج — ${BRAND_DOMAIN}`,
+        alternateName: ["Abrag", BRAND_DOMAIN],
         url: `${SITE_URL}/`,
+        description:
+          "أبراج (Abrag): دليلك العربي الأول للأبراج اليومية وحظك اليوم لحظة بلحظة، صفات وأسرار الأبراج الـ 12، توافق الأبراج في الحب والزواج، وتفسير الأحلام.",
         inLanguage: "ar",
         publisher: { "@id": `${SITE_URL}/#organization` },
         potentialAction: {

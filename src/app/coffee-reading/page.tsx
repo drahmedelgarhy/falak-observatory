@@ -9,7 +9,7 @@ import { BRAND_DOMAIN, BRAND_NAME_AR, SITE_URL } from "@/lib/abrag-config";
 import { getGeneratedArticles } from "@/lib/db";
 
 export const metadata: Metadata = {
-  title: "استوديو قراءة الفنجان الذكي بالصور وموسوعة رموز الفنجان العربية",
+  title: "قراءة الفنجان الترفيهية وموسوعة رموز الفنجان",
   description:
     "صوّر فنجان قهوتك لتحليل الرموز عبر الرؤية الحاسوبية أو اختر رموز القاع والوسط والحافة وتصفّح موسوعة رموز الفنجان التراثية.",
   alternates: {
@@ -48,6 +48,19 @@ export default function CoffeeReadingHubPage() {
         <span>/</span>
         <strong style={{ color: "var(--gold)" }}>استوديو قراءة الفنجان</strong>
       </nav>
+
+      <div className="section-header-bar" style={{ paddingTop: "0.5rem" }}>
+        <div>
+          <span className="eyebrow">
+            <span className="eyebrow-rule" />
+            تراث ثقافي وترفيه · {BRAND_NAME_AR}
+          </span>
+          <h1 className="section-title">قراءة الفنجان الترفيهية وموسوعة رموز الفنجان</h1>
+          <p className="section-subtitle">
+            اكتشف الدلالات التراثية لرموز فنجان قهوتك عبر الكاميرا أو خريطة المناطق الثلاث بأسلوب ثقافي ترفيهي وإيجابي.
+          </p>
+        </div>
+      </div>
 
       <div style={{ borderTop: "1px solid var(--hairline)", borderBottom: "1px solid var(--hairline)" }}>
         <CoffeeStudioWidget />

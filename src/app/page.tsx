@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, Award, Coffee, Hand, Smile, Smartphone } from "lucide-react";
 import { getArabicDates, getLunarTelemetry, getPlanetaryPositions } from "@/lib/astronomy";
@@ -24,6 +25,52 @@ import { DreamInterpreterWidget } from "@/components/DreamInterpreterWidget";
 import { SynastryLabWidget } from "@/components/SynastryLabWidget";
 import { JsonLd } from "@/components/JsonLd";
 
+const HOME_TITLE = "أبراج - الأبراج اليومية وحظك اليوم وتوافق الأبراج لحظة بلحظة | Abrag";
+const HOME_DESCRIPTION =
+  "أبراج (Abrag): دليلك العربي الأول للأبراج اليومية وحظك اليوم لحظة بلحظة، صفات وأسرار الأبراج الـ 12، توافق الأبراج في الحب والزواج، وتفسير الأحلام.";
+
+export const metadata: Metadata = {
+  title: { absolute: HOME_TITLE },
+  description: HOME_DESCRIPTION,
+  alternates: {
+    canonical: `${SITE_URL}/`,
+  },
+  openGraph: {
+    type: "website",
+    locale: "ar_AR",
+    url: `${SITE_URL}/`,
+    siteName: BRAND_NAME_AR,
+    title: HOME_TITLE,
+    description: HOME_DESCRIPTION,
+    images: [{ url: ARTICLE_IMAGE_LIBRARY.dailyHoroscopeCover, width: 1200, height: 675, alt: "أبراج - الأبراج اليومية وحظك اليوم وتوافق الأبراج" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: HOME_TITLE,
+    description: HOME_DESCRIPTION,
+    images: [ARTICLE_IMAGE_LIBRARY.dailyHoroscopeCover],
+  },
+};
+
+const HOME_FAQS = [
+  {
+    q: "ما هي الأبراج الاثنا عشر بالترتيب وتواريخها؟",
+    a: "تبدأ الأبراج الاثنا عشر ببرج الحمل (21 مارس – 19 أبريل)، الثور (20 أبريل – 20 مايو)، الجوزاء (21 مايو – 20 يونيو)، السرطان (21 يونيو – 22 يوليو)، الأسد (23 يوليو – 22 أغسطس)، العذراء (23 أغسطس – 22 سبتمبر)، الميزان (23 سبتمبر – 22 أكتوبر)، العقرب (23 أكتوبر – 21 نوفمبر)، القوس (22 نوفمبر – 21 ديسمبر)، الجدي (22 ديسمبر – 19 يناير)، الدلو (20 يناير – 18 فبراير)، وتُختتم ببرج الحوت (19 فبراير – 20 مارس).",
+  },
+  {
+    q: "كيف أعرف برجي الصحيح من تاريخ ميلادي؟",
+    a: "يمكنك معرفة برجك مباشرة عبر مقارنة يوم وشهر ميلادك بالتواريخ الموضحة أعلاه في دليل الأبراج الاثني عشر، ثم الضغط على اسم برجك لقراءة ملفه الكامل من صفات ومميزات وعيوب وتوافق وحظك اليوم.",
+  },
+  {
+    q: "متى يتم تحديث حظك اليوم والأبراج اليومية على موقع أبراج؟",
+    a: "تُحدَّث صفحات حظك اليوم والأبراج اليومية لجميع الأبراج الـ 12 يومياً الساعة 10:00 مساءً بتوقيت القاهرة بنصائح عملية في العمل والعاطفة والمال والتوازن الشخصي، وبأسلوب ثقافي خالٍ تماماً من التنبؤات المستقبلية.",
+  },
+  {
+    q: "كيف أختبر توافق الأبراج في الحب والزواج على أبراج؟",
+    a: "من خلال قسم توافق الأبراج على موقع أبراج يمكنك اختيار برجك وبرج الشريك أو الصديق لاستعراض تحليل مفصّل للتفاهم العاطفي والعملي ونصائح تحسين التواصل بين كل ثنائي من الأبراج الاثني عشر.",
+  },
+];
+
 export default function HomePage() {
   const dates = getArabicDates();
   const pub = getPublishingWindow();
@@ -42,22 +89,112 @@ export default function HomePage() {
   const secondaryArticles = EDITORIAL_ARTICLES.slice(1, 3);
   const trendingArticles = EDITORIAL_ARTICLES.slice(0, 5);
 
-  const zodiacSitelinksList = {
+  const homeGraphSchema = {
     "@context": "https://schema.org",
-    "@type": "ItemList",
-    name: `الأبراج اليومية الاثنا عشر — ${BRAND_NAME_AR}`,
-    url: `${SITE_URL}/`,
-    itemListElement: ZODIAC_SIGNS.map((sign, idx) => ({
-      "@type": "ListItem",
-      position: idx + 1,
-      name: `${sign.fullNameAr} — حظك اليوم وصفاته`,
-      url: `${SITE_URL}/horoscope/${sign.slug}/`,
-    })),
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": `${SITE_URL}/#webpage`,
+        url: `${SITE_URL}/`,
+        name: HOME_TITLE,
+        description: HOME_DESCRIPTION,
+        isPartOf: { "@id": `${SITE_URL}/#website` },
+        about: { "@id": `${SITE_URL}/#organization` },
+        inLanguage: "ar",
+        dateModified: pub.todayIso,
+      },
+      {
+        "@type": "ItemList",
+        "@id": `${SITE_URL}/#zodiac-signs`,
+        name: `الأبراج الاثنا عشر — ${BRAND_NAME_AR}`,
+        url: `${SITE_URL}/`,
+        itemListElement: ZODIAC_SIGNS.map((sign, idx) => ({
+          "@type": "ListItem",
+          position: idx + 1,
+          name: sign.fullNameAr,
+          description: `${sign.fullNameAr} (${sign.dateRangeAr}) — العنصر: ${sign.element} · حظك اليوم وصفاته الكاملة`,
+          url: `${SITE_URL}/horoscope/${sign.slug}/`,
+        })),
+      },
+      {
+        "@type": "FAQPage",
+        mainEntity: HOME_FAQS.map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a },
+        })),
+      },
+    ],
   };
 
   return (
     <>
-      <JsonLd data={zodiacSitelinksList} />
+      <JsonLd data={homeGraphSchema} />
+
+      {/* FLAGSHIP SEO MASTHEAD & CRAWLABLE 12-SIGN BAR (VISIBLE ON BOTH MOBILE & DESKTOP) */}
+      <section
+        aria-label="الأبراج اليومية وحظك اليوم"
+        style={{
+          borderBottom: "1px solid var(--hairline)",
+          padding: "0.95rem 0",
+          background: "linear-gradient(180deg, rgba(212,175,106,0.06) 0%, transparent 100%)",
+        }}
+      >
+        <div className="container" style={{ display: "flex", flexDirection: "column", gap: "0.65rem" }}>
+          <div style={{ display: "flex", flexDirection: "column", gap: "0.2rem" }}>
+            <h1
+              className="font-serif"
+              style={{
+                margin: 0,
+                fontSize: "clamp(1.22rem, 2.15vw, 1.78rem)",
+                lineHeight: 1.32,
+                color: "var(--ink-primary)",
+                fontWeight: 700,
+              }}
+            >
+              أبراج — الأبراج اليومية وحظك اليوم وتوافق الأبراج لحظة بلحظة
+            </h1>
+            <p style={{ margin: 0, fontSize: "0.86rem", color: "var(--ink-secondary)", lineHeight: 1.55 }}>
+              دليلك العربي الشامل لصفات وأسرار الأبراج الـ 12، حظك اليوم، وتوافق الحب والزواج.
+            </p>
+          </div>
+          <nav
+            aria-label="الأبراج الاثنا عشر"
+            style={{
+              display: "flex",
+              flexWrap: "wrap",
+              gap: "0.42rem",
+              alignItems: "center",
+            }}
+          >
+            {ZODIAC_SIGNS.map((sign) => (
+              <Link
+                key={sign.slug}
+                href={`/horoscope/${sign.slug}`}
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "0.28rem",
+                  padding: "0.3rem 0.68rem",
+                  borderRadius: "999px",
+                  border: "1px solid var(--hairline)",
+                  background: "var(--surface)",
+                  color: "var(--ink-primary)",
+                  fontSize: "0.78rem",
+                  fontWeight: 600,
+                  textDecoration: "none",
+                  whiteSpace: "nowrap",
+                }}
+              >
+                <span aria-hidden="true" style={{ color: "var(--gold)", fontSize: "0.85rem" }}>
+                  {sign.symbol}
+                </span>
+                <span>{sign.fullNameAr}</span>
+              </Link>
+            ))}
+          </nav>
+        </div>
+      </section>
 
       {/* MOBILE & TABLET NATIVE APP HOME (<= 1024px ONLY — ZERO DESKTOP IMPACT) */}
       <div className="mobile-tablet-home-only">
@@ -329,7 +466,7 @@ export default function HomePage() {
                 مجتمع أبراج التفاعلي · بروفايلات إنستغرام، صداقات، وريلز حصرية
               </h2>
               <p style={{ fontSize: "0.94rem", color: "var(--ink-secondary)", lineHeight: 1.85 }}>
-                أنشئ بروفايلك الشخصي الشبيه بإنستغرام، غيّر صورتك، أضف أصدقاء من نفس برجك أو الأبراج المتوافقة، انشر صورك ومنشوراتك لتتأرشف تلقائياً في محرك بحث جوجل، وتابع أحدث مقاطع الريلز الحصرية من إدارة «{BRAND_NAME_AR}».
+                أنشئ بروفايلك الشخصي الشبيه بإنستغرام، غيّر صورتك، أضف أصدقاء من نفس برجك أو الأبراج المتوافقة، شارك صورك ومنشوراتك وتفاعل مع أعضاء يشاركونك نفس الاهتمامات الثقافية، وتابع أحدث مقاطع الريلز الحصرية من إدارة «{BRAND_NAME_AR}».
               </p>
               <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap", marginTop: "0.5rem" }}>
                 <Link href="/community" className="btn-primary">
@@ -359,6 +496,57 @@ export default function HomePage() {
         </div>
       </section>
       </div>
+
+      {/* 10. CRAWLABLE 12-SIGN DIRECTORY & HOMEPAGE FAQS (MOBILE & DESKTOP) */}
+      <section className="arch-section" id="zodiac-directory" style={{ borderBottom: "none" }}>
+        <div className="container">
+          <div className="section-header-bar">
+            <div>
+              <span className="eyebrow">
+                <span className="eyebrow-rule" />
+                دليل الأبراج الاثني عشر · {BRAND_NAME_AR}
+              </span>
+              <h2 className="section-title">صفحات الأبراج الكاملة: الصفات، العيوب، الحب، وحظك اليوم</h2>
+              <p className="section-subtitle">
+                اختر برجك للدخول مباشرة إلى موسوعته الكاملة وتحديثه اليومي، وتفاصيل الرجل والمرأة، والتوافق في الحب والزواج.
+              </p>
+            </div>
+          </div>
+
+          <div className="hairline-grid-4">
+            {ZODIAC_SIGNS.map((sign) => (
+              <Link key={sign.slug} href={`/horoscope/${sign.slug}`} className="hairline-cell">
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.5rem" }}>
+                  <strong className="font-serif" style={{ fontSize: "1.18rem", color: "var(--gold)" }}>
+                    {sign.symbol} {sign.fullNameAr}
+                  </strong>
+                  <span style={{ fontSize: "0.72rem", color: "var(--ink-muted)" }}>{sign.element}</span>
+                </div>
+                <span style={{ fontSize: "0.76rem", color: "var(--ink-muted)" }}>{sign.dateRangeAr}</span>
+                <p style={{ fontSize: "0.82rem", color: "var(--ink-secondary)", lineHeight: 1.65, margin: 0 }}>
+                  {sign.overviewAr.slice(0, 96)}...
+                </p>
+                <span style={{ fontSize: "0.78rem", color: "var(--gold)", fontWeight: 600, marginTop: "auto", display: "inline-flex", alignItems: "center", gap: "0.25rem" }}>
+                  افتح دليل {sign.fullNameAr} <ArrowLeft size={13} />
+                </span>
+              </Link>
+            ))}
+          </div>
+
+          <div style={{ maxWidth: "920px", marginTop: "2.5rem" }}>
+            <span className="eyebrow">الأسئلة الشائعة عن الأبراج</span>
+            <h2 className="section-title" style={{ marginBottom: "1.2rem" }}>
+              أسئلة يبحث عنها الجميع حول الأبراج وحظك اليوم
+            </h2>
+            {HOME_FAQS.map((f) => (
+              <div key={f.q} className="faq-item">
+                <h3 className="faq-q">{f.q}</h3>
+                <p className="faq-a">{f.a}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
     </>
   );
 }

@@ -7,9 +7,9 @@ import { JsonLd } from "@/components/JsonLd";
 import { BRAND_DOMAIN, BRAND_NAME_AR, SITE_URL } from "@/lib/abrag-config";
 
 export const metadata: Metadata = {
-  title: "موسوعة توافق الأبراج في الحب والزواج والعمل — 144 ثنائياً",
+  title: "توافق الأبراج في الحب والزواج والعمل",
   description:
-    "اختبر نسبة التوافق بين أي برجين في الحب والزواج والتواصل والعمل واستعرض مصفوفة التوافق الفلكي الكاملة لجميع الأبراج الـ 12 (144 صفحة مفصّلة).",
+    "اختبر نسبة التوافق بين أي برجين في الحب والزواج والتواصل والعمل واستعرض مصفوفة التوافق الكاملة لجميع الأبراج الاثني عشر على موقع أبراج.",
   alternates: {
     canonical: `${SITE_URL}/compatibility/`,
   },
@@ -46,6 +46,19 @@ export default function CompatibilityHubPage() {
         <strong style={{ color: "var(--gold)" }}>توافق الأبراج (144 ثنائياً)</strong>
       </nav>
 
+      <div className="section-header-bar" style={{ paddingTop: "0.5rem" }}>
+        <div>
+          <span className="eyebrow">
+            <span className="eyebrow-rule" />
+            مختبر التوافق · {BRAND_NAME_AR}
+          </span>
+          <h1 className="section-title">توافق الأبراج في الحب والزواج والعمل</h1>
+          <p className="section-subtitle">
+            اختر أي برجين لاكتشاف نسبة التفاهم العاطفي والعملي ونصائح تحسين التواصل بين جميع الأبراج الاثني عشر.
+          </p>
+        </div>
+      </div>
+
       <div style={{ borderTop: "1px solid var(--hairline)", borderBottom: "1px solid var(--hairline)" }}>
         <SynastryLabWidget initialA="leo" initialB="libra" />
       </div>
@@ -53,7 +66,7 @@ export default function CompatibilityHubPage() {
       {/* Complete 12x12 = 144 SEO Matrix */}
       <div className="section-header-bar" style={{ marginTop: "2rem" }}>
         <div>
-          <span className="eyebrow">المصفوفة الفلكية الكاملة · 144 رابطاً مفهرساً</span>
+          <span className="eyebrow">المصفوفة الكاملة · توافق الأبراج الاثني عشر</span>
           <h2 className="section-title">جدول توافق جميع الأبراج الاثني عشر</h2>
           <p className="section-subtitle">
             اضغط على أي تقاطع بين برجين لفتح التقرير المفصّل للتوافق في الحب، الزواج، الشراكة المهنية، والأسئلة الشائعة.

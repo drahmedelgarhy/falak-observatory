@@ -3,24 +3,50 @@ import Link from "next/link";
 import { Calendar, CheckCircle2, Clock } from "lucide-react";
 import { EDITORIAL_ARTICLES } from "@/data/articles";
 import { assetPath } from "@/lib/asset-path";
-import { BRAND_DOMAIN, BRAND_NAME_AR } from "@/lib/abrag-config";
+import { BRAND_DOMAIN, BRAND_NAME_AR, SITE_URL } from "@/lib/abrag-config";
 import { getGeneratedArticles } from "@/lib/db";
 import {
   getDailyAutoPublishingStats,
 } from "@/lib/free-article-engine";
 import { ArticlesDailyLiveSection } from "@/components/ArticlesDailyLiveSection";
+import { JsonLd } from "@/components/JsonLd";
 
 export const metadata: Metadata = {
-  title: `مجلة ${BRAND_NAME_AR} التحريرية — 15 مقالاً يومياً عن الأبراج، العلاقات، والصفات`,
-  description: `اقرأ أحدث المقالات المنشورة تلقائياً يومياً في مجلة ${BRAND_NAME_AR} (${BRAND_DOMAIN}): 12 مقالة يومية منفردة لكل برج + المقال الشامل اليومي + مقالتان عامتان جديدتان يومياً عن صفات الأبراج والتوافق.`,
+  title: "مجلة أبراج — مقالات يومية في صفات الأبراج والعلاقات",
+  description:
+    "اقرأ أحدث المقالات اليومية في مجلة أبراج حول صفات وأسرار الأبراج الـ 12، توافق الشخصيات، ونصائح الحياة العملية بأسلوب ثقافي إيجابي.",
+  alternates: {
+    canonical: `${SITE_URL}/articles/`,
+  },
 };
 
 export default function ArticlesIndexPage() {
   const stats = getDailyAutoPublishingStats();
   const generatedZodiac = getGeneratedArticles("zodiac", 24, 0);
+  const schema = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        name: `مجلة ${BRAND_NAME_AR} — مقالات يومية في صفات الأبراج والعلاقات`,
+        url: `${SITE_URL}/articles/`,
+        inLanguage: "ar",
+        description:
+          "اقرأ أحدث المقالات اليومية في مجلة أبراج حول صفات وأسرار الأبراج الـ 12 وتوافق الشخصيات.",
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "الرئيسية", item: `${SITE_URL}/` },
+          { "@type": "ListItem", position: 2, name: "مجلة أبراج", item: `${SITE_URL}/articles/` },
+        ],
+      },
+    ],
+  };
 
   return (
     <div className="container" style={{ paddingBottom: "4rem" }}>
+      <JsonLd data={schema} />
       <nav className="breadcrumbs">
         <Link href="/">الرئيسية</Link>
         <span>/</span>

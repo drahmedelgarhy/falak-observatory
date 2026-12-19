@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Bookmark, BookmarkCheck, Pause, Play, Sparkles, Volume2 } from "lucide-react";
+import { ArrowLeft, Bookmark, BookmarkCheck, Pause, Play, Star, Volume2 } from "lucide-react";
 import {
   DailyHoroscopeRecord,
   ZODIAC_SIGNS,
@@ -200,7 +200,7 @@ export function HeroObservatory({
                       {userName ? `أهلاً يا ${userName} · ` : "المرصد اليومي · "}
                       {liveState.gregorianDate}
                     </span>
-                    <h1 className="hero-title" style={{ margin: 0, lineHeight: 1.2 }}>{activeSign.fullNameAr}</h1>
+                    <h2 className="hero-title" style={{ margin: 0, lineHeight: 1.2 }}>{activeSign.fullNameAr}</h2>
                     <div className="hero-date-range">
                       <span>{activeSign.dateRangeAr}</span>
                       <span>·</span>
@@ -346,7 +346,7 @@ export function HeroObservatory({
                 <ArrowLeft size={16} />
               </Link>
               <Link href={`/tools?sign=${activeSign.slug}#story-card`} className="btn-outline">
-                <Sparkles size={15} />
+                <Star size={15} />
                 <span>بطاقة مشاركة للستوري</span>
               </Link>
             </div>

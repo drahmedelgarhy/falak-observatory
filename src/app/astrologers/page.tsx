@@ -6,8 +6,8 @@ import { JsonLd } from "@/components/JsonLd";
 import { ARTICLE_IMAGE_LIBRARY, BRAND_DOMAIN, BRAND_NAME_AR, SITE_URL } from "@/lib/abrag-config";
 
 export const metadata: Metadata = {
-  title: `أشهر علماء وخبراء الأبراج العرب والعالميين | ${BRAND_NAME_AR}`,
-  description: `موسوعة ${BRAND_DOMAIN} التعريفية والثقافية لأشهر خبراء وعلماء الأبراج: ماغي فرح، كارمن شماس، جاكلين عقيقي، نجلاء قباني، عبير فؤاد، هالة عمر، سوزان ميلر، ود. سمير طنب — تحليل لمنهجهم وأسلوبهم بدون تنبؤات مستقبلية.`,
+  title: "أشهر علماء وخبراء الأبراج العرب والعالميين",
+  description: `تعرف على أشهر علماء وخبراء الأبراج العرب والعالميين: ماغي فرح، كارمن شماس، جاكلين عقيقي، نجلاء قباني، عبير فؤاد، وسوزان ميلر ومنهجهم التحريري على ${BRAND_DOMAIN}.`,
   alternates: {
     canonical: `${SITE_URL}/astrologers/`,
   },
