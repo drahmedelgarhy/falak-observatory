@@ -19,6 +19,7 @@ import {
   Palette,
   Search,
   ShieldCheck,
+  Smartphone,
   Smile,
   Sun,
   User,
@@ -27,7 +28,14 @@ import {
 } from "lucide-react";
 import { LunarTelemetry, getArabicDates, getLunarTelemetry, getPlanetaryPositions, normalizeArabic } from "@/lib/astronomy";
 import { assetPath } from "@/lib/asset-path";
-import { ARTICLE_IMAGE_LIBRARY, BRAND_DOMAIN, BRAND_NAME_AR, getPublishingWindow } from "@/lib/abrag-config";
+import {
+  ARTICLE_IMAGE_LIBRARY,
+  BRAND_DOMAIN,
+  BRAND_NAME_AR,
+  GOOGLE_PLAY_APP_URL,
+  getPublishingWindow,
+} from "@/lib/abrag-config";
+import { trackGaEvent } from "@/lib/analytics";
 import { Theme, useFalakTheme } from "./ThemeProvider";
 import { useAbragAuth } from "./AuthProvider";
 import { subscribeDailyHoroscopePush } from "@/lib/native-bridge";
@@ -182,6 +190,7 @@ export function SiteHeader({
   const [studiosMenuOpen, setStudiosMenuOpen] = useState(false);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
+  const [isNativeShell, setIsNativeShell] = useState(false);
 
   const [query, setQuery] = useState("");
   const [hits, setHits] = useState<SearchHit[]>([]);
@@ -196,6 +205,10 @@ export function SiteHeader({
   }));
 
   useEffect(() => {
+    const cap = (window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor;
+    if (cap?.isNativePlatform?.()) {
+      setIsNativeShell(true);
+    }
     const win = getPublishingWindow(new Date());
     const dates = getArabicDates(win.todayIso);
     const liveLunar = getLunarTelemetry(win.todayIso);
@@ -487,6 +500,28 @@ export function SiteHeader({
               )}
             </div>
 
+            {/* Google Play Android App Download Button (web visitors only) */}
+            {!isNativeShell && (
+              <a
+                href={GOOGLE_PLAY_APP_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                id="header-google-play-link"
+                className="btn-outline btn-sm"
+                onClick={() => trackGaEvent("click_google_play_download", { source: "header" })}
+                style={{
+                  borderColor: "var(--gold)",
+                  color: "var(--gold)",
+                  whiteSpace: "nowrap",
+                  gap: "0.35rem",
+                }}
+                aria-label="تحميل تطبيق أبراج من Google Play"
+              >
+                <Smartphone size={14} strokeWidth={2} />
+                <span>تطبيق أندرويد</span>
+              </a>
+            )}
+
             {/* EXCLUSIVE ADMIN DASHBOARD BUTTON — ONLY VISIBLE TO ahmed.elgarhy10@gmail.com */}
             {isAdmin && (
               <Link
@@ -636,6 +671,22 @@ export function SiteHeader({
                   {st.label}
                 </Link>
               ))}
+              {!isNativeShell && (
+                <a
+                  href={GOOGLE_PLAY_APP_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mobile-drawer-link"
+                  style={{ borderColor: "var(--gold)", color: "var(--gold)", gridColumn: "1 / -1", justifyContent: "center" }}
+                  onClick={() => {
+                    trackGaEvent("click_google_play_download", { source: "mobile_drawer" });
+                    setMobileDrawerOpen(false);
+                  }}
+                >
+                  <Smartphone size={15} />
+                  <span>تحميل تطبيق أبراج من Google Play</span>
+                </a>
+              )}
               {!user && (
                 <Link
                   href="/login"

@@ -42,6 +42,7 @@ self.addEventListener("fetch", (event) => {
   if (
     url.pathname.startsWith("/api/") ||
     url.pathname === "/ads.txt" ||
+    url.pathname === "/app-ads.txt" ||
     url.pathname === "/robots.txt" ||
     url.pathname === "/sitemap.xml"
   ) {

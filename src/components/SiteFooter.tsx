@@ -1,6 +1,7 @@
 import Link from "next/link";
+import { Smartphone } from "lucide-react";
 import { ZODIAC_SIGNS } from "@/data/zodiac";
-import { ARTICLE_IMAGE_LIBRARY, BRAND_DOMAIN, BRAND_NAME_AR } from "@/lib/abrag-config";
+import { ARTICLE_IMAGE_LIBRARY, BRAND_DOMAIN, BRAND_NAME_AR, GOOGLE_PLAY_APP_URL } from "@/lib/abrag-config";
 import { assetPath } from "@/lib/asset-path";
 
 export function SiteFooter({ totalPages }: { totalPages: number }) {
@@ -30,6 +31,31 @@ export function SiteFooter({ totalPages }: { totalPages: number }) {
             <p style={{ fontSize: "0.78rem", color: "var(--ink-muted)", marginTop: "1rem", lineHeight: 1.75 }}>
               <strong>سياسة صفر تنبؤ مستقبلي:</strong> لا يقدّم موقع وتطبيق {BRAND_DOMAIN} أي تنبؤات مستقبلية أو ادعاءات غيبية؛ جميع المقالات والأدوات مصممة للترفيه الثقافي وتحليل الشخصيات وتقديم نصائح عملية قوية يومياً.
             </p>
+            <a
+              href={GOOGLE_PLAY_APP_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "0.65rem",
+                marginTop: "1.1rem",
+                padding: "0.65rem 1.05rem",
+                borderRadius: "14px",
+                background: "rgba(255,255,255,0.06)",
+                border: "1px solid var(--gold)",
+                color: "var(--ink-primary)",
+                textDecoration: "none",
+                boxShadow: "0 8px 24px rgba(0,0,0,0.22)",
+              }}
+              aria-label="تحميل تطبيق أبراج من Google Play"
+            >
+              <Smartphone size={20} style={{ color: "var(--gold)", flexShrink: 0 }} />
+              <span style={{ display: "flex", flexDirection: "column", lineHeight: 1.25 }}>
+                <span style={{ fontSize: "0.66rem", color: "var(--ink-muted)" }}>احصل عليه الآن مجاناً من</span>
+                <strong style={{ fontSize: "0.88rem", color: "var(--gold)" }}>Google Play (أندرويد)</strong>
+              </span>
+            </a>
           </div>
 
           <div>
@@ -85,7 +111,14 @@ export function SiteFooter({ totalPages }: { totalPages: number }) {
           }}
         >
           <span>© {new Date().getFullYear()} {BRAND_NAME_AR} ({BRAND_DOMAIN}) — جميع الحقوق محفوظة.</span>
-          <span>تطبيق أبراج متاح على أندرويد وآيفون وهواوي</span>
+          <a
+            href={GOOGLE_PLAY_APP_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{ color: "var(--gold)", textDecoration: "underline", fontWeight: 600 }}
+          >
+            حمّل تطبيق أبراج الرسمي على Google Play
+          </a>
         </div>
       </div>
     </footer>

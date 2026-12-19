@@ -19,6 +19,10 @@ export const GA4_MEASUREMENT_ID = (
   "G-D1ESRTYLVF"
 ).trim();
 
+/** Official Google Play Store URL for Abrag Android app */
+export const GOOGLE_PLAY_APP_URL =
+  "https://play.google.com/store/apps/details?id=com.abrag.app";
+
 /** Unified professional image library shared across daily & evergreen articles */
 export const ARTICLE_IMAGE_LIBRARY = {
   dailyHoroscopeCover: "/images/library/daily-horoscope-cover.jpg",
