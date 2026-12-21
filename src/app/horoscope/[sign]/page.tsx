@@ -38,6 +38,13 @@ import { buildFullDailyZodiacArticle } from "@/lib/free-article-engine";
 import { assetPath } from "@/lib/asset-path";
 import { JsonLd } from "@/components/JsonLd";
 import { SignDailyPortalClient } from "@/components/SignDailyPortalClient";
+import {
+  buildBreadcrumbNode,
+  buildFaqNode,
+  buildWebPageNode,
+  buildZodiacEntityNode,
+  getSignKeywordCluster,
+} from "@/lib/seo-geo-aeo";
 
 export function generateStaticParams() {
   return ZODIAC_SIGNS.map((s) => ({ sign: s.slug }));
@@ -62,7 +69,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   return {
     title: { absolute: title },
     description,
-    keywords: enc.seoKeywordsAr,
+    keywords: getSignKeywordCluster(sign),
     alternates: {
       canonical: `${SITE_URL}/horoscope/${sign.slug}/`,
     },
@@ -104,61 +111,45 @@ export default async function SignPortalPage({ params }: PageProps) {
 
   const combinedFaqs = [...enc.comprehensiveFaqs, ...activeArticle.faqs.slice(0, 2)];
 
+  const signKeywords = getSignKeywordCluster(sign);
   const profileGraphSchema = {
     "@context": "https://schema.org",
     "@graph": [
-      {
-        "@type": "WebPage",
-        "@id": `${SITE_URL}/horoscope/${sign.slug}/#webpage`,
+      buildWebPageNode({
         url: `${SITE_URL}/horoscope/${sign.slug}/`,
         name: `${sign.fullNameAr}: حظك اليوم، الصفات والعيوب والحب والتوافق | ${BRAND_NAME_AR}`,
         description: enc.geoDefinitionAr,
-        isPartOf: { "@id": `${SITE_URL}/#website` },
-        inLanguage: "ar",
         dateModified: activeArticle.dateIso,
-        mainEntity: { "@id": `${SITE_URL}/horoscope/${sign.slug}/#article` },
-      },
-      {
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          { "@type": "ListItem", position: 1, name: "الرئيسية", item: `${SITE_URL}/` },
-          { "@type": "ListItem", position: 2, name: "موسوعة الأبراج", item: `${SITE_URL}/daily-horoscopes/` },
-          { "@type": "ListItem", position: 3, name: sign.fullNameAr, item: `${SITE_URL}/horoscope/${sign.slug}/` },
-        ],
-      },
+        mainEntityId: `${SITE_URL}/horoscope/${sign.slug}/#article`,
+        speakableSelectors: ["h1", ".quick-answer-text", ".faq-q", ".faq-a"],
+      }),
+      buildBreadcrumbNode([
+        { name: "الرئيسية", url: `${SITE_URL}/` },
+        { name: "موسوعة الأبراج", url: `${SITE_URL}/daily-horoscopes/` },
+        { name: sign.fullNameAr, url: `${SITE_URL}/horoscope/${sign.slug}/` },
+      ]),
+      buildZodiacEntityNode(sign, enc),
       {
         "@type": "Article",
         "@id": `${SITE_URL}/horoscope/${sign.slug}/#article`,
         mainEntityOfPage: { "@id": `${SITE_URL}/horoscope/${sign.slug}/#webpage` },
         headline: `${sign.fullNameAr} (${sign.nameEn}): حظك اليوم، الصفات والعيوب، الحب والزواج، والدليل الشامل`,
         description: enc.geoDefinitionAr,
-        about: {
-          "@type": "Thing",
-          name: sign.fullNameAr,
-          alternateName: sign.nameEn,
-          description: sign.overviewAr,
-        },
+        about: { "@id": `${SITE_URL}/horoscope/${sign.slug}/#entity` },
         image: `${SITE_URL}${ARTICLE_IMAGE_LIBRARY.dailyHoroscopeCover}`,
         datePublished: activeArticle.dateIso,
         dateModified: activeArticle.dateIso,
         wordCount: activeArticle.wordCount + 2200,
         inLanguage: "ar",
-        keywords: enc.seoKeywordsAr.join(", "),
+        keywords: signKeywords.join(", "),
         author: {
           "@type": "Person",
-          name: "فريق تحرير موسوعة أبراج",
+          name: "فريق تحرير موسوعة أبراج نت",
           jobTitle: "قسم تحليل الشخصيات والأدلة الثقافية للأبراج",
         },
         publisher: { "@id": `${SITE_URL}/#organization` },
       },
-      {
-        "@type": "FAQPage",
-        mainEntity: combinedFaqs.map((f) => ({
-          "@type": "Question",
-          name: f.q,
-          acceptedAnswer: { "@type": "Answer", text: f.a },
-        })),
-      },
+      buildFaqNode(combinedFaqs),
     ],
   };
 

@@ -10,6 +10,8 @@ import {
 import { buildDailyRoundupArticle } from "@/lib/free-article-engine";
 import { DailyHoroscopesLiveClient } from "@/components/DailyHoroscopesLiveClient";
 import { JsonLd } from "@/components/JsonLd";
+import { ZODIAC_SIGNS } from "@/data/zodiac";
+import { buildBreadcrumbNode, buildWebPageNode } from "@/lib/seo-geo-aeo";
 
 export async function generateMetadata(): Promise<Metadata> {
   const pub = getPublishingWindow();
@@ -35,6 +37,13 @@ export default function DailyHoroscopesRoundupPage() {
   const schema = {
     "@context": "https://schema.org",
     "@graph": [
+      buildWebPageNode({
+        url: `${SITE_URL}/daily-horoscopes/`,
+        name: "حظك اليوم والأبراج اليومية — تحديث يومي لجميع الأبراج",
+        description: featured.metaDescription,
+        dateModified: featured.dateIso,
+        speakableSelectors: ["h1", ".quick-answer-text"],
+      }),
       {
         "@type": "Article",
         headline: featured.titleAr,
@@ -44,15 +53,22 @@ export default function DailyHoroscopesRoundupPage() {
         dateModified: featured.dateIso,
         wordCount: featured.wordCount,
         inLanguage: "ar",
-        publisher: { "@type": "Organization", name: `${BRAND_NAME_AR} (${BRAND_DOMAIN})`, url: SITE_URL },
+        publisher: { "@id": `${SITE_URL}/#organization` },
       },
       {
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          { "@type": "ListItem", position: 1, name: "الرئيسية", item: `${SITE_URL}/` },
-          { "@type": "ListItem", position: 2, name: "حظك اليوم والأبراج اليومية", item: `${SITE_URL}/daily-horoscopes/` },
-        ],
+        "@type": "ItemList",
+        name: "الأبراج اليومية الاثنا عشر",
+        itemListElement: ZODIAC_SIGNS.map((sign, idx) => ({
+          "@type": "ListItem",
+          position: idx + 1,
+          name: `${sign.fullNameAr} — حظك اليوم`,
+          url: `${SITE_URL}/horoscope/${sign.slug}/`,
+        })),
       },
+      buildBreadcrumbNode([
+        { name: "الرئيسية", url: `${SITE_URL}/` },
+        { name: "حظك اليوم والأبراج اليومية", url: `${SITE_URL}/daily-horoscopes/` },
+      ]),
     ],
   };
 

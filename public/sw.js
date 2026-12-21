@@ -44,7 +44,10 @@ self.addEventListener("fetch", (event) => {
     url.pathname === "/ads.txt" ||
     url.pathname === "/app-ads.txt" ||
     url.pathname === "/robots.txt" ||
-    url.pathname === "/sitemap.xml"
+    url.pathname === "/sitemap.xml" ||
+    url.pathname === "/llms.txt" ||
+    url.pathname === "/llms-full.txt" ||
+    url.pathname === "/feed.xml"
   ) {
     return;
   }

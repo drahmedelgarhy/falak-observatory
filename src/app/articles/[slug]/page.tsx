@@ -12,6 +12,7 @@ import {
   getAutoPublishedGeneralArticles,
 } from "@/lib/free-article-engine";
 import { JsonLd } from "@/components/JsonLd";
+import { buildBreadcrumbNode, buildFaqNode, buildWebPageNode } from "@/lib/seo-geo-aeo";
 
 export function generateStaticParams() {
   const slugs = new Set(EDITORIAL_ARTICLES.map((a) => a.slug));
@@ -28,12 +29,19 @@ type PageProps = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
   const art = getArticleBySlug(slug);
-  if (art) return { title: art.titleAr, description: art.subtitleAr };
+  if (art) {
+    return {
+      title: art.titleAr,
+      description: art.subtitleAr,
+      alternates: { canonical: `${SITE_URL}/articles/${art.slug}/` },
+    };
+  }
   const autoArt = getAutoPublishedArticleBySlug(slug);
   if (autoArt) {
     return {
       title: autoArt.metaTitle,
       description: autoArt.metaDescription,
+      alternates: { canonical: `${SITE_URL}/articles/${autoArt.slug}/` },
       openGraph: {
         title: autoArt.titleAr,
         description: autoArt.metaDescription,
@@ -42,7 +50,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     };
   }
   const gen = getGeneratedArticleBySlug(slug);
-  if (gen) return { title: gen.metaTitle, description: gen.metaDescription };
+  if (gen) {
+    return {
+      title: gen.metaTitle,
+      description: gen.metaDescription,
+      alternates: { canonical: `${SITE_URL}/articles/${gen.slug}/` },
+    };
+  }
   return { title: "المقال غير موجود" };
 }
 
@@ -54,33 +68,43 @@ export default async function ArticleDetailPage({ params }: PageProps) {
   if (!art && !autoArt && !gen) notFound();
 
   if (art) {
-    const schema = {
+    const pageUrl = `${SITE_URL}/articles/${art.slug}/`;
+    const graphSchema = {
       "@context": "https://schema.org",
-      "@type": "Article",
-      headline: art.titleAr,
-      description: art.subtitleAr,
-      datePublished: art.publishedAt,
-      author: { "@type": "Person", name: art.authorAr },
-      publisher: { "@type": "Organization", name: `${BRAND_NAME_AR} (${BRAND_DOMAIN})`, url: SITE_URL },
-      inLanguage: "ar",
-    };
-
-    const faqSchema = {
-      "@context": "https://schema.org",
-      "@type": "FAQPage",
-      mainEntity: art.faqs.map((f) => ({
-        "@type": "Question",
-        name: f.q,
-        acceptedAnswer: { "@type": "Answer", text: f.a },
-      })),
+      "@graph": [
+        buildWebPageNode({
+          url: pageUrl,
+          name: art.titleAr,
+          description: art.subtitleAr,
+          dateModified: art.publishedAt,
+          mainEntityId: `${pageUrl}#article`,
+        }),
+        buildBreadcrumbNode([
+          { name: "الرئيسية", url: `${SITE_URL}/` },
+          { name: "المجلة", url: `${SITE_URL}/articles/` },
+          { name: art.categoryLabelAr, url: pageUrl },
+        ]),
+        {
+          "@type": "Article",
+          "@id": `${pageUrl}#article`,
+          mainEntityOfPage: { "@id": `${pageUrl}#webpage` },
+          headline: art.titleAr,
+          description: art.subtitleAr,
+          datePublished: art.publishedAt,
+          dateModified: art.publishedAt,
+          author: { "@type": "Person", name: art.authorAr },
+          publisher: { "@id": `${SITE_URL}/#organization` },
+          inLanguage: "ar",
+        },
+        buildFaqNode(art.faqs),
+      ],
     };
 
     const related = EDITORIAL_ARTICLES.filter((a) => a.slug !== art.slug).slice(0, 3);
 
     return (
       <div className="container" style={{ paddingBottom: "4rem" }}>
-        <JsonLd data={schema} />
-        <JsonLd data={faqSchema} />
+        <JsonLd data={graphSchema} />
 
         <nav className="breadcrumbs">
           <Link href="/">الرئيسية</Link>
@@ -147,27 +171,37 @@ export default async function ArticleDetailPage({ params }: PageProps) {
   }
 
   if (autoArt) {
-    const schema = {
+    const pageUrl = `${SITE_URL}/articles/${autoArt.slug}/`;
+    const graphSchema = {
       "@context": "https://schema.org",
-      "@type": "Article",
-      headline: autoArt.titleAr,
-      description: autoArt.metaDescription,
-      image: `${SITE_URL}${autoArt.coverImage}`,
-      datePublished: autoArt.dateIso,
-      dateModified: autoArt.dateIso,
-      wordCount: autoArt.wordCount,
-      inLanguage: "ar",
-      publisher: { "@type": "Organization", name: `${BRAND_NAME_AR} (${BRAND_DOMAIN})`, url: SITE_URL },
-    };
-
-    const faqSchema = {
-      "@context": "https://schema.org",
-      "@type": "FAQPage",
-      mainEntity: autoArt.faqs.map((f) => ({
-        "@type": "Question",
-        name: f.q,
-        acceptedAnswer: { "@type": "Answer", text: f.a },
-      })),
+      "@graph": [
+        buildWebPageNode({
+          url: pageUrl,
+          name: autoArt.titleAr,
+          description: autoArt.metaDescription,
+          dateModified: autoArt.dateIso,
+          mainEntityId: `${pageUrl}#article`,
+        }),
+        buildBreadcrumbNode([
+          { name: "الرئيسية", url: `${SITE_URL}/` },
+          { name: "المجلة", url: `${SITE_URL}/articles/` },
+          { name: autoArt.categoryLabelAr, url: pageUrl },
+        ]),
+        {
+          "@type": "Article",
+          "@id": `${pageUrl}#article`,
+          mainEntityOfPage: { "@id": `${pageUrl}#webpage` },
+          headline: autoArt.titleAr,
+          description: autoArt.metaDescription,
+          image: `${SITE_URL}${autoArt.coverImage}`,
+          datePublished: autoArt.dateIso,
+          dateModified: autoArt.dateIso,
+          wordCount: autoArt.wordCount,
+          inLanguage: "ar",
+          publisher: { "@id": `${SITE_URL}/#organization` },
+        },
+        buildFaqNode(autoArt.faqs),
+      ],
     };
 
     const moreGeneral = getAutoPublishedGeneralArticles()
@@ -176,8 +210,7 @@ export default async function ArticleDetailPage({ params }: PageProps) {
 
     return (
       <div className="container" style={{ paddingBottom: "4rem" }}>
-        <JsonLd data={schema} />
-        <JsonLd data={faqSchema} />
+        <JsonLd data={graphSchema} />
 
         <nav className="breadcrumbs">
           <Link href="/">الرئيسية</Link>
@@ -282,8 +315,37 @@ export default async function ArticleDetailPage({ params }: PageProps) {
   }
 
   const g = gen!;
+  const genUrl = `${SITE_URL}/articles/${g.slug}/`;
+  const genSchema = {
+    "@context": "https://schema.org",
+    "@graph": [
+      buildWebPageNode({
+        url: genUrl,
+        name: g.titleAr,
+        description: g.metaDescription,
+        dateModified: g.publishedAt,
+        mainEntityId: `${genUrl}#article`,
+      }),
+      buildBreadcrumbNode([
+        { name: "الرئيسية", url: `${SITE_URL}/` },
+        { name: "المجلة", url: `${SITE_URL}/articles/` },
+        { name: g.titleAr, url: genUrl },
+      ]),
+      {
+        "@type": "Article",
+        "@id": `${genUrl}#article`,
+        mainEntityOfPage: { "@id": `${genUrl}#webpage` },
+        headline: g.titleAr,
+        description: g.metaDescription,
+        datePublished: g.publishedAt,
+        inLanguage: "ar",
+        publisher: { "@id": `${SITE_URL}/#organization` },
+      },
+    ],
+  };
   return (
     <div className="container" style={{ paddingBottom: "4rem" }}>
+      <JsonLd data={genSchema} />
       <nav className="breadcrumbs">
         <Link href="/">الرئيسية</Link>
         <span>/</span>

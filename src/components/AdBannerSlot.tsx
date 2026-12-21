@@ -3,9 +3,11 @@
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Crown, PlayCircle } from "lucide-react";
+import { Capacitor } from "@capacitor/core";
 import { ADSENSE_CLIENT_ID } from "@/lib/abrag-config";
 import { loadUserProfile, saveUserProfile } from "@/lib/user-store";
 import { triggerHaptic } from "@/lib/native-bridge";
+import { showNativeRewardedAd } from "@/lib/admob-service";
 
 declare global {
   interface Window {
@@ -58,6 +60,20 @@ export function AdBannerSlot({
   const handleRewardClick = async () => {
     await triggerHaptic("medium");
     setRewardState("watching");
+
+    if (Capacitor.isNativePlatform()) {
+      const earned = await showNativeRewardedAd();
+      if (earned) {
+        const p = loadUserProfile();
+        saveUserProfile({ bonusReadingsUnlocked: (p.bonusReadingsUnlocked || 0) + 1 });
+        setRewardState("unlocked");
+        onRewardUnlocked?.();
+      } else {
+        setRewardState("idle");
+      }
+      return;
+    }
+
     setTimeout(() => {
       const p = loadUserProfile();
       saveUserProfile({ bonusReadingsUnlocked: (p.bonusReadingsUnlocked || 0) + 1 });

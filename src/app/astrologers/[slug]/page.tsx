@@ -7,6 +7,7 @@ import { ZODIAC_SIGNS, getZodiacImage } from "@/data/zodiac";
 import { ARTICLE_IMAGE_LIBRARY, BRAND_DOMAIN, BRAND_NAME_AR, SITE_URL } from "@/lib/abrag-config";
 import { assetPath } from "@/lib/asset-path";
 import { JsonLd } from "@/components/JsonLd";
+import { buildBreadcrumbNode, buildWebPageNode } from "@/lib/seo-geo-aeo";
 
 export function generateStaticParams() {
   return FAMOUS_ASTROLOGERS.map((a) => ({ slug: a.slug }));
@@ -20,9 +21,15 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!expert) return { title: "غير موجود" };
 
   return {
-    title: `${expert.nameAr} — السيرة والمنهج والأسلوب في ثقافة الأبراج | ${BRAND_NAME_AR}`,
-    description: `تعرف على مسيرة ${expert.nameAr} (${expert.countryAr}) وأسلوبها المميز في ${expert.specialtyAr} ضمن موسوعة علماء الأبراج على ${BRAND_DOMAIN}.`,
+    title: `${expert.nameAr} — السيرة والمنهج والأسلوب في ثقافة الأبراج`,
+    description: `تعرف على مسيرة ${expert.nameAr} (${expert.countryAr}) وأسلوبه المميز في ${expert.specialtyAr} ضمن موسوعة علماء الأبراج على ${BRAND_DOMAIN}.`,
+    alternates: {
+      canonical: `${SITE_URL}/astrologers/${expert.slug}/`,
+    },
     openGraph: {
+      type: "profile",
+      url: `${SITE_URL}/astrologers/${expert.slug}/`,
+      siteName: BRAND_NAME_AR,
       images: [{ url: ARTICLE_IMAGE_LIBRARY.dailyHoroscopeCover, width: 1200, height: 675 }],
     },
   };
@@ -33,14 +40,32 @@ export default async function AstrologerDetailPage({ params }: PageProps) {
   const expert = getAstrologerBySlug(slug);
   if (!expert) notFound();
 
+  const pageUrl = `${SITE_URL}/astrologers/${expert.slug}/`;
   const personSchema = {
     "@context": "https://schema.org",
-    "@type": "Person",
-    name: expert.nameAr,
-    alternateName: expert.nameEn,
-    description: expert.bioAr,
-    knowsAbout: expert.specialtyAr,
-    url: `${SITE_URL}/astrologers/${expert.slug}`,
+    "@graph": [
+      buildWebPageNode({
+        type: "ProfilePage",
+        url: pageUrl,
+        name: `${expert.nameAr} — المنهج والأسلوب التحريري`,
+        description: expert.bioAr,
+        mainEntityId: `${pageUrl}#person`,
+      }),
+      buildBreadcrumbNode([
+        { name: "الرئيسية", url: `${SITE_URL}/` },
+        { name: "علماء الأبراج", url: `${SITE_URL}/astrologers/` },
+        { name: expert.nameAr, url: pageUrl },
+      ]),
+      {
+        "@type": "Person",
+        "@id": `${pageUrl}#person`,
+        name: expert.nameAr,
+        alternateName: expert.nameEn,
+        description: expert.bioAr,
+        knowsAbout: expert.specialtyAr,
+        url: pageUrl,
+      },
+    ],
   };
 
   return (

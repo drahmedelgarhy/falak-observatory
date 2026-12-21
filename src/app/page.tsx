@@ -24,10 +24,17 @@ import { AdBannerSlot } from "@/components/AdBannerSlot";
 import { DreamInterpreterWidget } from "@/components/DreamInterpreterWidget";
 import { SynastryLabWidget } from "@/components/SynastryLabWidget";
 import { JsonLd } from "@/components/JsonLd";
+import {
+  SITE_DESCRIPTION_AR,
+  SITE_TITLE_AR,
+  buildFaqNode,
+  buildWebPageNode,
+  buildZodiacDefinedTermSetNode,
+  getSignWikidataUri,
+} from "@/lib/seo-geo-aeo";
 
-const HOME_TITLE = "أبراج - الأبراج اليومية وحظك اليوم وتوافق الأبراج لحظة بلحظة | Abrag";
-const HOME_DESCRIPTION =
-  "أبراج (Abrag): دليلك العربي الأول للأبراج اليومية وحظك اليوم لحظة بلحظة، صفات وأسرار الأبراج الـ 12، توافق الأبراج في الحب والزواج، وتفسير الأحلام.";
+const HOME_TITLE = SITE_TITLE_AR;
+const HOME_DESCRIPTION = SITE_DESCRIPTION_AR;
 
 export const metadata: Metadata = {
   title: { absolute: HOME_TITLE },
@@ -92,17 +99,14 @@ export default function HomePage() {
   const homeGraphSchema = {
     "@context": "https://schema.org",
     "@graph": [
-      {
-        "@type": "WebPage",
-        "@id": `${SITE_URL}/#webpage`,
+      buildWebPageNode({
         url: `${SITE_URL}/`,
         name: HOME_TITLE,
         description: HOME_DESCRIPTION,
-        isPartOf: { "@id": `${SITE_URL}/#website` },
-        about: { "@id": `${SITE_URL}/#organization` },
-        inLanguage: "ar",
         dateModified: pub.todayIso,
-      },
+        speakableSelectors: ["h1", ".quick-answer-text", ".faq-q", ".faq-a"],
+      }),
+      buildZodiacDefinedTermSetNode(),
       {
         "@type": "ItemList",
         "@id": `${SITE_URL}/#zodiac-signs`,
@@ -114,16 +118,10 @@ export default function HomePage() {
           name: sign.fullNameAr,
           description: `${sign.fullNameAr} (${sign.dateRangeAr}) — العنصر: ${sign.element} · حظك اليوم وصفاته الكاملة`,
           url: `${SITE_URL}/horoscope/${sign.slug}/`,
+          sameAs: getSignWikidataUri(sign.slug),
         })),
       },
-      {
-        "@type": "FAQPage",
-        mainEntity: HOME_FAQS.map((f) => ({
-          "@type": "Question",
-          name: f.q,
-          acceptedAnswer: { "@type": "Answer", text: f.a },
-        })),
-      },
+      buildFaqNode(HOME_FAQS),
     ],
   };
 
@@ -152,7 +150,7 @@ export default function HomePage() {
                 fontWeight: 700,
               }}
             >
-              أبراج — الأبراج اليومية وحظك اليوم وتوافق الأبراج لحظة بلحظة
+              أبراج نت — الأبراج اليومية وحظك اليوم وتوافق الأبراج لحظة بلحظة
             </h1>
             <p style={{ margin: 0, fontSize: "0.86rem", color: "var(--ink-secondary)", lineHeight: 1.55 }}>
               دليلك العربي الشامل لصفات وأسرار الأبراج الـ 12، حظك اليوم، وتوافق الحب والزواج.
@@ -390,6 +388,15 @@ export default function HomePage() {
             </Link>
           </div>
 
+          <div className="quick-answer-box" style={{ marginBottom: "1.6rem" }}>
+            <span className="quick-answer-label">
+              ما هي منصة أبراج نت (Abrag Net) وما الذي تقدمه؟
+            </span>
+            <p className="quick-answer-text">
+              <strong>أبراج نت (abrag.net)</strong> منصة عربية شاملة تقدّم حظك اليوم والأبراج اليومية المحدّثة كل ليلة الساعة 10 مساءً بتوقيت القاهرة، موسوعة مفصّلة لصفات وعيوب وتوافق الأبراج الـ 12 في الحب والزواج، موسوعة تفسير الأحلام، وملفات أشهر علماء الأبراج، بأسلوب ثقافي ترفيهي خالٍ تماماً من التنبؤات المستقبلية.
+            </p>
+          </div>
+
           <div className="hairline-grid-4">
             {FAMOUS_ASTROLOGERS.slice(0, 4).map((ex) => (
               <Link key={ex.slug} href={`/astrologers/${ex.slug}`} className="hairline-cell">
@@ -511,6 +518,15 @@ export default function HomePage() {
                 اختر برجك للدخول مباشرة إلى موسوعته الكاملة وتحديثه اليومي، وتفاصيل الرجل والمرأة، والتوافق في الحب والزواج.
               </p>
             </div>
+          </div>
+
+          <div className="quick-answer-box" style={{ marginBottom: "1.6rem" }}>
+            <span className="quick-answer-label">
+              ما هي منصة أبراج نت (Abrag Net) وما الذي تقدمه؟
+            </span>
+            <p className="quick-answer-text">
+              <strong>أبراج نت (abrag.net)</strong> منصة عربية شاملة تقدّم حظك اليوم والأبراج اليومية المحدّثة كل ليلة الساعة 10 مساءً بتوقيت القاهرة، موسوعة مفصّلة لصفات وعيوب وتوافق الأبراج الـ 12 في الحب والزواج، موسوعة تفسير الأحلام، وملفات أشهر علماء الأبراج، بأسلوب ثقافي ترفيهي خالٍ تماماً من التنبؤات المستقبلية.
+            </p>
           </div>
 
           <div className="hairline-grid-4">

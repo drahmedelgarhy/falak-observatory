@@ -4,13 +4,23 @@
  */
 
 export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://abrag.net";
-export const BRAND_NAME_AR = "أبراج";
+export const BRAND_NAME_AR = "أبراج نت";
+export const BRAND_SHORT_NAME_AR = "أبراج";
 export const BRAND_DOMAIN = "abrag.net";
-export const BRAND_TAGLINE_AR = "المرصد العربي للأبراج اليومية والنصائح القوية والترفيه الثقافي";
+export const BRAND_TAGLINE_AR = "الأبراج اليومية وحظك اليوم وتوافق الأبراج لحظة بلحظة";
 
 /** Verified Google AdSense publisher & client identifiers */
 export const ADSENSE_PUBLISHER_ID = "pub-6585513721433011";
 export const ADSENSE_CLIENT_ID = "ca-pub-6585513721433011";
+
+/** Verified Google AdMob App & Ad Unit IDs for Android (com.abrag.app) */
+export const ADMOB_CONFIG = {
+  appId: "ca-app-pub-6585513721433011~5059988933",
+  bannerId: "ca-app-pub-6585513721433011/2076259020",
+  interstitialId: "ca-app-pub-6585513721433011/1553514842",
+  rewardedId: "ca-app-pub-6585513721433011/5147301619",
+  interstitialCooldownMs: 180_000,
+} as const;
 
 /** Verified Google Analytics 4 (GA4) Measurement ID for abrag.net */
 export const GA4_MEASUREMENT_ID = (

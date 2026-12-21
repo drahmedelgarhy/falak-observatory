@@ -1,16 +1,19 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getGeneratedArticles, getPlatformStats } from "@/lib/db";
+import { buildSeoGeoAeoAuditSnapshot } from "@/lib/seo-geo-aeo";
 import { AdminFactoryConsole } from "@/components/AdminFactoryConsole";
+import { AdminSeoGeoAeoPanel } from "@/components/AdminSeoGeoAeoPanel";
 import { AdminGuard } from "@/components/AdminGuard";
 
 export const metadata: Metadata = {
-  title: "لوحة التحكم الإدارية — أبراج نت (abrag.net)",
+  title: "لوحة التحكم الإدارية ونظام SEO + GEO + AEO — أبراج نت",
   robots: { index: false, follow: false },
 };
 
 export default function AdminPage() {
   const stats = getPlatformStats();
+  const seoAudit = buildSeoGeoAeoAuditSnapshot();
   const recentArticles = getGeneratedArticles(undefined, 12, 0).map((a) => ({
     slug: a.slug,
     category: a.category,
@@ -25,19 +28,21 @@ export default function AdminPage() {
       <nav className="breadcrumbs">
         <Link href="/">الرئيسية</Link>
         <span>/</span>
-        <strong style={{ color: "var(--gold)" }}>لوحة التحكم الإدارية (أبراج)</strong>
+        <strong style={{ color: "var(--gold)" }}>لوحة التحكم الإدارية (أبراج نت)</strong>
       </nav>
 
       <AdminGuard>
         <div className="section-header-bar" style={{ paddingTop: "0.5rem", marginBottom: "1.75rem" }}>
           <div>
-            <span className="eyebrow">ABRAG.NET · ADMIN DASHBOARD & 5,000+ SEO ENGINE</span>
-            <h1 className="section-title">لوحة التحكم الإدارية ومصنع المقالات التلقائي</h1>
+            <span className="eyebrow">ABRAG.NET · SEO + GEO + AEO COMMAND CENTER</span>
+            <h1 className="section-title">لوحة التحكم الإدارية ونظام SEO + GEO + AEO</h1>
             <p className="section-subtitle">
-              إدارة النشر اليومي الساعة 10 مساءً (15 مقالة يومياً)، نشر فيديوهات الريلز الحصرية، وربط مشروع Firebase (abrag).
+              مراقبة صحة السيو والذكاء الاصطناعي التوليدي (GEO/AEO)، محاكي نتائج جوجل وAI Overview، إدارة الخرائط وملفات llms.txt وRSS، والنشر اليومي الساعة 10 مساءً.
             </p>
           </div>
         </div>
+
+        <AdminSeoGeoAeoPanel audit={seoAudit} />
 
         <AdminFactoryConsole
           initialStats={stats}

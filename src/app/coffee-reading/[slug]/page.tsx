@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import { COFFEE_SYMBOLS, getCoffeeSymbolBySlug } from "@/data/coffee-symbols";
 import { getGeneratedArticleBySlug, getGeneratedArticles } from "@/lib/db";
 import { JsonLd } from "@/components/JsonLd";
+import { SITE_URL } from "@/lib/abrag-config";
+import { buildBreadcrumbNode, buildWebPageNode } from "@/lib/seo-geo-aeo";
 
 export function generateStaticParams() {
   const slugs = new Set(COFFEE_SYMBOLS.map((c) => c.slug));
@@ -20,10 +22,17 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     return {
       title: `تفسير رمز ${sym.nameAr} في قراءة الفنجان (القاع، الوسط، الحافة)`,
       description: sym.summaryAr,
+      alternates: { canonical: `${SITE_URL}/coffee-reading/${sym.slug}/` },
     };
   }
   const gen = getGeneratedArticleBySlug(slug);
-  if (gen) return { title: gen.metaTitle, description: gen.metaDescription };
+  if (gen) {
+    return {
+      title: gen.metaTitle,
+      description: gen.metaDescription,
+      alternates: { canonical: `${SITE_URL}/coffee-reading/${gen.slug}/` },
+    };
+  }
   return { title: "الرمز غير موجود" };
 }
 
@@ -35,17 +44,35 @@ export default async function CoffeeSymbolDetailPage({ params }: PageProps) {
 
   if (sym) {
     const others = COFFEE_SYMBOLS.filter((c) => c.slug !== sym.slug).slice(0, 6);
+    const pageUrl = `${SITE_URL}/coffee-reading/${sym.slug}/`;
+    const schema = {
+      "@context": "https://schema.org",
+      "@graph": [
+        buildWebPageNode({
+          url: pageUrl,
+          name: `تفسير رمز ${sym.nameAr} في قراءة الفنجان`,
+          description: sym.summaryAr,
+          mainEntityId: `${pageUrl}#article`,
+        }),
+        buildBreadcrumbNode([
+          { name: "الرئيسية", url: `${SITE_URL}/` },
+          { name: "قراءة الفنجان", url: `${SITE_URL}/coffee-reading/` },
+          { name: `رمز ${sym.nameAr}`, url: pageUrl },
+        ]),
+        {
+          "@type": "Article",
+          "@id": `${pageUrl}#article`,
+          mainEntityOfPage: { "@id": `${pageUrl}#webpage` },
+          headline: `تفسير رمز ${sym.nameAr} في قراءة الفنجان`,
+          description: sym.summaryAr,
+          inLanguage: "ar",
+          publisher: { "@id": `${SITE_URL}/#organization` },
+        },
+      ],
+    };
     return (
       <div className="container" style={{ paddingBottom: "4rem" }}>
-        <JsonLd
-          data={{
-            "@context": "https://schema.org",
-            "@type": "Article",
-            headline: `تفسير رمز ${sym.nameAr} في قراءة الفنجان`,
-            description: sym.summaryAr,
-            inLanguage: "ar",
-          }}
-        />
+        <JsonLd data={schema} />
         <nav className="breadcrumbs">
           <Link href="/">الرئيسية</Link>
           <span>/</span>
@@ -59,6 +86,12 @@ export default async function CoffeeSymbolDetailPage({ params }: PageProps) {
           <h1 className="font-serif" style={{ fontSize: "clamp(2rem, 3.8vw, 3.1rem)", marginTop: "0.4rem" }}>
             تفسير رمز {sym.nameAr} في قراءة الفنجان
           </h1>
+          <div className="quick-answer-box" style={{ marginTop: "1rem" }}>
+            <span className="quick-answer-label">
+              الإجابة المباشرة · ماذا يعني رمز {sym.nameAr} في الفنجان؟
+            </span>
+            <p className="quick-answer-text">{sym.summaryAr}</p>
+          </div>
           <p style={{ fontSize: "1.05rem", color: "var(--ink-secondary)", marginTop: "0.85rem", lineHeight: 1.85 }}>
             {sym.summaryAr}
           </p>
@@ -106,8 +139,35 @@ export default async function CoffeeSymbolDetailPage({ params }: PageProps) {
   }
 
   const gen = generated!;
+  const genUrl = `${SITE_URL}/coffee-reading/${gen.slug}/`;
+  const genSchema = {
+    "@context": "https://schema.org",
+    "@graph": [
+      buildWebPageNode({
+        url: genUrl,
+        name: gen.titleAr,
+        description: gen.metaDescription,
+        mainEntityId: `${genUrl}#article`,
+      }),
+      buildBreadcrumbNode([
+        { name: "الرئيسية", url: `${SITE_URL}/` },
+        { name: "قراءة الفنجان", url: `${SITE_URL}/coffee-reading/` },
+        { name: gen.titleAr, url: genUrl },
+      ]),
+      {
+        "@type": "Article",
+        "@id": `${genUrl}#article`,
+        mainEntityOfPage: { "@id": `${genUrl}#webpage` },
+        headline: gen.titleAr,
+        description: gen.metaDescription,
+        inLanguage: "ar",
+        publisher: { "@id": `${SITE_URL}/#organization` },
+      },
+    ],
+  };
   return (
     <div className="container" style={{ paddingBottom: "4rem" }}>
+      <JsonLd data={genSchema} />
       <nav className="breadcrumbs">
         <Link href="/">الرئيسية</Link>
         <span>/</span>

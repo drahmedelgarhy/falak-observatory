@@ -5,6 +5,8 @@ import { DREAM_ENTRIES, getDreamBySlug } from "@/data/dreams";
 import { getGeneratedArticleBySlug, getGeneratedArticles } from "@/lib/db";
 import { JsonLd } from "@/components/JsonLd";
 import { BookmarkButton } from "@/components/BookmarkButton";
+import { SITE_URL } from "@/lib/abrag-config";
+import { buildBreadcrumbNode, buildFaqNode, buildWebPageNode } from "@/lib/seo-geo-aeo";
 
 export function generateStaticParams() {
   const slugs = new Set(DREAM_ENTRIES.map((d) => d.slug));
@@ -18,11 +20,19 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { slug } = await params;
   const seeded = getDreamBySlug(slug);
   if (seeded) {
-    return { title: seeded.titleAr, description: seeded.excerptAr };
+    return {
+      title: seeded.titleAr,
+      description: seeded.excerptAr,
+      alternates: { canonical: `${SITE_URL}/dreams/${seeded.slug}/` },
+    };
   }
   const gen = getGeneratedArticleBySlug(slug);
   if (gen) {
-    return { title: gen.metaTitle, description: gen.metaDescription };
+    return {
+      title: gen.metaTitle,
+      description: gen.metaDescription,
+      alternates: { canonical: `${SITE_URL}/dreams/${gen.slug}/` },
+    };
   }
   return { title: "تفسير الحلم غير موجود" };
 }
@@ -37,32 +47,41 @@ export default async function DreamDetailPage({ params }: PageProps) {
   const related = DREAM_ENTRIES.filter((d) => d.slug !== slug).slice(0, 6);
 
   if (seeded) {
-    const faqSchema = {
+    const pageUrl = `${SITE_URL}/dreams/${seeded.slug}/`;
+    const dreamSchema = {
       "@context": "https://schema.org",
-      "@type": "FAQPage",
-      mainEntity: seeded.faqs.map((f) => ({
-        "@type": "Question",
-        name: f.q,
-        acceptedAnswer: { "@type": "Answer", text: f.a },
-      })),
-    };
-
-    const articleSchema = {
-      "@context": "https://schema.org",
-      "@type": "Article",
-      headline: seeded.titleAr,
-      description: seeded.excerptAr,
-      datePublished: "2026-12-01",
-      dateModified: "2026-12-07",
-      inLanguage: "ar",
-      author: { "@type": "Person", name: "د. طارق المنصوري", jobTitle: "باحث في التراث العربي وتعبير الرموز" },
-      publisher: { "@type": "Organization", name: "أبراج — Abrag" },
+      "@graph": [
+        buildWebPageNode({
+          url: pageUrl,
+          name: seeded.titleAr,
+          description: seeded.excerptAr,
+          dateModified: "2026-12-07",
+          mainEntityId: `${pageUrl}#article`,
+        }),
+        buildBreadcrumbNode([
+          { name: "الرئيسية", url: `${SITE_URL}/` },
+          { name: "موسوعة تفسير الأحلام", url: `${SITE_URL}/dreams/` },
+          { name: `حلم ${seeded.symbolAr}`, url: pageUrl },
+        ]),
+        {
+          "@type": "Article",
+          "@id": `${pageUrl}#article`,
+          mainEntityOfPage: { "@id": `${pageUrl}#webpage` },
+          headline: seeded.titleAr,
+          description: seeded.excerptAr,
+          datePublished: "2026-12-01",
+          dateModified: "2026-12-07",
+          inLanguage: "ar",
+          author: { "@type": "Person", name: "د. طارق المنصوري", jobTitle: "باحث في التراث العربي وتعبير الرموز" },
+          publisher: { "@id": `${SITE_URL}/#organization` },
+        },
+        buildFaqNode(seeded.faqs),
+      ],
     };
 
     return (
       <div className="container" style={{ paddingBottom: "4rem" }}>
-        <JsonLd data={articleSchema} />
-        <JsonLd data={faqSchema} />
+        <JsonLd data={dreamSchema} />
 
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "0.75rem" }}>
           <nav className="breadcrumbs">
@@ -164,18 +183,36 @@ export default async function DreamDetailPage({ params }: PageProps) {
 
   // Dynamically Generated Article from 100K SQLite Content Factory
   const gen = generated!;
+  const genUrl = `${SITE_URL}/dreams/${gen.slug}/`;
+  const genGraph: Record<string, unknown>[] = [
+    buildWebPageNode({
+      url: genUrl,
+      name: gen.titleAr,
+      description: gen.metaDescription,
+      dateModified: gen.publishedAt,
+      mainEntityId: `${genUrl}#article`,
+    }),
+    buildBreadcrumbNode([
+      { name: "الرئيسية", url: `${SITE_URL}/` },
+      { name: "موسوعة تفسير الأحلام", url: `${SITE_URL}/dreams/` },
+      { name: gen.titleAr, url: genUrl },
+    ]),
+    {
+      "@type": "Article",
+      "@id": `${genUrl}#article`,
+      mainEntityOfPage: { "@id": `${genUrl}#webpage` },
+      headline: gen.titleAr,
+      description: gen.metaDescription,
+      datePublished: gen.publishedAt,
+      inLanguage: "ar",
+      publisher: { "@id": `${SITE_URL}/#organization` },
+    },
+  ];
+  if (gen.faqs.length > 0) genGraph.push(buildFaqNode(gen.faqs));
+
   return (
     <div className="container" style={{ paddingBottom: "4rem" }}>
-      <JsonLd
-        data={{
-          "@context": "https://schema.org",
-          "@type": "Article",
-          headline: gen.titleAr,
-          description: gen.metaDescription,
-          datePublished: gen.publishedAt,
-          inLanguage: "ar",
-        }}
-      />
+      <JsonLd data={{ "@context": "https://schema.org", "@graph": genGraph }} />
       <nav className="breadcrumbs">
         <Link href="/">الرئيسية</Link>
         <span>/</span>

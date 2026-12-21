@@ -5,6 +5,13 @@ import { getAll144CompatibilityPairs, getCompatibilityReport } from "@/data/comp
 import { SynastryLabWidget } from "@/components/SynastryLabWidget";
 import { JsonLd } from "@/components/JsonLd";
 import { BookmarkButton } from "@/components/BookmarkButton";
+import { BRAND_NAME_AR, SITE_URL } from "@/lib/abrag-config";
+import {
+  buildBreadcrumbNode,
+  buildFaqNode,
+  buildWebPageNode,
+  getSignWikidataUri,
+} from "@/lib/seo-geo-aeo";
 
 export function generateStaticParams() {
   return getAll144CompatibilityPairs().map((p) => ({ pair: p.pairSlug }));
@@ -27,6 +34,16 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   return {
     title: `توافق ${report.signA.fullNameAr} مع ${report.signB.fullNameAr} (${report.overallScore}%) — الحب والزواج والعمل`,
     description: report.summaryAr,
+    alternates: {
+      canonical: `${SITE_URL}/compatibility/${report.pairSlug}/`,
+    },
+    openGraph: {
+      type: "article",
+      url: `${SITE_URL}/compatibility/${report.pairSlug}/`,
+      siteName: BRAND_NAME_AR,
+      title: `توافق ${report.signA.fullNameAr} مع ${report.signB.fullNameAr} (${report.overallScore}%)`,
+      description: report.summaryAr,
+    },
   };
 }
 
@@ -36,19 +53,41 @@ export default async function CompatibilityDetailPage({ params }: PageProps) {
   const report = parsed ? getCompatibilityReport(parsed[0], parsed[1]) : null;
   if (!report) notFound();
 
-  const faqSchema = {
+  const pageUrl = `${SITE_URL}/compatibility/${report.pairSlug}/`;
+  const pairSchema = {
     "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: report.faqs.map((f) => ({
-      "@type": "Question",
-      name: f.q,
-      acceptedAnswer: { "@type": "Answer", text: f.a },
-    })),
+    "@graph": [
+      buildWebPageNode({
+        url: pageUrl,
+        name: `توافق ${report.signA.fullNameAr} مع ${report.signB.fullNameAr} (${report.overallScore}%)`,
+        description: report.summaryAr,
+        mainEntityId: `${pageUrl}#article`,
+      }),
+      buildBreadcrumbNode([
+        { name: "الرئيسية", url: `${SITE_URL}/` },
+        { name: "توافق الأبراج", url: `${SITE_URL}/compatibility/` },
+        { name: `${report.signA.nameAr} و${report.signB.nameAr}`, url: pageUrl },
+      ]),
+      {
+        "@type": "Article",
+        "@id": `${pageUrl}#article`,
+        mainEntityOfPage: { "@id": `${pageUrl}#webpage` },
+        headline: `توافق ${report.signA.fullNameAr} مع ${report.signB.fullNameAr}: نسبة ${report.overallScore}%`,
+        description: report.summaryAr,
+        inLanguage: "ar",
+        about: [
+          { "@type": "DefinedTerm", name: report.signA.fullNameAr, sameAs: getSignWikidataUri(report.signA.slug) },
+          { "@type": "DefinedTerm", name: report.signB.fullNameAr, sameAs: getSignWikidataUri(report.signB.slug) },
+        ],
+        publisher: { "@id": `${SITE_URL}/#organization` },
+      },
+      buildFaqNode(report.faqs),
+    ],
   };
 
   return (
     <div className="container" style={{ paddingBottom: "4rem" }}>
-      <JsonLd data={faqSchema} />
+      <JsonLd data={pairSchema} />
 
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "0.75rem" }}>
         <nav className="breadcrumbs">

@@ -11,7 +11,7 @@ import {
   Play,
   RefreshCw,
   ShieldCheck,
-  Sparkles,
+  Star,
 } from "lucide-react";
 import { PlatformStats } from "@/lib/db";
 import { ZODIAC_SIGNS } from "@/data/zodiac";
@@ -339,7 +339,7 @@ export function AdminFactoryConsole({
               <span>{busyAction === "10pm" ? "جارٍ النشر..." : "تشغيل نشر الساعة 10 مساءً لليوم التالي الآن"}</span>
             </button>
             <button type="button" className="btn-outline btn-sm" onClick={generateSingleDailyFree}>
-              <Sparkles size={14} />
+              <Star size={14} />
               <span>توليد مقالة البرج (+750 كلمة)</span>
             </button>
             <button

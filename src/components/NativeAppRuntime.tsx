@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { WifiOff } from "lucide-react";
 import { initNativeShell } from "@/lib/native-bridge";
+import { initAbragAdMob } from "@/lib/admob-service";
 import { recordDailyVisit } from "@/lib/user-store";
 import { OnboardingModal } from "./OnboardingModal";
 import { PwaInstallPrompt } from "./PwaInstallPrompt";
@@ -13,6 +14,7 @@ export function NativeAppRuntime() {
 
   useEffect(() => {
     recordDailyVisit();
+    void initAbragAdMob();
     const cleanup = initNativeShell((online) => {
       setIsOffline(!online);
     });

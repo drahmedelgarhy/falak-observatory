@@ -18,6 +18,7 @@ import {
   GOOGLE_PLAY_APP_URL,
   SITE_URL,
 } from "@/lib/abrag-config";
+import { SITE_DESCRIPTION_AR, SITE_TITLE_AR } from "@/lib/seo-geo-aeo";
 
 const tajawal = Tajawal({
   subsets: ["arabic", "latin"],
@@ -37,12 +38,13 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   applicationName: BRAND_NAME_AR,
   title: {
-    default: "أبراج - الأبراج اليومية وحظك اليوم وتوافق الأبراج لحظة بلحظة | Abrag",
+    default: SITE_TITLE_AR,
     template: `%s | ${BRAND_NAME_AR}`,
   },
-  description:
-    "أبراج (Abrag): دليلك العربي الأول للأبراج اليومية وحظك اليوم لحظة بلحظة، صفات وأسرار الأبراج الـ 12، توافق الأبراج في الحب والزواج، وتفسير الأحلام.",
+  description: SITE_DESCRIPTION_AR,
   keywords: [
+    "أبراج نت",
+    "Abrag Net",
     "أبراج",
     "Abrag",
     "abrag.net",
@@ -63,6 +65,7 @@ export const metadata: Metadata = {
     "برج الدلو",
     "برج الحوت",
     "تفسير الأحلام",
+    "قراءة الفنجان",
     "علماء الأبراج",
   ],
   robots: {
@@ -81,20 +84,21 @@ export const metadata: Metadata = {
     locale: "ar_AR",
     url: `${SITE_URL}/`,
     siteName: BRAND_NAME_AR,
-    title: "أبراج - الأبراج اليومية وحظك اليوم وتوافق الأبراج لحظة بلحظة | Abrag",
-    description:
-      "أبراج (Abrag): دليلك العربي الأول للأبراج اليومية وحظك اليوم لحظة بلحظة، صفات وأسرار الأبراج الـ 12، توافق الأبراج في الحب والزواج، وتفسير الأحلام.",
-    images: [{ url: ARTICLE_IMAGE_LIBRARY.dailyHoroscopeCover, width: 1200, height: 675, alt: "أبراج - الأبراج اليومية وحظك اليوم وتوافق الأبراج" }],
+    title: SITE_TITLE_AR,
+    description: SITE_DESCRIPTION_AR,
+    images: [{ url: ARTICLE_IMAGE_LIBRARY.dailyHoroscopeCover, width: 1200, height: 675, alt: SITE_TITLE_AR }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "أبراج - الأبراج اليومية وحظك اليوم وتوافق الأبراج لحظة بلحظة | Abrag",
-    description:
-      "أبراج (Abrag): دليلك العربي الأول للأبراج اليومية وحظك اليوم لحظة بلحظة، صفات وأسرار الأبراج الـ 12، توافق الأبراج في الحب والزواج، وتفسير الأحلام.",
+    title: SITE_TITLE_AR,
+    description: SITE_DESCRIPTION_AR,
     images: [ARTICLE_IMAGE_LIBRARY.dailyHoroscopeCover],
   },
   alternates: {
     canonical: `${SITE_URL}/`,
+    types: {
+      "application/rss+xml": `${SITE_URL}/feed.xml`,
+    },
   },
   manifest: "/manifest.webmanifest",
   appleWebApp: {
@@ -169,7 +173,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         "@type": "Organization",
         "@id": `${SITE_URL}/#organization`,
         name: BRAND_NAME_AR,
-        alternateName: ["Abrag", "أبراج نت", BRAND_DOMAIN],
+        alternateName: ["أبراج", "Abrag Net", "Abrag", BRAND_DOMAIN],
         url: SITE_URL,
         logo: {
           "@type": "ImageObject",
@@ -183,10 +187,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         "@type": "WebSite",
         "@id": `${SITE_URL}/#website`,
         name: BRAND_NAME_AR,
-        alternateName: ["Abrag", BRAND_DOMAIN],
+        alternateName: ["أبراج", "Abrag Net", "Abrag", BRAND_DOMAIN],
         url: `${SITE_URL}/`,
-        description:
-          "أبراج (Abrag): دليلك العربي الأول للأبراج اليومية وحظك اليوم لحظة بلحظة، صفات وأسرار الأبراج الـ 12، توافق الأبراج في الحب والزواج، وتفسير الأحلام.",
+        description: SITE_DESCRIPTION_AR,
         inLanguage: "ar",
         publisher: { "@id": `${SITE_URL}/#organization` },
         potentialAction: {
@@ -224,6 +227,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <head>
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="google-adsense-account" content={ADSENSE_CLIENT_ID} />
+        <link rel="alternate" type="text/plain" title="LLMs.txt" href={`${SITE_URL}/llms.txt`} />
+        <link rel="alternate" type="text/plain" title="LLMs Full Reference" href={`${SITE_URL}/llms-full.txt`} />
         <script
           dangerouslySetInnerHTML={{
             __html: `(function(){try{var t=localStorage.getItem('falak_theme');if(t==='dark'||t==='light'||t==='obsidian'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}})();`,

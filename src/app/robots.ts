@@ -13,12 +13,26 @@ export default function robots(): MetadataRoute.Robots {
         disallow: ["/api/", "/admin"],
       },
       {
-        userAgent: ["Googlebot", "OAI-SearchBot", "Claude-SearchBot", "PerplexityBot", "Applebot", "Bingbot"],
+        userAgent: [
+          "Googlebot",
+          "Bingbot",
+          "Applebot",
+          "OAI-SearchBot",
+          "ChatGPT-User",
+          "Claude-SearchBot",
+          "PerplexityBot",
+          "Perplexity-User",
+        ],
         allow: "/",
         disallow: ["/api/", "/admin"],
       },
       {
-        userAgent: ["Mediapartners-Google", "AdsBot-Google", "AdsBot-Google-Mobile", "Google-adstxt"],
+        userAgent: [
+          "Mediapartners-Google",
+          "AdsBot-Google",
+          "AdsBot-Google-Mobile",
+          "Google-adstxt",
+        ],
         allow: "/",
       },
       {
