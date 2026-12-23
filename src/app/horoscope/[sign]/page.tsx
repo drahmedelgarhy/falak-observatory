@@ -26,6 +26,7 @@ import {
   getZodiacGlassImage,
 } from "@/data/zodiac";
 import { getSignBirthdayLinks, getZodiacEncyclopedia } from "@/data/zodiac-encyclopedia";
+import { getCompatibilityReport } from "@/data/compatibility";
 import { ensureDailyHoroscopesForDate } from "@/lib/db";
 import {
   ARTICLE_IMAGE_LIBRARY,
@@ -45,6 +46,7 @@ import {
   buildWebPageNode,
   buildZodiacEntityNode,
   getSignKeywordCluster,
+  getSignPaaQuestions,
 } from "@/lib/seo-geo-aeo";
 
 export function generateStaticParams() {
@@ -110,7 +112,8 @@ export default async function SignPortalPage({ params }: PageProps) {
   const enc = getZodiacEncyclopedia(sign.slug);
   const birthdayLinks = getSignBirthdayLinks(sign.slug);
 
-  const combinedFaqs = [...enc.comprehensiveFaqs, ...activeArticle.faqs.slice(0, 2)];
+  const paaFaqs = getSignPaaQuestions(sign, enc);
+  const combinedFaqs = [...paaFaqs, ...enc.comprehensiveFaqs, ...activeArticle.faqs.slice(0, 2)];
 
   const todayArticleUrl = `${SITE_URL}/daily-horoscopes/${sign.slug}/`;
   const signKeywords = getSignKeywordCluster(sign);
@@ -764,6 +767,52 @@ export default async function SignPortalPage({ params }: PageProps) {
             <span className="eyebrow">روابط التوافق التفصيلية</span>
             <h2 className="section-title">توافق {sign.fullNameAr} مع جميع الأبراج الـ 12 في الحب والزواج</h2>
           </div>
+        </div>
+
+        <div className="aeo-table-wrap">
+          <table className="aeo-table">
+            <caption>
+              جدول نسب توافق {sign.fullNameAr} مع جميع الأبراج الـ 12 في الحب والزواج والعمل
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">البرج الشريك</th>
+                <th scope="col">التوافق العام</th>
+                <th scope="col">الحب</th>
+                <th scope="col">الزواج</th>
+                <th scope="col">العمل</th>
+                <th scope="col">درجة الانسجام</th>
+                <th scope="col">التقرير التفصيلي</th>
+              </tr>
+            </thead>
+            <tbody>
+              {ZODIAC_SIGNS.map((other) => {
+                const rep = getCompatibilityReport(sign.slug, other.slug);
+                if (!rep) return null;
+                return (
+                  <tr key={`row-${other.slug}`}>
+                    <td>
+                      <Link href={`/compatibility/${sign.slug}-${other.slug}`} className="aeo-table-link">
+                        <span aria-hidden="true">{other.symbol}</span> {other.fullNameAr}
+                      </Link>
+                    </td>
+                    <td>
+                      <span className="aeo-score-pill">{rep.overallScore}%</span>
+                    </td>
+                    <td>{rep.loveScore}%</td>
+                    <td>{rep.marriageScore}%</td>
+                    <td>{rep.workScore}%</td>
+                    <td>{rep.harmonyTitleAr}</td>
+                    <td>
+                      <Link href={`/compatibility/${sign.slug}-${other.slug}`} className="aeo-table-link">
+                        اقرأ التقرير ←
+                      </Link>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
         </div>
 
         <div className="hairline-grid-4">

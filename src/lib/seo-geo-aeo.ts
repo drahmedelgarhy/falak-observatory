@@ -17,8 +17,8 @@ import { EDITORIAL_ARTICLES, getAll366BirthdaySlugs } from "@/data/articles";
 import { DREAM_ENTRIES } from "@/data/dreams";
 import { COFFEE_SYMBOLS } from "@/data/coffee-symbols";
 import { FAMOUS_ASTROLOGERS } from "@/data/astrologers";
-import { getAll144CompatibilityPairs } from "@/data/compatibility";
-import { BRAND_DOMAIN, SITE_URL } from "./abrag-config";
+import { getAll144CompatibilityPairs, getCompatibilityReport } from "@/data/compatibility";
+import { BRAND_DOMAIN, INDEXNOW_KEY, SITE_URL } from "./abrag-config";
 
 export const SITE_TITLE_AR =
   "أبراج نت | الأبراج اليومية وحظك اليوم وتوافق الأبراج | Abrag Net";
@@ -137,6 +137,55 @@ export function buildFaqNode(faqs: Array<{ q: string; a: string }>) {
   };
 }
 
+/**
+ * Generates 4 concise, direct Arabic "People Also Ask" (PAA) Q&As tailored
+ * to real Google / AI answer-engine search phrasing (0% future predictions).
+ */
+export function getSignPaaQuestions(
+  sign: ZodiacSign,
+  enc: ZodiacEncyclopediaProfile
+): Array<{ q: string; a: string }> {
+  const cleanPhrase = (s: string) => s.trim().replace(/[.،؛!]+$/g, "");
+  const cleanOrder = cleanPhrase(enc.orderNumberAr).replace(/\s*في دائرة الأبراج\s*/g, " ").trim();
+  const topMarriageSummary = sign.bestMatches
+    .map((matchSlug) => {
+      const partner = getSignBySlug(matchSlug);
+      if (!partner) return null;
+      const report = getCompatibilityReport(sign.slug, matchSlug);
+      if (!report) return null;
+      return { name: partner.fullNameAr, score: report.marriageScore };
+    })
+    .filter((item): item is { name: string; score: number } => item !== null)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 3)
+    .map((item) => `${item.name} (${item.score}%)`)
+    .join("، و");
+
+  const stressFirst = cleanPhrase(enc.stressTriggers[0] || "الضغوط المفاجئة");
+  const rawGrowthTip = cleanPhrase(enc.detailedChallenges[0]?.growthTip || "الهدوء وإعادة ترتيب الأولويات");
+  const cleanGrowthTip = rawGrowthTip.replace(/^يمكن تحويل هذا التحدي إلى قوة عبر\s*/u, "");
+  const loveSignals = enc.signsOfLove.slice(0, 3).map(cleanPhrase).join("، و");
+
+  return [
+    {
+      q: `برج ${sign.nameAr} شهر كام ومن أي يوم؟`,
+      a: `يقع ${sign.fullNameAr} (${sign.nameEn}) بين شهري ${enc.startMonth} و${enc.endMonth} ميلادياً، تحديداً من ${sign.dateRangeAr}، وهو ${cleanOrder} في دائرة الأبراج، وينتمي إلى العنصر ال${sign.element} برمزية كوكب ${sign.rulingPlanetAr}.`,
+    },
+    {
+      q: `ما هي نقطة ضعف ${sign.fullNameAr}؟`,
+      a: `أبرز نقاط الضعف والتحديات لدى ${sign.fullNameAr} هي ${sign.challenges.slice(0, 2).map(cleanPhrase).join(" و")}، كما يزداد توتره عند ${stressFirst}؛ ويمكنه موازنة ذلك عبر ${cleanGrowthTip}.`,
+    },
+    {
+      q: `ما هو أكثر برج يتوافق مع ${sign.fullNameAr} في الزواج؟`,
+      a: `أكثر الأبراج توافقاً مع ${sign.fullNameAr} في الزواج هي ${topMarriageSummary}، إذ يجمعهم تفاهم متوازن في القيم اليومية وبناء الاستقرار الأسري طويل المدى.`,
+    },
+    {
+      q: `كيف أعرف أن رجل أو امرأة ${sign.fullNameAr} يحبني؟`,
+      a: `تظهر علامات حب ${sign.fullNameAr} بوضوح في سلوكه اليومي من خلال: ${loveSignals}، وهي إشارات عملية صادقة يقدّمها حين يشعر بالأمان والثقة.`,
+    },
+  ];
+}
+
 export function buildZodiacEntityNode(
   sign: ZodiacSign,
   enc?: ZodiacEncyclopediaProfile
@@ -247,7 +296,7 @@ export function buildSeoGeoAeoAuditSnapshot(): SeoGeoAeoAuditSnapshot {
       description: `${sign.fullNameAr} (${sign.dateRangeAr}): كل ما تريد معرفته عن صفات ومميزات وعيوب ${sign.nameAr}، الرجل والمرأة، التوافق مع ${bestMatchNames}، ورابط حظك اليوم المحدّث.`,
       quickAnswer: enc.geoDefinitionAr,
       keywords: getSignKeywordCluster(sign),
-      faqCount: enc.comprehensiveFaqs.length + 2,
+      faqCount: enc.comprehensiveFaqs.length + 6,
       hasSchema: true,
       hasSpeakable: true,
     };
@@ -272,6 +321,7 @@ export function buildSeoGeoAeoAuditSnapshot(): SeoGeoAeoAuditSnapshot {
     { path: "/feed.xml", fullUrl: `${SITE_URL}/feed.xml`, purposeAr: "خلاصة RSS 2.0 للمقالات والتحديث اليومي", format: "RSS XML" },
     { path: "/ads.txt", fullUrl: `${SITE_URL}/ads.txt`, purposeAr: "توثيق ناشر Google AdSense", format: "Plain Text" },
     { path: "/app-ads.txt", fullUrl: `${SITE_URL}/app-ads.txt`, purposeAr: "توثيق ناشر Google AdMob للتطبيق", format: "Plain Text" },
+    { path: `/${INDEXNOW_KEY}.txt`, fullUrl: `${SITE_URL}/${INDEXNOW_KEY}.txt`, purposeAr: "ملف توثيق IndexNow للفهرسة الفورية في Bing وChatGPT Search", format: "Plain Text" },
   ];
 
   const compatibilityPairs = getAll144CompatibilityPairs().length;

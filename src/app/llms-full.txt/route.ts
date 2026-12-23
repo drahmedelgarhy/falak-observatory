@@ -2,7 +2,13 @@ import { ZODIAC_SIGNS, getSignBySlug } from "@/data/zodiac";
 import { getZodiacEncyclopedia } from "@/data/zodiac-encyclopedia";
 import { FAMOUS_ASTROLOGERS } from "@/data/astrologers";
 import { GOOGLE_PLAY_APP_URL, SITE_URL, getPublishingWindow } from "@/lib/abrag-config";
-import { SITE_DESCRIPTION_AR, SITE_TITLE_AR, getSignKeywordCluster, getSignWikidataUri } from "@/lib/seo-geo-aeo";
+import {
+  SITE_DESCRIPTION_AR,
+  SITE_TITLE_AR,
+  getSignKeywordCluster,
+  getSignPaaQuestions,
+  getSignWikidataUri,
+} from "@/lib/seo-geo-aeo";
 
 export const dynamic = "force-static";
 
@@ -58,8 +64,9 @@ export async function GET() {
       `**أبرز التحديات:** ${sign.challenges.join("، ")}.`,
       `**مشاهير ${sign.fullNameAr}:** ${enc.famousPeople.map((p) => `${p.nameAr} (${p.roleAr})`).join("، ")}.`,
       "",
-      "**أسئلة شائعة:**",
-      ...enc.comprehensiveFaqs.slice(0, 3).map((f) => `- **س: ${f.q}**\n  ج: ${f.a}`),
+      "**أسئلة شائعة (إجابات مباشرة):**",
+      ...getSignPaaQuestions(sign, enc).map((f) => `- **س: ${f.q}**\n  ج: ${f.a}`),
+      ...enc.comprehensiveFaqs.slice(0, 2).map((f) => `- **س: ${f.q}**\n  ج: ${f.a}`),
       "",
       "---",
       ""

@@ -50,6 +50,46 @@ jobs:
           channelId: live
           projectId: abrag-70837
 
+      - name: Notify IndexNow (Bing, ChatGPT Search, Copilot)
+        continue-on-error: true
+        run: |
+          node -e '
+            const host = "abrag.net";
+            const key = "a8b7c4d2e9f1035687a4c2d9e1f07083";
+            const base = `https://${host}`;
+            const signs = [
+              "aries", "taurus", "gemini", "cancer", "leo", "virgo",
+              "libra", "scorpio", "sagittarius", "capricorn", "aquarius", "pisces",
+            ];
+            const urlList = [
+              `${base}/`,
+              `${base}/daily-horoscopes/`,
+              `${base}/compatibility/`,
+              `${base}/dreams/`,
+              `${base}/articles/`,
+              `${base}/astrologers/`,
+              ...signs.map((s) => `${base}/horoscope/${s}/`),
+              ...signs.map((s) => `${base}/daily-horoscopes/${s}/`),
+            ];
+            fetch("https://api.indexnow.org/indexnow", {
+              method: "POST",
+              headers: { "Content-Type": "application/json; charset=utf-8" },
+              body: JSON.stringify({
+                host,
+                key,
+                keyLocation: `${base}/${key}.txt`,
+                urlList,
+              }),
+            })
+              .then(async (res) => {
+                const body = await res.text();
+                console.log(`IndexNow ping status: ${res.status} (${urlList.length} URLs)`, body || "OK");
+              })
+              .catch((err) => {
+                console.warn("IndexNow ping warning:", err?.message || err);
+              });
+          '
+
       - name: Keep GitHub scheduled workflow permanently active (weekly heartbeat)
         run: |
           node -e '

@@ -47,7 +47,8 @@ self.addEventListener("fetch", (event) => {
     url.pathname === "/sitemap.xml" ||
     url.pathname === "/llms.txt" ||
     url.pathname === "/llms-full.txt" ||
-    url.pathname === "/feed.xml"
+    url.pathname === "/feed.xml" ||
+    url.pathname === "/a8b7c4d2e9f1035687a4c2d9e1f07083.txt"
   ) {
     return;
   }

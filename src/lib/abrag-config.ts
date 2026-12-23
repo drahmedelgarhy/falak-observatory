@@ -33,6 +33,9 @@ export const GA4_MEASUREMENT_ID = (
 export const GOOGLE_PLAY_APP_URL =
   "https://play.google.com/store/apps/details?id=com.abrag.app";
 
+/** Official IndexNow verification key for instant Bing / ChatGPT Search / Copilot indexing */
+export const INDEXNOW_KEY = "a8b7c4d2e9f1035687a4c2d9e1f07083";
+
 /** Unified professional image library shared across daily & evergreen articles */
 export const ARTICLE_IMAGE_LIBRARY = {
   dailyHoroscopeCover: "/images/library/daily-horoscope-cover.jpg",

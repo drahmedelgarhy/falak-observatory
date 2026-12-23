@@ -73,6 +73,13 @@
         ]
       },
       {
+        "source": "/a8b7c4d2e9f1035687a4c2d9e1f07083.txt",
+        "headers": [
+          { "key": "Content-Type", "value": "text/plain; charset=utf-8" },
+          { "key": "Cache-Control", "value": "public, max-age=300" }
+        ]
+      },
+      {
         "source": "/@(sw.js|manifest.webmanifest)",
         "headers": [
           { "key": "Cache-Control", "value": "no-cache, must-revalidate" }

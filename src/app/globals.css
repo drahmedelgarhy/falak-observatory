@@ -6032,6 +6032,84 @@ img {
   animation: abrag-spin 0.9s linear infinite;
 }
 
+/* Structured Citation Tables (AEO) — Theme-aware across Dark / Light / Obsidian */
+.aeo-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  margin-bottom: 1.75rem;
+}
+
+.aeo-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+  text-align: right;
+  min-width: 620px;
+}
+
+.aeo-table caption {
+  padding: 0.85rem 1rem;
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--gold);
+  text-align: right;
+  border-bottom: 1px solid var(--hairline);
+  background: var(--bg-subtle);
+}
+
+.aeo-table thead th {
+  padding: 0.72rem 0.9rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+  background: var(--bg-elevated);
+  border-bottom: 1px solid var(--hairline-strong);
+  white-space: nowrap;
+}
+
+.aeo-table tbody td {
+  padding: 0.68rem 0.9rem;
+  border-bottom: 1px solid var(--hairline);
+  color: var(--ink-secondary);
+  white-space: nowrap;
+}
+
+.aeo-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.aeo-table tbody tr:hover td {
+  background: var(--bg-subtle);
+}
+
+.aeo-table-link {
+  color: var(--gold);
+  font-weight: 600;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.aeo-table-link:hover {
+  color: var(--gold-bright);
+  text-decoration: underline;
+}
+
+.aeo-score-pill {
+  display: inline-block;
+  padding: 0.16rem 0.52rem;
+  border-radius: var(--radius-pill);
+  background: var(--gold-soft);
+  border: 1px solid var(--hairline-strong);
+  color: var(--gold);
+  font-weight: 700;
+  font-size: 0.8rem;
+}
+
 
 
 

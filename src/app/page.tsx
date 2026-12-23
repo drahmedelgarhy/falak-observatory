@@ -529,6 +529,42 @@ export default function HomePage() {
             </p>
           </div>
 
+          <div className="aeo-table-wrap">
+            <table className="aeo-table">
+              <caption>جدول تواريخ الأبراج الاثني عشر بالترتيب وعناصرها</caption>
+              <thead>
+                <tr>
+                  <th scope="col">البرج</th>
+                  <th scope="col">الاسم الإنجليزي</th>
+                  <th scope="col">تاريخ الميلاد</th>
+                  <th scope="col">العنصر</th>
+                  <th scope="col">الحاكم الرمزي</th>
+                  <th scope="col">حظك اليوم</th>
+                </tr>
+              </thead>
+              <tbody>
+                {ZODIAC_SIGNS.map((sign) => (
+                  <tr key={`tbl-${sign.slug}`}>
+                    <td>
+                      <Link href={`/horoscope/${sign.slug}`} className="aeo-table-link">
+                        <span aria-hidden="true">{sign.symbol}</span> {sign.fullNameAr}
+                      </Link>
+                    </td>
+                    <td>{sign.nameEn}</td>
+                    <td>{sign.dateRangeAr}</td>
+                    <td>{sign.element}</td>
+                    <td>{sign.rulingPlanetAr}</td>
+                    <td>
+                      <Link href={`/daily-horoscopes/${sign.slug}`} className="aeo-table-link">
+                        حظك اليوم ←
+                      </Link>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
           <div className="hairline-grid-4">
             {ZODIAC_SIGNS.map((sign) => (
               <Link key={sign.slug} href={`/horoscope/${sign.slug}`} className="hairline-cell">
