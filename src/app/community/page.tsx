@@ -52,6 +52,9 @@ export default function CommunityPage() {
       >
         <div>
           <span className="eyebrow">مساحة نقاش ثقافية تحت الإشراف البشري · {BRAND_DOMAIN}</span>
+          <h1 className="font-serif" style={{ fontSize: "clamp(1.25rem, 2vw, 1.55rem)", margin: "0.2rem 0 0" }}>
+            مجتمع {BRAND_NAME_AR} التفاعلي
+          </h1>
           <p style={{ margin: "0.25rem 0 0", fontSize: "0.86rem", color: "var(--ink-secondary)" }}>
             <strong>قواعد النشر والإشراف البشري:</strong> يلتزم الأعضاء بالاحترام المتبادل ومشاركة المحتوى الأصلي الإيجابي؛ وتُراجع البلاغات والمنشورات وفق{" "}
             <Link href="/terms" style={{ color: "var(--gold)", textDecoration: "underline" }}>شروط الاستخدام</Link>.

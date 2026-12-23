@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Bell, CheckCircle2, Sparkles, X } from "lucide-react";
+import { Bell, CheckCircle2, Compass, X } from "lucide-react";
 import { getChineseZodiac, getRisingSign, getSunSignFromDate } from "@/lib/astronomy";
 import { getSignBySlug } from "@/data/zodiac";
 import { loadUserProfile, saveUserProfile } from "@/lib/user-store";
@@ -106,7 +106,7 @@ export function OnboardingModal() {
               />
             </div>
             <span className="eyebrow">
-              <Sparkles size={13} />
+              <Compass size={13} />
               أهلاً بك في أبراج · خطوة {step} من 2
             </span>
             <h2 className="font-serif" style={{ fontSize: "1.7rem", marginTop: "0.3rem" }}>

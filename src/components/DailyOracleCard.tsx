@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import { Bookmark, RotateCcw, Share2, Sparkles } from "lucide-react";
+import { Bookmark, Compass, RotateCcw, Share2 } from "lucide-react";
 import { getSignBySlug } from "@/data/zodiac";
 import { getPublishingWindow } from "@/lib/abrag-config";
 import { useFalakTheme } from "./ThemeProvider";
@@ -110,7 +110,7 @@ export function DailyOracleCard({ dateIso }: { dateIso: string }) {
         <div className="editorial-split-2" style={{ background: "var(--bg-surface)" }}>
           <div className="editorial-pane" style={{ justifyContent: "center" }}>
             <span className="eyebrow">
-              <Sparkles size={14} />
+              <Compass size={14} />
               رسالة اليوم التفاعلية · DAILY ORACLE CARD
             </span>
             <h2 className="font-serif" style={{ fontSize: "clamp(1.8rem, 3vw, 2.5rem)", lineHeight: 1.25 }}>

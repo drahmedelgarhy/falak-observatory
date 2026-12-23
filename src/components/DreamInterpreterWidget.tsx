@@ -2,7 +2,7 @@
 
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, BookOpen, Search, Sparkles } from "lucide-react";
+import { ArrowLeft, BookOpen, Search } from "lucide-react";
 import { ARABIC_LETTERS, DREAM_ENTRIES, DreamEntry } from "@/data/dreams";
 import { normalizeArabic } from "@/lib/astronomy";
 
@@ -227,7 +227,7 @@ export function DreamInterpreterWidget({ compact = false }: { compact?: boolean 
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "1rem", flexWrap: "wrap", marginBottom: "1rem" }}>
           <div>
             <span className="eyebrow">
-              <Sparkles size={13} />
+              <BookOpen size={13} />
               مفسّر الأحلام الذكي الفوري
             </span>
             <h3 className="font-serif" style={{ fontSize: "1.55rem", marginTop: "0.25rem" }}>

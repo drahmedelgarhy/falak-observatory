@@ -95,7 +95,6 @@ export const metadata: Metadata = {
     images: [ARTICLE_IMAGE_LIBRARY.dailyHoroscopeCover],
   },
   alternates: {
-    canonical: `${SITE_URL}/`,
     types: {
       "application/rss+xml": `${SITE_URL}/feed.xml`,
     },

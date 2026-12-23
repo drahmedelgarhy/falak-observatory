@@ -1,11 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { BRAND_NAME_AR, SITE_URL } from "@/lib/abrag-config";
 import { VipUpgradeClient } from "@/components/VipUpgradeClient";
 
 export const metadata: Metadata = {
-  title: "باقة أبراج VIP بلس — تجربة خالية من الإعلانات وميزات متقدمة",
+  title: { absolute: `باقة ${BRAND_NAME_AR} VIP بلس — تجربة بلا إعلانات وميزات متقدمة` },
   description:
-    "ترقية حسابك في تطبيق أبراج لإزالة جميع الإعلانات والحصول على قراءات غير محدودة للفنجان وتفسير الأحلام وتقارير فلكية متقدمة.",
+    "رقّ حسابك في أبراج نت لإزالة الإعلانات والاستمتاع بقراءات غير محدودة لاستوديوهات الفنجان والوجه والكف وبطاقات الستوري عالية الدقة.",
+  alternates: {
+    canonical: `${SITE_URL}/vip/`,
+  },
 };
 
 export default function VipPage() {

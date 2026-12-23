@@ -1,13 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getArabicDates } from "@/lib/astronomy";
+import { BRAND_NAME_AR, SITE_URL } from "@/lib/abrag-config";
 import { BirthChartCalculator } from "@/components/BirthChartCalculator";
 import { StoryCardGenerator } from "@/components/StoryCardGenerator";
 
 export const metadata: Metadata = {
-  title: "الأدوات الفلكية الذكية — حاسبة البرج الطالع والخريطة الفلكية ومولّد بطاقات الستوري",
+  title: { absolute: `الأدوات الفلكية — حاسبة البرج الطالع وبطاقات الستوري | ${BRAND_NAME_AR}` },
   description:
     "احسب برجك الشمسي والبرج الطالع والبرج الصيني ورقم مسار الحياة بدقة، وصمّم بطاقة حظك اليوم الفاخرة للمشاركة على واتساب وإنستغرام.",
+  alternates: {
+    canonical: `${SITE_URL}/tools/`,
+  },
 };
 
 export default function ToolsHubPage() {

@@ -19,9 +19,13 @@ export async function generateMetadata({
   const member = getSeedMemberByUsername(username);
   if (!member) return { title: "بروفايل غير موجود" };
 
+  const memberDesc =
+    member.bio?.trim() ||
+    `الملف الشخصي للعضو ${member.displayName} (@${member.username}) في مجتمع ${BRAND_NAME_AR} — المنشورات والصور والريلز والتفاعل الثقافي.`;
+
   return {
-    title: `${member.displayName} (@${member.username}) — مجتمع ${BRAND_NAME_AR}`,
-    description: member.bio,
+    title: { absolute: `${member.displayName} (@${member.username}) — مجتمع ${BRAND_NAME_AR}` },
+    description: memberDesc,
     alternates: {
       canonical: `${SITE_URL}/community/member/${member.username}/`,
     },

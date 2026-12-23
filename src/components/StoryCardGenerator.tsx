@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Check, Copy, Download, Share2, Sparkles, User } from "lucide-react";
+import { Check, Copy, Download, Share2, Star, User } from "lucide-react";
 import { ZODIAC_SIGNS, buildDailyHoroscope, getSignBySlug, type ZodiacElement } from "@/data/zodiac";
 import { ARTICLE_IMAGE_LIBRARY, BRAND_DOMAIN, BRAND_NAME_AR, formatArabicFullDate } from "@/lib/abrag-config";
 import { assetPath } from "@/lib/asset-path";
@@ -814,7 +814,7 @@ export function StoryCardGenerator({ initialSign = "leo", dateIso }: { initialSi
     <div id="story-card" className="editorial-split-2" style={{ background: "var(--bg-surface)", borderRadius: "20px" }}>
       <div className="editorial-pane" style={{ gap: "1.15rem" }}>
         <span className="eyebrow">
-          <Sparkles size={14} />
+          <Star size={14} />
           استوديو بطاقات الستوري 3D · ABRAG STORIES
         </span>
         <h2 className="font-serif" style={{ fontSize: "1.95rem", lineHeight: 1.35 }}>

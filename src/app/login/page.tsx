@@ -2,13 +2,20 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Check, Shield, Users, Video } from "lucide-react";
 import { AuthCard } from "@/components/AuthCard";
-import { ARTICLE_IMAGE_LIBRARY, BRAND_DOMAIN, BRAND_NAME_AR } from "@/lib/abrag-config";
+import { ARTICLE_IMAGE_LIBRARY, BRAND_DOMAIN, BRAND_NAME_AR, SITE_URL } from "@/lib/abrag-config";
 import { assetPath } from "@/lib/asset-path";
 
 export const metadata: Metadata = {
-  title: `تسجيل الدخول وإنشاء حساب — ${BRAND_NAME_AR} (${BRAND_DOMAIN})`,
+  title: { absolute: `تسجيل الدخول وإنشاء حساب — ${BRAND_NAME_AR}` },
   description:
-    "سجّل دخولك بحساب Google أو البريد الإلكتروني في منصة أبراج لإنشاء بروفايلك الشخصي، إضافة الأصدقاء، ومشاركة المنشورات والصور.",
+    "سجّل دخولك بحساب Google أو البريد الإلكتروني في منصة أبراج نت لإدارة ملفك الشخصي والأصدقاء والمشاركة في المجتمع.",
+  alternates: {
+    canonical: `${SITE_URL}/login/`,
+  },
+  robots: {
+    index: false,
+    follow: false,
+  },
 };
 
 export default function LoginPage() {

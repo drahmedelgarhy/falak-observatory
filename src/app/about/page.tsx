@@ -5,9 +5,12 @@ import { JsonLd } from "@/components/JsonLd";
 import { BRAND_DOMAIN, BRAND_NAME_AR, SITE_URL } from "@/lib/abrag-config";
 
 export const metadata: Metadata = {
-  title: `عن منصة ${BRAND_NAME_AR} (${BRAND_DOMAIN}) — المنهجية التحريرية وسياسة صفر تنبؤ مستقبلي`,
+  title: { absolute: `عن منصة ${BRAND_NAME_AR} — المنهجية التحريرية وسياسة صفر تنبؤ` },
   description:
-    "تعرّف على رسالة منصة وتطبيق أبراج نت (abrag.net)، منهجيتنا في تقديم نصائح يومية قوية ومحتوى ترفيهي ثقافي للأبراج والفنجان وملامح الوجه وكف اليد بدون أي تنبؤ مستقبلي.",
+    "تعرّف على رسالة منصة وتطبيق أبراج نت (abrag.net) ومنهجيتنا في تقديم نصائح يومية عملية ومحتوى ترفيهي ثقافي للأبراج والفنجان بدون أي تنبؤ مستقبلي.",
+  alternates: {
+    canonical: `${SITE_URL}/about/`,
+  },
 };
 
 const EDITORS = [
