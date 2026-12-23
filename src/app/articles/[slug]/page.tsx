@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CheckCircle2, ShieldCheck } from "lucide-react";
+import { CheckCircle2, ShieldCheck, ArrowLeft } from "lucide-react";
 import { EDITORIAL_ARTICLES, getArticleBySlug } from "@/data/articles";
+import { getSignBySlug } from "@/data/zodiac";
 import { assetPath } from "@/lib/asset-path";
 import { BRAND_DOMAIN, BRAND_NAME_AR, SITE_URL, addDaysIso, getPublishingWindow } from "@/lib/abrag-config";
 import { getGeneratedArticleBySlug, getGeneratedArticles } from "@/lib/db";
@@ -12,7 +13,7 @@ import {
   getAutoPublishedGeneralArticles,
 } from "@/lib/free-article-engine";
 import { JsonLd } from "@/components/JsonLd";
-import { buildBreadcrumbNode, buildFaqNode, buildWebPageNode } from "@/lib/seo-geo-aeo";
+import { buildBreadcrumbNode, buildFaqNode, buildWebPageNode, getSignWikidataUri } from "@/lib/seo-geo-aeo";
 
 export function generateStaticParams() {
   const slugs = new Set(EDITORIAL_ARTICLES.map((a) => a.slug));
@@ -39,7 +40,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const autoArt = getAutoPublishedArticleBySlug(slug);
   if (autoArt) {
     return {
-      title: autoArt.metaTitle,
+      title: { absolute: autoArt.metaTitle },
       description: autoArt.metaDescription,
       alternates: { canonical: `${SITE_URL}/articles/${autoArt.slug}/` },
       openGraph: {
@@ -52,7 +53,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const gen = getGeneratedArticleBySlug(slug);
   if (gen) {
     return {
-      title: gen.metaTitle,
+      title: gen.metaTitle.includes("|") ? { absolute: gen.metaTitle } : gen.metaTitle,
       description: gen.metaDescription,
       alternates: { canonical: `${SITE_URL}/articles/${gen.slug}/` },
     };
@@ -172,6 +173,7 @@ export default async function ArticleDetailPage({ params }: PageProps) {
 
   if (autoArt) {
     const pageUrl = `${SITE_URL}/articles/${autoArt.slug}/`;
+    const relatedSign = autoArt.signSlug ? getSignBySlug(autoArt.signSlug) : null;
     const graphSchema = {
       "@context": "https://schema.org",
       "@graph": [
@@ -182,11 +184,19 @@ export default async function ArticleDetailPage({ params }: PageProps) {
           dateModified: autoArt.dateIso,
           mainEntityId: `${pageUrl}#article`,
         }),
-        buildBreadcrumbNode([
-          { name: "الرئيسية", url: `${SITE_URL}/` },
-          { name: "المجلة", url: `${SITE_URL}/articles/` },
-          { name: autoArt.categoryLabelAr, url: pageUrl },
-        ]),
+        buildBreadcrumbNode(
+          relatedSign
+            ? [
+                { name: "الرئيسية", url: `${SITE_URL}/` },
+                { name: relatedSign.fullNameAr, url: `${SITE_URL}/horoscope/${relatedSign.slug}/` },
+                { name: `حظك اليوم ${autoArt.dateArabic}`, url: pageUrl },
+              ]
+            : [
+                { name: "الرئيسية", url: `${SITE_URL}/` },
+                { name: "المجلة", url: `${SITE_URL}/articles/` },
+                { name: autoArt.categoryLabelAr, url: pageUrl },
+              ]
+        ),
         {
           "@type": "Article",
           "@id": `${pageUrl}#article`,
@@ -198,6 +208,17 @@ export default async function ArticleDetailPage({ params }: PageProps) {
           dateModified: autoArt.dateIso,
           wordCount: autoArt.wordCount,
           inLanguage: "ar",
+          ...(relatedSign
+            ? {
+                about: {
+                  "@type": "DefinedTerm",
+                  "@id": `${SITE_URL}/horoscope/${relatedSign.slug}/#entity`,
+                  name: relatedSign.fullNameAr,
+                  alternateName: relatedSign.nameEn,
+                  sameAs: getSignWikidataUri(relatedSign.slug),
+                },
+              }
+            : {}),
           publisher: { "@id": `${SITE_URL}/#organization` },
         },
         buildFaqNode(autoArt.faqs),
@@ -215,10 +236,40 @@ export default async function ArticleDetailPage({ params }: PageProps) {
         <nav className="breadcrumbs">
           <Link href="/">الرئيسية</Link>
           <span>/</span>
-          <Link href="/articles">مجلة {BRAND_NAME_AR}</Link>
+          {relatedSign ? (
+            <Link href={`/horoscope/${relatedSign.slug}`}>{relatedSign.fullNameAr}</Link>
+          ) : (
+            <Link href="/articles">مجلة {BRAND_NAME_AR}</Link>
+          )}
           <span>/</span>
           <strong style={{ color: "var(--gold)" }}>{autoArt.categoryLabelAr}</strong>
         </nav>
+
+        {relatedSign && (
+          <div
+            style={{
+              maxWidth: "880px",
+              marginBottom: "1.2rem",
+              padding: "0.8rem 1rem",
+              borderRadius: "14px",
+              border: "1px solid var(--hairline-strong)",
+              background: "var(--bg-surface)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: "0.75rem",
+              flexWrap: "wrap",
+            }}
+          >
+            <span style={{ fontSize: "0.86rem", color: "var(--ink-secondary)" }}>
+              تقرأ الآن مقالة حظك اليوم لـ <strong style={{ color: "var(--gold)" }}>{relatedSign.fullNameAr}</strong> — تصفّح ملف البرج الكامل (الصفات، العيوب، الرجل والمرأة، والتوافق).
+            </span>
+            <Link href={`/horoscope/${relatedSign.slug}`} className="btn-outline btn-sm" style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}>
+              <span>ملف {relatedSign.fullNameAr} الشامل</span>
+              <ArrowLeft size={13} />
+            </Link>
+          </div>
+        )}
 
         <article className="prose-editorial" style={{ maxWidth: "880px" }}>
           <div style={{ display: "flex", gap: "0.55rem", flexWrap: "wrap", alignItems: "center" }}>
@@ -241,7 +292,7 @@ export default async function ArticleDetailPage({ params }: PageProps) {
 
           <div className="quick-answer-box" style={{ marginBottom: "1.75rem" }}>
             <span className="quick-answer-label">الخلاصة السريعة · {BRAND_DOMAIN}</span>
-            <p style={{ margin: 0 }}>{autoArt.quickAnswerAr}</p>
+            <p className="quick-answer-text" style={{ margin: 0 }}>{autoArt.quickAnswerAr}</p>
           </div>
 
           {autoArt.sections.map((sec) => (

@@ -78,7 +78,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: pageUrl(`/articles/${d.slug}`),
       lastModified: now,
       changeFrequency: "daily",
-      priority: 0.92,
+      priority: 0.94,
     });
   }
   for (const g of getAutoPublishedGeneralArticles()) {

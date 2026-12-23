@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { Calendar, CheckCircle2, Clock, Heart, Briefcase, Wallet, Activity, ShieldCheck, Sparkles } from "lucide-react";
+import { Calendar, CheckCircle2, Clock, Heart, Briefcase, Wallet, Activity, ShieldCheck } from "lucide-react";
 import { DailyHoroscopeRecord, ZodiacSign, buildDailyHoroscope, getZodiacImage } from "@/data/zodiac";
 import { GeneratedLongArticle, buildFullDailyZodiacArticle } from "@/lib/free-article-engine";
 import { getPublishingWindow } from "@/lib/abrag-config";

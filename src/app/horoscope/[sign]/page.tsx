@@ -38,6 +38,7 @@ import { buildFullDailyZodiacArticle } from "@/lib/free-article-engine";
 import { assetPath } from "@/lib/asset-path";
 import { JsonLd } from "@/components/JsonLd";
 import { SignDailyPortalClient } from "@/components/SignDailyPortalClient";
+import { SignHeroDailyActions } from "@/components/SignHeroDailyActions";
 import {
   buildBreadcrumbNode,
   buildFaqNode,
@@ -63,8 +64,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     .filter(Boolean)
     .join(" و");
 
-  const title = `${sign.fullNameAr}: حظك اليوم، الصفات والعيوب والحب والتوافق | ${BRAND_NAME_AR}`;
-  const description = `${sign.fullNameAr} (${sign.dateRangeAr}): صفات ومميزات وعيوب ${sign.nameAr}، حظك اليوم، الرجل والمرأة، والتوافق في الحب مع ${bestMatchNames}.`;
+  const title = `${sign.fullNameAr} | الصفات، العيوب، التوافق وحظك اليوم — ${BRAND_NAME_AR}`;
+  const description = `${sign.fullNameAr} (${sign.dateRangeAr}): كل ما تريد معرفته عن صفات ومميزات وعيوب ${sign.nameAr}، الرجل والمرأة، التوافق مع ${bestMatchNames}، ورابط حظك اليوم المحدّث.`;
 
   return {
     title: { absolute: title },
@@ -111,18 +112,22 @@ export default async function SignPortalPage({ params }: PageProps) {
 
   const combinedFaqs = [...enc.comprehensiveFaqs, ...activeArticle.faqs.slice(0, 2)];
 
+  const todayArticleUrl = `${SITE_URL}/articles/daily-${sign.slug}-${pub.activeHeadlineDateIso}/`;
   const signKeywords = getSignKeywordCluster(sign);
   const profileGraphSchema = {
     "@context": "https://schema.org",
     "@graph": [
-      buildWebPageNode({
-        url: `${SITE_URL}/horoscope/${sign.slug}/`,
-        name: `${sign.fullNameAr}: حظك اليوم، الصفات والعيوب والحب والتوافق | ${BRAND_NAME_AR}`,
-        description: enc.geoDefinitionAr,
-        dateModified: activeArticle.dateIso,
-        mainEntityId: `${SITE_URL}/horoscope/${sign.slug}/#article`,
-        speakableSelectors: ["h1", ".quick-answer-text", ".faq-q", ".faq-a"],
-      }),
+      {
+        ...buildWebPageNode({
+          url: `${SITE_URL}/horoscope/${sign.slug}/`,
+          name: `${sign.fullNameAr} | الصفات، العيوب، التوافق وحظك اليوم — ${BRAND_NAME_AR}`,
+          description: enc.geoDefinitionAr,
+          dateModified: activeArticle.dateIso,
+          mainEntityId: `${SITE_URL}/horoscope/${sign.slug}/#article`,
+          speakableSelectors: ["h1", ".quick-answer-text", ".faq-q", ".faq-a"],
+        }),
+        significantLink: todayArticleUrl,
+      },
       buildBreadcrumbNode([
         { name: "الرئيسية", url: `${SITE_URL}/` },
         { name: "موسوعة الأبراج", url: `${SITE_URL}/daily-horoscopes/` },
@@ -133,7 +138,7 @@ export default async function SignPortalPage({ params }: PageProps) {
         "@type": "Article",
         "@id": `${SITE_URL}/horoscope/${sign.slug}/#article`,
         mainEntityOfPage: { "@id": `${SITE_URL}/horoscope/${sign.slug}/#webpage` },
-        headline: `${sign.fullNameAr} (${sign.nameEn}): حظك اليوم، الصفات والعيوب، الحب والزواج، والدليل الشامل`,
+        headline: `${sign.fullNameAr} — الدليل الشامل للصفات والعيوب والتوافق وحظك اليوم`,
         description: enc.geoDefinitionAr,
         about: { "@id": `${SITE_URL}/horoscope/${sign.slug}/#entity` },
         image: `${SITE_URL}${ARTICLE_IMAGE_LIBRARY.dailyHoroscopeCover}`,
@@ -213,7 +218,7 @@ export default async function SignPortalPage({ params }: PageProps) {
             </div>
 
             <h1 className="font-serif encyclopedia-h1">
-              {sign.fullNameAr} ({sign.nameEn}): حظك اليوم، الصفات والعيوب، الحب والزواج، والدليل الشامل
+              {sign.fullNameAr} — الدليل الشامل للصفات والعيوب والتوافق وحظك اليوم
             </h1>
 
             <p className="encyclopedia-motto">«{sign.mottoAr}»</p>
@@ -231,6 +236,17 @@ export default async function SignPortalPage({ params }: PageProps) {
             </div>
           </div>
         </div>
+
+        {/* Live-Date Hero Call-To-Action Bar -> Routes straight to Today's Freshly Published Sign Article */}
+        <SignHeroDailyActions
+          signSlug={sign.slug}
+          signFullNameAr={sign.fullNameAr}
+          initialTodayIso={pub.todayIso}
+          initialTomorrowIso={pub.tomorrowIso}
+          initialTodayArabic={pub.todayArabic}
+          initialTomorrowArabic={pub.tomorrowArabic}
+          initialIsTomorrowPublished={pub.isTomorrowPublished}
+        />
 
         {/* Front-Loaded GEO Direct Answer Box (50–65 words for Google AI Overviews & AI Mode) */}
         <div className="quick-answer-box" style={{ marginTop: "1.35rem", marginBottom: 0 }}>
