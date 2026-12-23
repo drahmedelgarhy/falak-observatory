@@ -43,8 +43,9 @@ export function SignHeroDailyActions({
     });
   }, []);
 
-  const todayArticleHref = `/articles/daily-${signSlug}-${dates.todayIso}`;
-  const tomorrowArticleHref = `/articles/daily-${signSlug}-${dates.tomorrowIso}`;
+  const dailyHubHref = `/daily-horoscopes/${signSlug}`;
+  const tomorrowHubHref = `/daily-horoscopes/${signSlug}?day=tomorrow`;
+  const todayDatedArticleHref = `/articles/daily-${signSlug}-${dates.todayIso}`;
 
   return (
     <div
@@ -69,7 +70,7 @@ export function SignHeroDailyActions({
         }}
       >
         <Link
-          href={todayArticleHref}
+          href={dailyHubHref}
           className="btn-primary"
           style={{
             display: "inline-flex",
@@ -97,7 +98,7 @@ export function SignHeroDailyActions({
         </Link>
 
         <Link
-          href={tomorrowArticleHref}
+          href={tomorrowHubHref}
           className="btn-outline"
           style={{
             display: "inline-flex",
@@ -124,14 +125,14 @@ export function SignHeroDailyActions({
           alignItems: "center",
         }}
       >
-        <a
-          href="#daily-horoscope"
+        <Link
+          href={todayDatedArticleHref}
           className="tag-pill"
           style={{ display: "inline-flex", alignItems: "center", gap: "0.3rem", textDecoration: "none" }}
         >
           <Calendar size={12} />
-          <span>ملخص اليوم هنا</span>
-        </a>
+          <span>مقالة اليوم المؤرّخة</span>
+        </Link>
         <a
           href="#compatibility"
           className="tag-pill"

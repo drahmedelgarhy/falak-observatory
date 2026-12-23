@@ -18,7 +18,7 @@ import { DREAM_ENTRIES } from "@/data/dreams";
 import { COFFEE_SYMBOLS } from "@/data/coffee-symbols";
 import { FAMOUS_ASTROLOGERS } from "@/data/astrologers";
 import { getAll144CompatibilityPairs } from "@/data/compatibility";
-import { BRAND_DOMAIN, SITE_URL, getPublishingWindow } from "./abrag-config";
+import { BRAND_DOMAIN, SITE_URL } from "./abrag-config";
 
 export const SITE_TITLE_AR =
   "أبراج نت | الأبراج اليومية وحظك اليوم وتوافق الأبراج | Abrag Net";
@@ -226,7 +226,6 @@ export interface SeoGeoAeoAuditSnapshot {
 }
 
 export function buildSeoGeoAeoAuditSnapshot(): SeoGeoAeoAuditSnapshot {
-  const pub = getPublishingWindow();
   const signs: SeoSignAuditRow[] = ZODIAC_SIGNS.map((sign) => {
     const enc = getZodiacEncyclopedia(sign.slug);
     const bestMatchNames = sign.bestMatches
@@ -242,7 +241,7 @@ export function buildSeoGeoAeoAuditSnapshot(): SeoGeoAeoAuditSnapshot {
       dateRangeAr: sign.dateRangeAr,
       element: sign.element,
       url: `${SITE_URL}/horoscope/${sign.slug}/`,
-      todayArticleUrl: `${SITE_URL}/articles/daily-${sign.slug}-${pub.activeHeadlineDateIso}/`,
+      todayArticleUrl: `${SITE_URL}/daily-horoscopes/${sign.slug}/`,
       wikidataUri: getSignWikidataUri(sign.slug),
       title: `${sign.fullNameAr} | الصفات، العيوب، التوافق وحظك اليوم — ${OFFICIAL_BRAND_AR}`,
       description: `${sign.fullNameAr} (${sign.dateRangeAr}): كل ما تريد معرفته عن صفات ومميزات وعيوب ${sign.nameAr}، الرجل والمرأة، التوافق مع ${bestMatchNames}، ورابط حظك اليوم المحدّث.`,
@@ -310,7 +309,7 @@ export function buildSeoGeoAeoAuditSnapshot(): SeoGeoAeoAuditSnapshot {
     hubs,
     priorityUrlsForGsc,
     counts: {
-      zodiacPages: signs.length,
+      zodiacPages: signs.length + 12,
       compatibilityPairs,
       birthdayPages,
       dreamEntries: DREAM_ENTRIES.length,

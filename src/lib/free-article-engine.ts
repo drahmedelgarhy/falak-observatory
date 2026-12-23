@@ -627,6 +627,8 @@ export function getAutoPublishedDailySignArticles(overrideDateIso?: string): Gen
   return ZODIAC_SIGNS.map((sign) => buildFullDailyZodiacArticle(sign.slug, targetDateIso));
 }
 
+export const DAILY_ARCHIVE_START_ISO = "2026-12-12";
+
 /**
  * Generates a rolling multi-day window (-daysBack .. +daysForward) of individual daily sign articles
  * so yesterday, today, tomorrow, and upcoming days always exist as static routes on disk.
@@ -645,6 +647,22 @@ export function getAutoPublishedDailySignArticlesWindow(
     }
   }
   return articles;
+}
+
+/**
+ * Preserves ALL historical daily sign articles since launch (DAILY_ARCHIVE_START_ISO)
+ * up to maxDaysBack days ago (+ daysForward upcoming days) so previously crawled URLs
+ * never disappear and return HTTP 404.
+ */
+export function getAutoPublishedDailySignArticlesArchive(
+  maxDaysBack = 45,
+  daysForward = 4,
+  baseDateIso?: string
+): GeneratedLongArticle[] {
+  const base = baseDateIso || getPublishingWindow().todayIso;
+  const daysSinceLaunch = diffDaysIso(DAILY_ARCHIVE_START_ISO, base);
+  const actualDaysBack = Math.min(maxDaysBack, daysSinceLaunch);
+  return getAutoPublishedDailySignArticlesWindow(actualDaysBack, daysForward, base);
 }
 
 /**

@@ -1,11 +1,10 @@
 import { ZODIAC_SIGNS } from "@/data/zodiac";
-import { BRAND_DOMAIN, GOOGLE_PLAY_APP_URL, SITE_URL, getPublishingWindow } from "@/lib/abrag-config";
+import { BRAND_DOMAIN, GOOGLE_PLAY_APP_URL, SITE_URL } from "@/lib/abrag-config";
 import { SITE_DESCRIPTION_AR, SITE_TITLE_AR, getSignWikidataUri } from "@/lib/seo-geo-aeo";
 
 export const dynamic = "force-static";
 
 export async function GET() {
-  const pub = getPublishingWindow();
   const lines: string[] = [
     `# ${SITE_TITLE_AR}`,
     "",
@@ -28,10 +27,10 @@ export async function GET() {
     `- [قراءة كف اليد الترفيهية](${SITE_URL}/palm-reading/): Entertainment-only cultural palm lines overview.`,
     `- [الأدوات الفلكية وموسوعة مواليد 366 يوماً](${SITE_URL}/tools/): Story card studio and 366 birthday personality profiles.`,
     "",
-    "## The 12 Zodiac Sign Encyclopedias & Today's Live Daily Articles",
+    "## The 12 Zodiac Sign Encyclopedias & Permanent Daily Horoscope Pages",
     ...ZODIAC_SIGNS.map(
       (sign) =>
-        `- [${sign.fullNameAr} (${sign.nameEn})](${SITE_URL}/horoscope/${sign.slug}/) · [حظك اليوم ${pub.activeHeadlineDateIso}](${SITE_URL}/articles/daily-${sign.slug}-${pub.activeHeadlineDateIso}/): ${sign.dateRangeAr} · Element: ${sign.element} · Ruler: ${sign.rulingPlanetAr} · Wikidata: ${getSignWikidataUri(sign.slug)}`
+        `- [${sign.fullNameAr} (${sign.nameEn})](${SITE_URL}/horoscope/${sign.slug}/) · [حظك اليوم ${sign.fullNameAr}](${SITE_URL}/daily-horoscopes/${sign.slug}/): ${sign.dateRangeAr} · Element: ${sign.element} · Ruler: ${sign.rulingPlanetAr} · Wikidata: ${getSignWikidataUri(sign.slug)}`
     ),
     "",
     "## Machine-Readable Indexes & Feeds",

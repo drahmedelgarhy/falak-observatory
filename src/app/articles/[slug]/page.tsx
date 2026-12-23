@@ -9,7 +9,7 @@ import { BRAND_DOMAIN, BRAND_NAME_AR, SITE_URL, addDaysIso, getPublishingWindow 
 import { getGeneratedArticleBySlug, getGeneratedArticles } from "@/lib/db";
 import {
   getAutoPublishedArticleBySlug,
-  getAutoPublishedDailySignArticlesWindow,
+  getAutoPublishedDailySignArticlesArchive,
   getAutoPublishedGeneralArticles,
 } from "@/lib/free-article-engine";
 import { JsonLd } from "@/components/JsonLd";
@@ -17,7 +17,7 @@ import { buildBreadcrumbNode, buildFaqNode, buildWebPageNode, getSignWikidataUri
 
 export function generateStaticParams() {
   const slugs = new Set(EDITORIAL_ARTICLES.map((a) => a.slug));
-  for (const d of getAutoPublishedDailySignArticlesWindow(2, 4)) slugs.add(d.slug);
+  for (const d of getAutoPublishedDailySignArticlesArchive(45, 4)) slugs.add(d.slug);
   const generalForwardIso = addDaysIso(getPublishingWindow().todayIso, 4);
   for (const g of getAutoPublishedGeneralArticles(generalForwardIso)) slugs.add(g.slug);
   for (const g of getGeneratedArticles("zodiac", 500, 0)) slugs.add(g.slug);
@@ -262,12 +262,18 @@ export default async function ArticleDetailPage({ params }: PageProps) {
             }}
           >
             <span style={{ fontSize: "0.86rem", color: "var(--ink-secondary)" }}>
-              تقرأ الآن مقالة حظك اليوم لـ <strong style={{ color: "var(--gold)" }}>{relatedSign.fullNameAr}</strong> — تصفّح ملف البرج الكامل (الصفات، العيوب، الرجل والمرأة، والتوافق).
+              تقرأ الآن مقالة يومية مؤرّخة لـ <strong style={{ color: "var(--gold)" }}>{relatedSign.fullNameAr}</strong> — تصفّح أحدث تحديث اليوم أو ملف البرج الكامل.
             </span>
-            <Link href={`/horoscope/${relatedSign.slug}`} className="btn-outline btn-sm" style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}>
-              <span>ملف {relatedSign.fullNameAr} الشامل</span>
-              <ArrowLeft size={13} />
-            </Link>
+            <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
+              <Link href={`/daily-horoscopes/${relatedSign.slug}`} className="btn-primary btn-sm" style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}>
+                <span>حظك اليوم المحدّث لـ {relatedSign.fullNameAr}</span>
+                <ArrowLeft size={13} />
+              </Link>
+              <Link href={`/horoscope/${relatedSign.slug}`} className="btn-outline btn-sm" style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}>
+                <span>ملف {relatedSign.fullNameAr} الشامل</span>
+                <ArrowLeft size={13} />
+              </Link>
+            </div>
           </div>
         )}
 

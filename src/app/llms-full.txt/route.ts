@@ -43,7 +43,7 @@ export async function GET() {
     sections.push(
       `### ${sign.fullNameAr} (${sign.nameEn}) ${sign.symbol}`,
       `- Main Encyclopedia URL: ${SITE_URL}/horoscope/${sign.slug}/`,
-      `- Today's Live Daily Article (${pub.activeHeadlineDateIso}): ${SITE_URL}/articles/daily-${sign.slug}-${pub.activeHeadlineDateIso}/`,
+      `- Permanent Daily Horoscope URL (updated nightly at 22:00 Cairo): ${SITE_URL}/daily-horoscopes/${sign.slug}/`,
       `- Wikidata Entity: ${getSignWikidataUri(sign.slug)}`,
       `- Dates: ${sign.dateRangeAr}`,
       `- Element: ${sign.element} | Modality: ${sign.modalityAr} | Ruling Planet: ${sign.rulingPlanetAr}`,

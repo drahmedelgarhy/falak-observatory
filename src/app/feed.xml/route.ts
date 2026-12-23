@@ -43,8 +43,8 @@ export async function GET() {
     ...ZODIAC_SIGNS.map((sign) => {
       const art = buildFullDailyZodiacArticle(sign.slug, pub.activeHeadlineDateIso);
       return {
-        title: `${sign.fullNameAr}: حظك اليوم (${pub.activeHeadlineDateArabic})`,
-        link: `${SITE_URL}/horoscope/${sign.slug}/`,
+        title: `حظك اليوم ${sign.fullNameAr} (${pub.activeHeadlineDateArabic})`,
+        link: `${SITE_URL}/daily-horoscopes/${sign.slug}/`,
         description: art.metaDescription,
         pubDate: toRfc822(art.dateIso),
         category: sign.fullNameAr,

@@ -9,7 +9,6 @@ import { SEED_MEMBERS, SEED_POSTS } from "@/data/community-seed";
 import { getGeneratedArticles } from "@/lib/db";
 import { SITE_URL } from "@/lib/abrag-config";
 import {
-  getAutoPublishedDailySignArticlesWindow,
   getAutoPublishedGeneralArticles,
 } from "@/lib/free-article-engine";
 
@@ -72,15 +71,17 @@ export default function sitemap(): MetadataRoute.Sitemap {
     });
   }
 
-  // Today + Tomorrow 24 Dedicated Daily Sign Articles (+ 2 General Articles/Day)
-  for (const d of getAutoPublishedDailySignArticlesWindow(0, 1)) {
+  // 12 Permanent Evergreen Daily Horoscope Pages (same URL forever, refreshed nightly at 10 PM)
+  for (const sign of ZODIAC_SIGNS) {
     entries.push({
-      url: pageUrl(`/articles/${d.slug}`),
+      url: pageUrl(`/daily-horoscopes/${sign.slug}`),
       lastModified: now,
       changeFrequency: "daily",
-      priority: 0.94,
+      priority: 0.98,
     });
   }
+
+  // Permanent General Magazine Articles (+2 new evergreen articles/day)
   for (const g of getAutoPublishedGeneralArticles()) {
     entries.push({
       url: pageUrl(`/articles/${g.slug}`),

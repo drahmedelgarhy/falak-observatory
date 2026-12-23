@@ -145,7 +145,7 @@ export function DailyHoroscopesLiveClient({
               }}
             >
               <Link
-                href={`/articles/daily-${sign.slug}-${activeRoundup.dateIso}`}
+                href={`/daily-horoscopes/${sign.slug}`}
                 style={{
                   display: "flex",
                   alignItems: "center",

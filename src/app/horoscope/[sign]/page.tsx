@@ -112,7 +112,7 @@ export default async function SignPortalPage({ params }: PageProps) {
 
   const combinedFaqs = [...enc.comprehensiveFaqs, ...activeArticle.faqs.slice(0, 2)];
 
-  const todayArticleUrl = `${SITE_URL}/articles/daily-${sign.slug}-${pub.activeHeadlineDateIso}/`;
+  const todayArticleUrl = `${SITE_URL}/daily-horoscopes/${sign.slug}/`;
   const signKeywords = getSignKeywordCluster(sign);
   const profileGraphSchema = {
     "@context": "https://schema.org",
