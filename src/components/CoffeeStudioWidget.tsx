@@ -19,6 +19,7 @@ import { analyzeCoffeeCupHybrid, type HybridCoffeeResult } from "@/lib/hybrid-vi
 import { getVisionQuotaStatus, recordVisionAnalysisUsage } from "@/lib/vision-quota";
 import { useAbragAuth } from "./AuthProvider";
 import { triggerHaptic } from "@/lib/native-bridge";
+import { showNativeRewardedInterstitialAd } from "@/lib/admob-service";
 import { addJournalEntry } from "@/lib/user-store";
 
 export function CoffeeStudioWidget() {
@@ -79,6 +80,7 @@ export function CoffeeStudioWidget() {
     setQuotaBlocked(false);
 
     if (mode === "symbols") {
+      await showNativeRewardedInterstitialAd("coffee");
       setResult(runManualSymbolsReading());
       triggerHaptic("light");
       return;
@@ -95,6 +97,7 @@ export function CoffeeStudioWidget() {
     setLoading(true);
     setResult(null);
     try {
+      await showNativeRewardedInterstitialAd("coffee");
       const analysis = await analyzeCoffeeCupHybrid(imageBase64);
       setResult(analysis);
       if (analysis.valid) {

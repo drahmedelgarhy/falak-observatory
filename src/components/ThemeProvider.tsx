@@ -18,7 +18,7 @@ const THEME_META_COLORS: Record<Theme, string> = {
   light: "#0b276b",
 };
 
-const THEME_ORDER: Theme[] = ["dark", "obsidian", "light"];
+const THEME_ORDER: Theme[] = ["light", "dark", "obsidian"];
 
 const ThemeContext = createContext<ThemeContextValue>({
   theme: "dark",
@@ -27,6 +27,15 @@ const ThemeContext = createContext<ThemeContextValue>({
   pinnedSign: "leo",
   setPinnedSign: () => {},
 });
+
+function isNativeOrPreviewRuntime(): boolean {
+  if (typeof window === "undefined") return false;
+  const cap = (window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor;
+  const isLocalPreview =
+    (window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost") &&
+    window.location.search.includes("native_preview=1");
+  return Boolean(cap?.isNativePlatform?.() || isLocalPreview);
+}
 
 function applyThemeToDocument(next: Theme) {
   if (typeof document === "undefined") return;
@@ -39,6 +48,7 @@ function applyThemeToDocument(next: Theme) {
       document.head.appendChild(meta);
     }
     meta.content = THEME_META_COLORS[next];
+    window.dispatchEvent(new CustomEvent("abrag:theme-changed", { detail: next }));
   } catch {
     // ignore DOM errors
   }
@@ -55,7 +65,9 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
         setThemeState(savedTheme);
         applyThemeToDocument(savedTheme);
       } else {
-        applyThemeToDocument("dark");
+        const defaultTheme: Theme = isNativeOrPreviewRuntime() ? "light" : "dark";
+        setThemeState(defaultTheme);
+        applyThemeToDocument(defaultTheme);
       }
       const savedSign = localStorage.getItem("falak_pinned_sign");
       if (savedSign) setPinnedSignState(savedSign);

@@ -34,10 +34,10 @@ export const SLEEP_SOUND_LIBRARY: SleepSoundTrack[] = [
 
   // المنزل والدفء (7)
   { id: "fan", titleAr: "صوت المروحة", subtitleAr: "همهمة ناعمة وثابتة للنوم", fileName: "fan.m4a", category: "home", emoji: "🌀" },
-  { id: "manual_washer", titleAr: "الغسالة اليدوية", subtitleAr: "دوران متناوب إيقاعي مع همهمة دافئة", fileName: "manual_washer.m4a", category: "home", emoji: "🫧" },
+  { id: "manual_washer", titleAr: "الغسالة اليدوية", subtitleAr: "دوران متناوب إيقاعي مع همهمة دافئة", fileName: "manual_washer.m4a", category: "home", emoji: "🧺" },
   { id: "auto_washer", titleAr: "الغسالة الأوتوماتيك", subtitleAr: "تدحرج هادئ ومستمر للغسيل العميق", fileName: "auto_washer.m4a", category: "home", emoji: "🔄" },
   { id: "kerosene_stove", titleAr: "بابور الجاز", subtitleAr: "دفء الشعلة المضغوطة المستمر", fileName: "kerosene_stove.m4a", category: "home", emoji: "🔥" },
-  { id: "fireplace", titleAr: "نار المدفأة", subtitleAr: "دفء الحطب وفرقعة طبيعية هادئة", fileName: "fireplace.m4a", category: "home", emoji: "🪵" },
+  { id: "fireplace", titleAr: "نار المدفأة", subtitleAr: "دفء الحطب وفرقعة طبيعية هادئة", fileName: "fireplace.m4a", category: "home", emoji: "🔥" },
   { id: "ac_hum", titleAr: "صوت التكييف", subtitleAr: "نسيم بارد ثابت مع رنين الضاغط", fileName: "ac_hum.m4a", category: "home", emoji: "❄️" },
   { id: "hair_dryer", titleAr: "مجفف الشعر الدافئ", subtitleAr: "تدفق هواء متوازن لعزل الضجيج", fileName: "hair_dryer.m4a", category: "home", emoji: "💨" },
 

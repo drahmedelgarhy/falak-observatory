@@ -6116,33 +6116,126 @@ img {
    ========================================================================== */
 
 /* Native Android Capacitor Shell Mode (ZERO impact on Googlebot or Web!) */
+html[data-native-app="true"] .masthead,
+html[data-native-app="true"] .telemetry-bar,
+html[data-native-app="true"] .site-header,
 html[data-native-app="true"] .site-footer,
 html[data-native-app="true"] .web-seo-masthead,
 html[data-native-app="true"] #zodiac-directory,
 html[data-native-app="true"] .pwa-install-banner,
-html[data-native-app="true"] .pro-reader-page .breadcrumbs,
-html[data-native-app="true"] .sign-dossier-shell .breadcrumbs,
+html[data-native-app="true"] .breadcrumbs,
 html[data-native-app="true"] .sign-dossier-shell .aeo-table-wrap {
   display: none !important;
 }
 
-html[data-native-app="true"] .site-header {
-  display: none !important;
-}
-
 html[data-native-app="true"] main {
-  padding-top: max(8px, env(safe-area-inset-top, 0px));
-  padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+  padding-top: 0;
+  padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px));
 }
 
-/* Enhanced Liquid Glass Floating Bottom Tab Bar */
+/* Native Android Subpage Translucent iOS Top Bar */
+.native-subpage-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: max(8px, env(safe-area-inset-top, 0px)) 0.95rem 0.6rem;
+  background: rgba(6, 18, 36, 0.88);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  border-bottom: 1px solid var(--hairline);
+}
+
+[data-theme="light"] .native-subpage-topbar {
+  background: rgba(243, 246, 251, 0.92);
+}
+
+/* Prevent header overflow on small mobile phones (<= 640px) */
+@media (max-width: 640px) {
+  .hide-on-phone {
+    display: none !important;
+  }
+
+  .masthead-inner {
+    gap: 0.4rem !important;
+  }
+
+  .masthead-actions {
+    gap: 0.35rem !important;
+    min-width: 0;
+  }
+}
+
+/* Clean compact SEO pill strip on mobile web (no purple emoji boxes, single smooth rail) */
+.web-seo-pills-rail {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.42rem;
+  align-items: center;
+}
+
+.web-seo-sign-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.28rem 0.68rem;
+  border-radius: 999px;
+  border: 1px solid var(--hairline);
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+@media (max-width: 1024px) {
+  .web-seo-masthead {
+    padding: 0.55rem 0 !important;
+  }
+
+  .web-seo-pills-rail {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 0.15rem;
+  }
+
+  .web-seo-pills-rail::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Native AdMob Inline Slot Frame (styled cleanly for Dark / Light / Obsidian) */
+.native-ad-page-band {
+  margin-block: 0.75rem;
+}
+
+.native-ad-slot-frame {
+  width: 100%;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid var(--hairline);
+  background: var(--bg-surface);
+}
+
+/* Single Clean Liquid Glass Floating Bottom Tab Bar (eliminates double-nested border!) */
 @media (max-width: 1024px) {
   .mobile-tabbar {
-    position: fixed;
-    inset-inline: 12px;
-    bottom: max(10px, env(safe-area-inset-bottom, 0px));
-    z-index: 90;
+    position: fixed !important;
+    inset-inline: 12px !important;
+    bottom: max(10px, env(safe-area-inset-bottom, 0px)) !important;
+    z-index: 95 !important;
     pointer-events: none;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    padding: 0 !important;
+    border-radius: 0 !important;
   }
 
   .mobile-tabbar-inner {
@@ -6150,18 +6243,24 @@ html[data-native-app="true"] main {
     max-width: 520px;
     margin-inline: auto;
     border-radius: 26px;
-    background: rgba(9, 23, 46, 0.82);
+    height: 60px;
+    background: rgba(7, 19, 40, 0.96);
     backdrop-filter: blur(24px) saturate(185%);
     -webkit-backdrop-filter: blur(24px) saturate(185%);
-    border: 1px solid rgba(212, 175, 106, 0.24);
-    box-shadow: 0 18px 40px rgba(2, 8, 22, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-    padding: 0.42rem 0.45rem;
+    border: 1px solid rgba(212, 175, 106, 0.32);
+    box-shadow: 0 18px 40px rgba(2, 8, 22, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    padding: 5px 6px;
   }
 
   [data-theme="light"] .mobile-tabbar-inner {
-    background: rgba(255, 255, 255, 0.86);
+    background: rgba(255, 255, 255, 0.96);
     border-color: rgba(18, 62, 156, 0.16);
     box-shadow: 0 14px 32px rgba(11, 39, 107, 0.14);
+  }
+
+  [data-theme="obsidian"] .mobile-tabbar-inner {
+    background: rgba(13, 14, 19, 0.93);
+    border-color: rgba(212, 175, 106, 0.3);
   }
 
   .mobile-tab-item {
@@ -6182,7 +6281,7 @@ html[data-native-app="true"] main {
 
 /* Screen 1: iOS Bento Widgets Home Dashboard */
 .ios-bento-root {
-  padding-top: 0.65rem;
+  padding-top: 0.35rem;
   padding-bottom: 5.5rem;
 }
 
@@ -6286,10 +6385,14 @@ html[data-native-app="true"] main {
 }
 
 .ios-sign-pill.is-active {
-  background: linear-gradient(135deg, #e5c481 0%, #c89f53 100%);
-  color: #081529;
-  border-color: rgba(255, 240, 200, 0.65);
-  box-shadow: 0 8px 20px rgba(212, 175, 106, 0.28);
+  background: linear-gradient(135deg, #e5c481 0%, #c89f53 100%) !important;
+  color: #061224 !important;
+  border-color: rgba(255, 240, 200, 0.72) !important;
+  box-shadow: 0 8px 20px rgba(212, 175, 106, 0.3);
+}
+
+.ios-sign-pill.is-active span {
+  color: #061224 !important;
 }
 
 .ios-sign-pill-img {
@@ -6550,17 +6653,22 @@ html[data-native-app="true"] main {
   color: var(--gold-bright, #e8cb92);
 }
 
-/* Screen 2: Apple News+ Pro Article Reader Bar */
+/* Screen 2: Apple News+ Pro Article Reader Bar (never collides with web .masthead!) */
 .ios-reader-bar {
   position: sticky;
-  top: 0;
-  z-index: 75;
+  top: 63px;
+  z-index: 55;
   margin-inline: calc(var(--container-pad, 1rem) * -1);
-  margin-bottom: 0.9rem;
-  background: rgba(6, 18, 36, 0.84);
+  margin-bottom: 0.85rem;
+  background: rgba(6, 18, 36, 0.96);
   backdrop-filter: blur(22px) saturate(180%);
   -webkit-backdrop-filter: blur(22px) saturate(180%);
   border-bottom: 1px solid var(--hairline);
+}
+
+html[data-native-app="true"] .ios-reader-bar {
+  top: 0;
+  z-index: 80;
 }
 
 [data-theme="light"] .ios-reader-bar {
@@ -6665,16 +6773,22 @@ html[data-native-app="true"] main {
 @media (max-width: 1024px) {
   .ios-sign-topbar {
     position: sticky;
-    top: 0;
-    z-index: 74;
+    top: 63px;
+    z-index: 55;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 0.55rem 0.25rem;
+    margin-inline: calc(var(--container-pad, 1rem) * -1);
+    padding: 0.55rem 0.95rem;
     margin-bottom: 0.5rem;
-    background: rgba(6, 18, 36, 0.84);
+    background: rgba(6, 18, 36, 0.96);
     backdrop-filter: blur(20px);
     border-bottom: 1px solid var(--hairline);
+  }
+
+  html[data-native-app="true"] .ios-sign-topbar {
+    top: 0;
+    z-index: 80;
   }
 
   [data-theme="light"] .ios-sign-topbar {
@@ -6714,17 +6828,24 @@ html[data-native-app="true"] main {
 
 .ios-segmented-pill {
   flex: 1 0 auto;
-  padding: 0.48rem 0.88rem;
+  padding: 0.44rem 0.62rem;
   border-radius: 12px;
   border: none;
   background: transparent;
   color: var(--ink-secondary);
-  font-size: 0.82rem;
+  font-size: 0.76rem;
   font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
   font-family: inherit;
   transition: all 0.18s ease;
+}
+
+@media (max-width: 420px) {
+  .ios-segmented-pill {
+    padding: 0.4rem 0.44rem;
+    font-size: 0.71rem;
+  }
 }
 
 .ios-segmented-pill.is-active {
@@ -6735,6 +6856,11 @@ html[data-native-app="true"] main {
 
 /* Segmented tab filtering on mobile/app (SSR default "all" keeps 100% content visible!) */
 @media (max-width: 1024px) {
+  .sign-dossier-shell[data-sign-tab]:not([data-sign-tab="all"]) .encyclopedia-toc,
+  .sign-dossier-shell[data-sign-tab]:not([data-sign-tab="all"]) .encyclopedia-hero-card {
+    display: none;
+  }
+
   .sign-dossier-shell[data-sign-tab="daily"] .encyclopedia-section:not(#daily-horoscope),
   .sign-dossier-shell[data-sign-tab="traits"] .encyclopedia-section:not(#identity-facts):not(#psychology-traits):not(#gender-profiles):not(#decans),
   .sign-dossier-shell[data-sign-tab="love"] .encyclopedia-section:not(#love-relationships),
@@ -7119,6 +7245,1496 @@ html[data-native-app="true"] main {
   color: var(--ink-primary);
   font-weight: 700;
 }
+
+/* Primary Sign Header Pill, 4-Tile Studios Grid & Compact Streak Strip */
+.ios-primary-sign-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  padding: 0.18rem 0.6rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(212, 175, 106, 0.42);
+  background: rgba(212, 175, 106, 0.14);
+  color: var(--gold-bright, var(--gold));
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.ios-studios-grid-2x2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.68rem;
+}
+
+.ios-studio-tile {
+  border-radius: 20px;
+  padding: 0.92rem 0.9rem;
+  background: linear-gradient(155deg, rgba(18, 41, 82, 0.92) 0%, rgba(10, 24, 50, 0.94) 100%);
+  border: 1px solid rgba(212, 175, 106, 0.22);
+  box-shadow: 0 12px 24px rgba(2, 8, 22, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.28rem;
+  text-decoration: none;
+  transition: transform 0.15s ease, border-color 0.2s ease;
+}
+
+.ios-studio-tile.is-gold {
+  border-color: rgba(212, 175, 106, 0.42);
+}
+
+[data-theme="light"] .ios-studio-tile {
+  background: #ffffff;
+  border-color: rgba(18, 62, 156, 0.14);
+}
+
+.ios-studio-tile:active {
+  transform: scale(0.97);
+}
+
+.ios-streak-strip {
+  border-radius: 20px;
+  padding: 0.85rem 1rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--hairline-strong);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+/* First-Launch & Post-Login Zodiac Sign Picker Full-Screen iOS Sheet */
+.sign-picker-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 140;
+  background: rgba(3, 10, 24, 0.86);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0.5rem;
+}
+
+@media (min-width: 640px) {
+  .sign-picker-backdrop {
+    align-items: center;
+    padding: 1rem;
+  }
+}
+
+.sign-picker-sheet {
+  width: 100%;
+  max-width: 460px;
+  max-height: 92dvh;
+  overflow-y: auto;
+  border-radius: 28px;
+  padding: 1.2rem 1rem 1rem;
+  background: linear-gradient(165deg, #0d2144 0%, #061224 100%);
+  border: 1px solid rgba(212, 175, 106, 0.42);
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.72);
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+[data-theme="light"] .sign-picker-sheet {
+  background: linear-gradient(165deg, #ffffff 0%, #eef4fc 100%);
+  border-color: rgba(18, 62, 156, 0.22);
+}
+
+.sign-picker-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.sign-picker-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.sign-picker-logo {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.sign-picker-title {
+  margin: 0;
+  font-size: 1.18rem;
+  font-weight: 800;
+  color: var(--ink-primary);
+}
+
+.sign-picker-sub {
+  margin: 0.15rem 0 0;
+  font-size: 0.76rem;
+  color: var(--ink-secondary);
+  line-height: 1.45;
+}
+
+.sign-picker-helper-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.sign-picker-helper-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.48rem 0.8rem;
+  border-radius: 12px;
+  border: 1px dashed var(--hairline-strong);
+  background: var(--bg-subtle);
+  color: var(--gold);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.sign-picker-date-row {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.sign-picker-detected-pill {
+  white-space: nowrap;
+  font-size: 0.78rem;
+  color: var(--gold);
+  padding: 0.45rem 0.65rem;
+  border-radius: 10px;
+  background: var(--gold-soft);
+}
+
+.sign-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.52rem;
+}
+
+.sign-picker-tile {
+  position: relative;
+  border-radius: 16px;
+  padding: 0.62rem 0.35rem 0.55rem;
+  border: 1px solid var(--hairline);
+  background: rgba(16, 37, 74, 0.74);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  cursor: pointer;
+  text-align: center;
+  font-family: inherit;
+  transition: transform 0.14s ease, border-color 0.18s ease, background 0.18s ease;
+}
+
+[data-theme="light"] .sign-picker-tile {
+  background: #ffffff;
+}
+
+.sign-picker-tile.is-selected {
+  border-color: var(--gold);
+  background: linear-gradient(145deg, rgba(212, 175, 106, 0.26), rgba(212, 175, 106, 0.1));
+  box-shadow: 0 8px 20px rgba(212, 175, 106, 0.22);
+}
+
+.sign-picker-check {
+  position: absolute;
+  top: 6px;
+  inset-inline-end: 6px;
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: var(--gold);
+  color: #061224;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sign-picker-tile-img {
+  width: 40px;
+  height: 40px;
+  border-radius: 9999px;
+  object-fit: cover;
+}
+
+.sign-picker-tile-name {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--ink-primary);
+}
+
+.sign-picker-tile-dates {
+  font-size: 0.62rem;
+  color: var(--ink-muted);
+  line-height: 1.25;
+}
+
+.sign-picker-footer {
+  position: sticky;
+  bottom: 0;
+  padding-top: 0.35rem;
+}
+
+.sign-picker-confirm-btn {
+  width: 100%;
+  padding: 0.85rem 1rem;
+  border-radius: 16px;
+  border: none;
+  background: linear-gradient(135deg, #e5c481 0%, #c89f53 100%);
+  color: #061224;
+  font-size: 0.94rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  cursor: pointer;
+  font-family: inherit;
+  box-shadow: 0 12px 26px rgba(212, 175, 106, 0.32);
+}
+
+/* ==========================================================================
+   ABRAG v1.2.1 — DUAL-TONE ROYAL CELESTIAL SKY + CRISP PEARL-WHITE SHEET
+   Multi-Device Responsive Design System (320px Mini Phone -> 1024px Tablet)
+   ========================================================================== */
+
+.celestial-home-root {
+  overflow-x: clip;
+  max-width: 100%;
+  padding: 0 0 5.5rem;
+}
+
+/* STAGE 1: Deep Cosmic Royal Night Sky Top */
+.celestial-sky-stage {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 85% 52% at 50% 0%, rgba(37, 99, 235, 0.36) 0%, transparent 66%),
+    radial-gradient(circle at 86% 24%, rgba(212, 175, 106, 0.14) 0%, transparent 45%),
+    linear-gradient(180deg, #040f27 0%, #091e4b 54%, #11357d 100%);
+  padding: max(12px, env(safe-area-inset-top, 0px)) 0 2rem;
+  color: #f8fbff;
+}
+
+[data-theme="obsidian"] .celestial-sky-stage {
+  background:
+    radial-gradient(ellipse 80% 50% at 50% 0%, rgba(212, 175, 106, 0.16) 0%, transparent 65%),
+    linear-gradient(180deg, #07080c 0%, #10131c 62%, #181c28 100%);
+}
+
+.celestial-sky-stars {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.5;
+  background-image:
+    radial-gradient(1.5px 1.5px at 14% 18%, rgba(255, 255, 255, 0.85), transparent),
+    radial-gradient(1.2px 1.2px at 34% 11%, rgba(240, 211, 148, 0.8), transparent),
+    radial-gradient(1.5px 1.5px at 78% 14%, rgba(255, 255, 255, 0.8), transparent),
+    radial-gradient(1px 1px at 62% 28%, rgba(255, 255, 255, 0.65), transparent),
+    radial-gradient(1.2px 1.2px at 88% 36%, rgba(240, 211, 148, 0.7), transparent),
+    radial-gradient(1.2px 1.2px at 22% 44%, rgba(255, 255, 255, 0.6), transparent);
+}
+
+.celestial-sky-inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+/* Minimal Celestial Top Navigation Bar */
+.celestial-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 40px;
+}
+
+.celestial-top-group {
+  display: flex;
+  align-items: center;
+  gap: 0.42rem;
+  min-width: 78px;
+}
+
+.celestial-top-group:last-child {
+  justify-content: flex-end;
+}
+
+.celestial-brand-lockup {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.38rem;
+}
+
+.celestial-brand-icon {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.45));
+}
+
+.celestial-brand-text {
+  font-family: var(--font-num), "Plus Jakarta Sans", sans-serif;
+  font-size: 1.12rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: #ffffff;
+}
+
+.celestial-circle-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  text-decoration: none;
+  transition: transform 0.14s ease, background 0.18s ease, border-color 0.18s ease;
+}
+
+.celestial-circle-btn.is-sm {
+  width: 34px;
+  height: 34px;
+}
+
+.celestial-circle-btn:active {
+  transform: scale(0.92);
+}
+
+.celestial-circle-btn.is-active {
+  background: rgba(240, 211, 148, 0.24);
+  border-color: rgba(240, 211, 148, 0.72);
+  color: #f4dca0;
+}
+
+.celestial-push-toast {
+  padding: 0.55rem 0.85rem;
+  border-radius: 14px;
+  background: rgba(240, 211, 148, 0.18);
+  border: 1px solid rgba(240, 211, 148, 0.55);
+  color: #fff6e0;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* Greeting & Primary Sign Switcher */
+.celestial-greeting-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.celestial-greeting-title {
+  margin: 0;
+  font-size: clamp(1.24rem, 4.6vw, 1.48rem);
+  font-weight: 800;
+  color: #ffffff;
+  line-height: 1.25;
+}
+
+.celestial-greeting-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.celestial-sign-badge-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.2rem 0.65rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(240, 211, 148, 0.55);
+  background: rgba(240, 211, 148, 0.18);
+  color: #f7e3b2;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.celestial-date-chip {
+  font-size: 0.77rem;
+  color: rgba(226, 238, 255, 0.82);
+  font-weight: 600;
+}
+
+/* Cosmic Zodiac Sign Pills */
+.celestial-sign-pill {
+  scroll-snap-align: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.36rem;
+  padding: 0.3rem 0.68rem 0.3rem 0.38rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(7, 22, 56, 0.58);
+  color: rgba(232, 241, 255, 0.92);
+  font-size: 0.77rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.18s ease;
+}
+
+.celestial-sign-pill.is-active {
+  background: #ffffff;
+  color: #0b276b;
+  border-color: #ffffff;
+  box-shadow: 0 6px 16px rgba(2, 10, 30, 0.34);
+}
+
+.celestial-zodiac-grid-12 {
+  margin-top: 0.65rem;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+
+.celestial-zodiac-mini-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.5rem 0.25rem;
+  border-radius: 14px;
+  background: rgba(6, 18, 46, 0.64);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #f1f6ff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.celestial-zodiac-mini-tile.active {
+  background: rgba(255, 255, 255, 0.18);
+  border-color: #f0d394;
+}
+
+.celestial-zodiac-mini-img {
+  width: 30px;
+  height: 30px;
+  border-radius: 9999px;
+  object-fit: cover;
+}
+
+/* Featured Dark Cosmic Card 1: Daily Horoscope */
+.celestial-hero-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 22px;
+  padding: 1rem 1rem 0.95rem;
+  background: linear-gradient(155deg, rgba(10, 28, 68, 0.88) 0%, rgba(5, 16, 40, 0.92) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 16px 34px rgba(2, 8, 26, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.celestial-hero-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.celestial-hero-sign-id {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-width: 0;
+}
+
+.celestial-hero-emblem {
+  width: 36px;
+  height: 36px;
+  border-radius: 9999px;
+  object-fit: cover;
+  border: 1.5px solid rgba(240, 211, 148, 0.6);
+  flex-shrink: 0;
+}
+
+.celestial-hero-title {
+  display: block;
+  font-size: 0.94rem;
+  font-weight: 800;
+  color: #ffffff;
+  line-height: 1.25;
+}
+
+.celestial-hero-sub {
+  display: block;
+  font-size: 0.71rem;
+  color: rgba(210, 226, 250, 0.78);
+}
+
+.celestial-profile-chip {
+  padding: 0.3rem 0.65rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.08);
+  color: #f3f7ff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.celestial-hero-copy {
+  text-decoration: none;
+}
+
+.celestial-hero-headline {
+  margin: 0;
+  font-size: 0.87rem;
+  line-height: 1.62;
+  color: rgba(243, 247, 255, 0.94);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.celestial-kpi-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.35rem;
+  justify-items: center;
+}
+
+.celestial-kpi-ring {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.22rem;
+}
+
+.celestial-kpi-label {
+  font-size: 0.73rem;
+  font-weight: 700;
+  color: rgba(226, 238, 255, 0.88);
+}
+
+.celestial-hero-cta-row {
+  display: flex;
+}
+
+.celestial-primary-cta {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.62rem 1rem;
+  border-radius: 14px;
+  background: #ffffff;
+  color: #0b276b;
+  font-size: 0.86rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  text-decoration: none;
+  box-shadow: 0 8px 20px rgba(2, 10, 30, 0.3);
+  transition: transform 0.14s ease;
+}
+
+.celestial-primary-cta:active {
+  transform: scale(0.98);
+}
+
+[data-theme="dark"] .celestial-primary-cta,
+[data-theme="obsidian"] .celestial-primary-cta {
+  background: linear-gradient(135deg, #eccd8f 0%, #c89d4e 100%);
+  color: #061224;
+}
+
+/* Featured Photographic Dark Card 2: Moon Today */
+.celestial-moon-banner {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  padding: 0.82rem 0.95rem;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: linear-gradient(135deg, rgba(6, 17, 42, 0.88) 0%, rgba(16, 44, 102, 0.82) 100%);
+  box-shadow: 0 12px 26px rgba(2, 8, 26, 0.36);
+  text-align: right;
+  cursor: pointer;
+  font-family: inherit;
+  transition: transform 0.14s ease;
+}
+
+.celestial-moon-banner:active {
+  transform: scale(0.98);
+}
+
+.celestial-moon-copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.14rem;
+}
+
+.celestial-moon-eyebrow {
+  font-size: 0.69rem;
+  font-weight: 700;
+  color: #f0d394;
+}
+
+.celestial-moon-phase {
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: #ffffff;
+  line-height: 1.3;
+}
+
+.celestial-moon-detail {
+  font-size: 0.73rem;
+  color: rgba(214, 229, 252, 0.84);
+  line-height: 1.35;
+}
+
+.celestial-moon-photo {
+  width: 58px;
+  height: 58px;
+  border-radius: 9999px;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 1.5px solid rgba(255, 255, 255, 0.25);
+  box-shadow: 0 0 20px rgba(147, 197, 253, 0.28);
+}
+
+/* STAGE 2: Crisp Pearl-White Rounded Sheet Sweeping Over Cosmic Sky */
+.celestial-pearl-sheet {
+  position: relative;
+  z-index: 2;
+  margin-top: -18px;
+  border-radius: 28px 28px 0 0;
+  background: var(--bg-canvas);
+  padding: 1.15rem 0 0.5rem;
+  box-shadow: 0 -10px 28px rgba(4, 15, 39, 0.18);
+}
+
+[data-theme="light"] .celestial-pearl-sheet {
+  background: #f4f7fc;
+}
+
+.celestial-pearl-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+/* Iconic 3x2 Crisp White Elevated Service Tile Grid */
+.celestial-grid-3x2 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.62rem;
+}
+
+.celestial-app-tile {
+  border-radius: 20px;
+  padding: 0.82rem 0.5rem 0.74rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--hairline);
+  box-shadow: 0 8px 20px rgba(2, 8, 24, 0.2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 0.3rem;
+  text-decoration: none;
+  min-width: 0;
+  transition: transform 0.15s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+[data-theme="light"] .celestial-app-tile {
+  background: #ffffff;
+  border-color: rgba(18, 62, 156, 0.09);
+  box-shadow: 0 6px 18px rgba(11, 39, 107, 0.06);
+}
+
+.celestial-app-tile:active {
+  transform: scale(0.96);
+}
+
+.celestial-tile-badge {
+  width: 44px;
+  height: 44px;
+  border-radius: 15px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 0.12rem;
+  flex-shrink: 0;
+}
+
+.celestial-tile-badge.is-rose {
+  background: rgba(225, 29, 72, 0.14);
+  color: #f43f5e;
+}
+
+.celestial-tile-badge.is-amber {
+  background: rgba(217, 119, 6, 0.16);
+  color: #f59e0b;
+}
+
+.celestial-tile-badge.is-blue {
+  background: rgba(20, 86, 210, 0.15);
+  color: #3b82f6;
+}
+
+.celestial-tile-badge.is-emerald {
+  background: rgba(5, 150, 105, 0.15);
+  color: #10b981;
+}
+
+.celestial-tile-badge.is-violet {
+  background: rgba(109, 40, 217, 0.16);
+  color: #8b5cf6;
+}
+
+.celestial-tile-badge.is-cyan {
+  background: rgba(2, 132, 199, 0.15);
+  color: #0ea5e9;
+}
+
+[data-theme="light"] .celestial-tile-badge.is-rose {
+  background: #fff1f2;
+  color: #e11d48;
+}
+
+[data-theme="light"] .celestial-tile-badge.is-amber {
+  background: #fef3c7;
+  color: #d97706;
+}
+
+[data-theme="light"] .celestial-tile-badge.is-blue {
+  background: #eff6ff;
+  color: #1456d2;
+}
+
+[data-theme="light"] .celestial-tile-badge.is-emerald {
+  background: #ecfdf5;
+  color: #059669;
+}
+
+[data-theme="light"] .celestial-tile-badge.is-violet {
+  background: #f5f3ff;
+  color: #6d28d9;
+}
+
+[data-theme="light"] .celestial-tile-badge.is-cyan {
+  background: #f0f9ff;
+  color: #0284c7;
+}
+
+.celestial-tile-title {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--ink-primary);
+  line-height: 1.25;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.celestial-tile-sub {
+  font-size: 0.67rem;
+  color: var(--ink-muted);
+  line-height: 1.25;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Quick Action Pill Rail inside Pearl Sheet */
+.celestial-quick-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  padding: 0.48rem 0.85rem;
+  border-radius: 9999px;
+  background: var(--bg-surface);
+  border: 1px solid var(--hairline-strong);
+  color: var(--ink-primary);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.celestial-quick-pill svg {
+  color: var(--gold);
+  flex-shrink: 0;
+}
+
+[data-theme="light"] .celestial-quick-pill {
+  background: #ffffff;
+  border-color: rgba(18, 62, 156, 0.12);
+  color: #0b276b;
+  box-shadow: 0 4px 12px rgba(11, 39, 107, 0.05);
+}
+
+[data-theme="light"] .celestial-quick-pill svg {
+  color: #1456d2;
+}
+
+/* Compact Mood & Daily Streak White Card */
+.celestial-mood-card {
+  border-radius: 20px;
+  padding: 0.85rem 1rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--hairline);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.7rem;
+  flex-wrap: wrap;
+}
+
+[data-theme="light"] .celestial-mood-card {
+  background: #ffffff;
+  border-color: rgba(18, 62, 156, 0.1);
+  box-shadow: 0 6px 18px rgba(11, 39, 107, 0.05);
+}
+
+.celestial-mood-copy {
+  flex: 1;
+  min-width: 180px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.16rem;
+}
+
+.celestial-mood-title {
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: var(--ink-primary);
+}
+
+.celestial-mood-sub {
+  font-size: 0.74rem;
+  color: var(--ink-secondary);
+  line-height: 1.45;
+}
+
+/* Crisp White Horizontal Magazine Cards (Matching Reference Bottom-Right) */
+.celestial-articles-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.58rem;
+}
+
+.celestial-article-card {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.65rem 0.72rem;
+  border-radius: 18px;
+  background: var(--bg-surface);
+  border: 1px solid var(--hairline);
+  text-decoration: none;
+  transition: transform 0.14s ease, border-color 0.18s ease;
+}
+
+[data-theme="light"] .celestial-article-card {
+  background: #ffffff;
+  border-color: rgba(18, 62, 156, 0.09);
+  box-shadow: 0 5px 16px rgba(11, 39, 107, 0.05);
+}
+
+.celestial-article-card:active {
+  transform: scale(0.985);
+}
+
+.celestial-article-thumb {
+  width: 58px;
+  height: 58px;
+  border-radius: 14px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.celestial-article-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+}
+
+.celestial-article-cat {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--gold);
+}
+
+[data-theme="light"] .celestial-article-cat {
+  color: #1456d2;
+}
+
+.celestial-article-title {
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: var(--ink-primary);
+  line-height: 1.38;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.celestial-article-chevron {
+  color: var(--ink-muted);
+  flex-shrink: 0;
+}
+
+/* Royal Cosmic Subpage Top Bars in Light / Celestial Mode */
+[data-theme="light"] .native-subpage-topbar,
+[data-theme="light"] .ios-reader-bar,
+[data-theme="light"] .ios-sign-topbar {
+  background: linear-gradient(135deg, #061534 0%, #10357c 100%);
+  border-bottom-color: rgba(255, 255, 255, 0.14);
+}
+
+[data-theme="light"] .native-subpage-topbar .ios-sign-topbar-title,
+[data-theme="light"] .ios-reader-bar .ios-reader-bar-title,
+[data-theme="light"] .ios-sign-topbar .ios-sign-topbar-title {
+  color: #ffffff;
+}
+
+[data-theme="light"] .native-subpage-topbar .ios-reader-back,
+[data-theme="light"] .ios-reader-bar .ios-reader-back {
+  color: #f4dca0;
+}
+
+[data-theme="light"] .native-subpage-topbar .ios-reader-icon-btn,
+[data-theme="light"] .ios-reader-bar .ios-reader-icon-btn,
+[data-theme="light"] .ios-sign-topbar .ios-reader-icon-btn {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+
+[data-theme="light"] .ios-reader-bar .ios-reader-icon-btn.is-active {
+  background: rgba(240, 211, 148, 0.24);
+  border-color: #f0d394;
+  color: #f4dca0;
+}
+
+html[data-native-app="true"] .ios-reader-bar,
+html[data-native-app="true"] .ios-sign-topbar {
+  padding-top: max(8px, env(safe-area-inset-top, 0px));
+}
+
+/* High-Contrast Royal Cobalt Active Pill in Segmented Controls (Matching Reference) */
+[data-theme="light"] .ios-segmented-track {
+  background: #e6eefb;
+  border-color: rgba(18, 62, 156, 0.12);
+}
+
+[data-theme="light"] .ios-segmented-pill {
+  color: #36507d;
+}
+
+[data-theme="light"] .ios-segmented-pill.is-active {
+  background: #1456d2;
+  color: #ffffff;
+  box-shadow: 0 5px 14px rgba(20, 86, 210, 0.28);
+}
+
+/* Clean Pure-White Bottom Navigation Bar in Celestial Pearl Mode */
+@media (max-width: 1024px) {
+  [data-theme="light"] .mobile-tabbar-inner {
+    background: #ffffff;
+    border: 1px solid rgba(18, 62, 156, 0.11);
+    box-shadow: 0 12px 30px rgba(11, 39, 107, 0.14);
+  }
+
+  [data-theme="light"] .mobile-tab-item {
+    color: #64748b;
+  }
+
+  [data-theme="light"] .mobile-tab-item.active {
+    background: rgba(20, 86, 210, 0.1);
+    color: #1456d2;
+    box-shadow: none;
+  }
+
+  .mobile-tab-item {
+    min-width: 0;
+    flex: 1;
+    padding-inline: 2px;
+  }
+
+  .mobile-tab-item span {
+    font-size: 0.68rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+}
+
+/* ==========================================================================
+   STEP 1 WELCOME SPLASH + STEP 2 DUAL-TONE 12-SIGN PICKER
+   ========================================================================== */
+.celestial-welcome-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 160;
+  overflow-y: auto;
+  background:
+    radial-gradient(ellipse 90% 50% at 50% 78%, rgba(37, 99, 235, 0.42) 0%, transparent 65%),
+    radial-gradient(ellipse 75% 42% at 50% 18%, rgba(20, 86, 210, 0.34) 0%, transparent 68%),
+    linear-gradient(180deg, #030b1f 0%, #07193f 56%, #0e2e6f 100%);
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  padding: max(20px, env(safe-area-inset-top, 0px)) 1.25rem max(24px, env(safe-area-inset-bottom, 0px));
+}
+
+.celestial-welcome-stars {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.65;
+  background-image:
+    radial-gradient(1.6px 1.6px at 18% 14%, #ffffff, transparent),
+    radial-gradient(1.2px 1.2px at 42% 8%, #f4dca0, transparent),
+    radial-gradient(1.5px 1.5px at 82% 20%, #ffffff, transparent),
+    radial-gradient(1.2px 1.2px at 26% 36%, #93c5fd, transparent),
+    radial-gradient(1.4px 1.4px at 74% 42%, #f4dca0, transparent),
+    radial-gradient(1.2px 1.2px at 12% 62%, #ffffff, transparent),
+    radial-gradient(1.4px 1.4px at 88% 66%, #ffffff, transparent);
+}
+
+.celestial-welcome-inner {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 420px;
+  min-height: calc(100dvh - 44px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  text-align: center;
+}
+
+.celestial-welcome-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  margin-top: 0.75rem;
+}
+
+.celestial-welcome-emblem {
+  width: 66px;
+  height: 66px;
+  object-fit: contain;
+  margin-bottom: 0.2rem;
+  filter: drop-shadow(0 8px 22px rgba(37, 99, 235, 0.55));
+}
+
+.celestial-welcome-en {
+  font-family: var(--font-num), "Plus Jakarta Sans", sans-serif;
+  font-size: clamp(1.9rem, 7vw, 2.35rem);
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  color: #ffffff;
+  line-height: 1.05;
+}
+
+.celestial-welcome-ar {
+  margin: 0;
+  font-size: 1.45rem;
+  font-weight: 800;
+  color: #f4dca0;
+  line-height: 1.2;
+}
+
+.celestial-welcome-tagline {
+  margin: 0.35rem 0 0;
+  font-size: 0.92rem;
+  color: rgba(226, 238, 255, 0.88);
+  max-width: 28ch;
+  line-height: 1.55;
+}
+
+.celestial-welcome-wheel-stage {
+  position: relative;
+  width: min(250px, 68vw);
+  height: min(250px, 68vw);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.celestial-welcome-orbit {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 9999px;
+  border: 1px dashed rgba(244, 220, 160, 0.34);
+  background: radial-gradient(circle, rgba(37, 99, 235, 0.26) 0%, rgba(7, 25, 63, 0.1) 66%, transparent 72%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 60px rgba(37, 99, 235, 0.35);
+}
+
+.celestial-welcome-node {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+  border-radius: 9999px;
+  border: 1px solid rgba(244, 220, 160, 0.52);
+  background: rgba(7, 25, 63, 0.9);
+  padding: 2px;
+  transform: rotate(calc(var(--node-idx) * 45deg)) translateY(calc(min(110px, 29vw) * -1))
+    rotate(calc(var(--node-idx) * -45deg));
+  box-shadow: 0 4px 12px rgba(2, 8, 24, 0.55);
+}
+
+.celestial-welcome-node-img {
+  width: 100%;
+  height: 100%;
+  border-radius: 9999px;
+  object-fit: cover;
+  display: block;
+}
+
+.celestial-welcome-horizon-core {
+  width: 96px;
+  height: 96px;
+  border-radius: 9999px;
+  padding: 4px;
+  border: 2px solid rgba(244, 220, 160, 0.65);
+  box-shadow: 0 0 36px rgba(147, 197, 253, 0.45);
+  overflow: hidden;
+  background: #061534;
+}
+
+.celestial-welcome-moon-img {
+  width: 100%;
+  height: 100%;
+  border-radius: 9999px;
+  object-fit: cover;
+  display: block;
+}
+
+.celestial-welcome-footer {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.celestial-welcome-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+}
+
+.celestial-welcome-dots span {
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.35);
+}
+
+.celestial-welcome-dots span.is-active {
+  width: 22px;
+  background: #ffffff;
+}
+
+.celestial-welcome-cta {
+  width: 100%;
+  min-height: 52px;
+  border-radius: 18px;
+  border: none;
+  background: #ffffff;
+  color: #0b276b;
+  font-size: 1rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  font-family: inherit;
+  box-shadow: 0 14px 32px rgba(2, 10, 30, 0.45);
+  transition: transform 0.14s ease;
+}
+
+.celestial-welcome-cta:active {
+  transform: scale(0.98);
+}
+
+/* Step 2 Dual-Tone Celestial Sign Picker Sheet */
+.sign-picker-sheet.is-celestial {
+  padding: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  max-height: 94dvh;
+  background: var(--bg-canvas);
+}
+
+.sign-picker-cosmic-top {
+  background: linear-gradient(155deg, #051330 0%, #0d2e73 100%);
+  padding: 1rem 1rem 1.7rem;
+  color: #ffffff;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.sign-picker-top-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.sign-picker-brand-center {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.sign-picker-mini-logo {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+}
+
+.sign-picker-sheet.is-celestial .sign-picker-title {
+  color: #ffffff;
+  font-size: 1.08rem;
+}
+
+.sign-picker-sheet.is-celestial .sign-picker-sub {
+  color: rgba(219, 232, 255, 0.85);
+  margin-top: 0.35rem;
+  font-size: 0.75rem;
+}
+
+.sign-picker-pearl-body {
+  position: relative;
+  margin-top: -16px;
+  border-radius: 24px 24px 0 0;
+  background: var(--bg-canvas);
+  padding: 0.9rem 0.85rem 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.72rem;
+  overflow-y: auto;
+  flex: 1;
+}
+
+[data-theme="light"] .sign-picker-pearl-body {
+  background: #f4f7fc;
+}
+
+[data-theme="light"] .sign-picker-tile {
+  background: #ffffff;
+  border-color: rgba(18, 62, 156, 0.1);
+  box-shadow: 0 4px 12px rgba(11, 39, 107, 0.05);
+}
+
+[data-theme="light"] .sign-picker-tile.is-selected {
+  border-color: #1456d2;
+  background: #eff6ff;
+  box-shadow: 0 8px 18px rgba(20, 86, 210, 0.18);
+}
+
+[data-theme="light"] .sign-picker-check {
+  background: #1456d2;
+  color: #ffffff;
+}
+
+[data-theme="light"] .sign-picker-confirm-btn {
+  background: linear-gradient(135deg, #1456d2 0%, #0b2c78 100%);
+  color: #ffffff;
+  box-shadow: 0 12px 26px rgba(20, 86, 210, 0.28);
+}
+
+/* ==========================================================================
+   MULTI-DEVICE RESPONSIVENESS GUARANTEES (320px -> 1024px)
+   ========================================================================== */
+@media (max-width: 359px) {
+  .celestial-grid-3x2 {
+    gap: 0.42rem;
+  }
+
+  .celestial-app-tile {
+    padding: 0.65rem 0.3rem 0.58rem;
+    border-radius: 16px;
+  }
+
+  .celestial-tile-badge {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+  }
+
+  .celestial-tile-title {
+    font-size: 0.73rem;
+  }
+
+  .celestial-tile-sub {
+    font-size: 0.61rem;
+  }
+
+  .celestial-hero-card {
+    padding: 0.85rem 0.78rem;
+  }
+
+  .celestial-moon-photo {
+    width: 48px;
+    height: 48px;
+  }
+
+  .sign-picker-grid {
+    gap: 0.38rem;
+  }
+
+  .sign-picker-tile {
+    padding: 0.48rem 0.2rem;
+  }
+
+  .sign-picker-tile-img {
+    width: 34px;
+    height: 34px;
+  }
+
+  .mobile-tabbar {
+    inset-inline: 6px !important;
+  }
+
+  .mobile-tab-item span {
+    font-size: 0.63rem;
+  }
+}
+
+@media (min-width: 680px) and (max-width: 1024px) {
+  .celestial-sky-inner,
+  .celestial-pearl-stack {
+    max-width: 780px;
+    margin-inline: auto;
+  }
+
+  .celestial-grid-3x2 {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0.68rem;
+  }
+
+  .celestial-zodiac-grid-12 {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .celestial-articles-stack {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.72rem;
+  }
+}
+
+/* Native Android Foldable / Large Tablet Shell Parity */
+html[data-native-app="true"] .mobile-tablet-home-only {
+  display: block !important;
+}
+
+html[data-native-app="true"] .desktop-home-only {
+  display: none !important;
+}
+
+html[data-native-app="true"] .mobile-tabbar {
+  display: block !important;
+}
+
+/* Global Mobile Overflow Safety for All Subpages */
+@media (max-width: 640px) {
+  .btn-outline,
+  .btn-primary {
+    max-width: 100%;
+    white-space: normal;
+    text-align: center;
+  }
+}
+
+@media (max-width: 1024px) {
+  main {
+    overflow-x: clip;
+  }
+
+  .sleep-tracks-grid,
+  .ios-compat-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sleep-track-top {
+    flex-wrap: wrap;
+  }
+
+  .sleep-player-top > div {
+    min-width: 0;
+  }
+}
+
+@media (min-width: 680px) and (max-width: 1024px) {
+  .sleep-tracks-grid,
+  .ios-compat-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 
 
 

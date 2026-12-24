@@ -1,16 +1,24 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { WifiOff } from "lucide-react";
 import { initNativeShell, isNativeApp } from "@/lib/native-bridge";
-import { initAbragAdMob } from "@/lib/admob-service";
+import {
+  destroyActiveNativeAdFeed,
+  initAbragAdMob,
+  onRouteTransitionForAds,
+} from "@/lib/admob-service";
 import { syncAndroidHomeWidgets } from "@/lib/widget-bridge";
 import { recordDailyVisit } from "@/lib/user-store";
 import { OnboardingModal } from "./OnboardingModal";
+import { ZodiacWelcomePicker } from "./ZodiacWelcomePicker";
 import { PwaInstallPrompt } from "./PwaInstallPrompt";
 import { GoogleAnalyticsTracker } from "./GoogleAnalyticsTracker";
 
 export function NativeAppRuntime() {
+  const pathname = usePathname() || "/";
+  const prevPathRef = useRef<string | null>(null);
   const [isOffline, setIsOffline] = useState(false);
 
   useEffect(() => {
@@ -25,6 +33,15 @@ export function NativeAppRuntime() {
     });
     return cleanup;
   }, []);
+
+  // Trigger preloaded Interstitial on route transitions + reset route NativeAdFeed cleanly
+  useEffect(() => {
+    if (prevPathRef.current !== null && prevPathRef.current !== pathname) {
+      void destroyActiveNativeAdFeed();
+      void onRouteTransitionForAds(pathname);
+    }
+    prevPathRef.current = pathname;
+  }, [pathname]);
 
   return (
     <>
@@ -48,6 +65,7 @@ export function NativeAppRuntime() {
         </div>
       )}
       <OnboardingModal />
+      <ZodiacWelcomePicker />
       <PwaInstallPrompt />
       <GoogleAnalyticsTracker />
     </>

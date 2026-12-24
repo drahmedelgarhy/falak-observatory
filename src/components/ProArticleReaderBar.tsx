@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Bookmark, ChevronRight, Share2 } from "lucide-react";
 import { isBookmarked, toggleBookmark } from "@/lib/user-store";
 import { shareContent, triggerHaptic } from "@/lib/native-bridge";
+import { NativeAdSlot } from "./NativeAdSlot";
 
 interface ProArticleReaderBarProps {
   title: string;
@@ -99,65 +100,71 @@ export function ProArticleReaderBar({
   };
 
   return (
-    <div className="ios-reader-bar" role="region" aria-label="شريط قراءة المقال">
-      <div className="ios-reader-bar-inner">
-        <button
-          type="button"
-          className="ios-reader-back"
-          onClick={handleBack}
-          aria-label="رجوع"
-        >
-          <ChevronRight size={19} strokeWidth={2.2} />
-          <span>رجوع</span>
-        </button>
-
-        <div className={`ios-reader-title-slot${scrolledPastHero ? " is-article" : ""}`}>
-          <span className="ios-reader-bar-title">
-            {scrolledPastHero ? title : "مجلة أبراج"}
-          </span>
-        </div>
-
-        <div className="ios-reader-actions">
+    <>
+      <div className="ios-reader-bar" role="region" aria-label="شريط قراءة المقال">
+        <div className="ios-reader-bar-inner">
           <button
             type="button"
-            className={`ios-reader-icon-btn${scaleIdx > 0 ? " is-active" : ""}`}
-            onClick={handleCycleFont}
-            aria-label="تغيير حجم الخط"
-            title="تغيير حجم الخط"
+            className="ios-reader-back"
+            onClick={handleBack}
+            aria-label="رجوع"
           >
-            <span style={{ fontSize: "0.78rem", fontWeight: 800, lineHeight: 1 }}>
-              {scaleIdx === 0 ? "أ+" : scaleIdx === 1 ? "أ++" : "أ"}
+            <ChevronRight size={19} strokeWidth={2.2} />
+            <span>رجوع</span>
+          </button>
+
+          <div className={`ios-reader-title-slot${scrolledPastHero ? " is-article" : ""}`}>
+            <span className="ios-reader-bar-title">
+              {scrolledPastHero ? title : categoryLabel || "مجلة أبراج"}
             </span>
-          </button>
+          </div>
 
-          <button
-            type="button"
-            className={`ios-reader-icon-btn${saved ? " is-active" : ""}`}
-            onClick={handleToggleBookmark}
-            aria-label={saved ? "إزالة من المحفوظات" : "حفظ المقال"}
-            title={saved ? "محفوظ في ملفك" : "حفظ للقراءة لاحقاً"}
-          >
-            <Bookmark size={15} fill={saved ? "currentColor" : "none"} />
-          </button>
+          <div className="ios-reader-actions">
+            <button
+              type="button"
+              className={`ios-reader-icon-btn${scaleIdx > 0 ? " is-active" : ""}`}
+              onClick={handleCycleFont}
+              aria-label="تغيير حجم الخط"
+              title="تغيير حجم الخط"
+            >
+              <span style={{ fontSize: "0.78rem", fontWeight: 800, lineHeight: 1 }}>
+                {scaleIdx === 0 ? "أ+" : scaleIdx === 1 ? "أ++" : "أ"}
+              </span>
+            </button>
 
-          <button
-            type="button"
-            className="ios-reader-icon-btn"
-            onClick={handleShare}
-            aria-label="مشاركة المقال"
-            title="مشاركة"
-          >
-            <Share2 size={15} />
-          </button>
+            <button
+              type="button"
+              className={`ios-reader-icon-btn${saved ? " is-active" : ""}`}
+              onClick={handleToggleBookmark}
+              aria-label={saved ? "إزالة من المحفوظات" : "حفظ المقال"}
+              title={saved ? "محفوظ في ملفك" : "حفظ للقراءة لاحقاً"}
+            >
+              <Bookmark size={15} fill={saved ? "currentColor" : "none"} />
+            </button>
+
+            <button
+              type="button"
+              className="ios-reader-icon-btn"
+              onClick={handleShare}
+              aria-label="مشاركة المقال"
+              title="مشاركة"
+            >
+              <Share2 size={15} />
+            </button>
+          </div>
+        </div>
+
+        <div className="ios-reader-progress-track" aria-hidden="true">
+          <div
+            className="ios-reader-progress-fill"
+            style={{ width: `${progress.toFixed(1)}%` }}
+          />
         </div>
       </div>
 
-      <div className="ios-reader-progress-track" aria-hidden="true">
-        <div
-          className="ios-reader-progress-fill"
-          style={{ width: `${progress.toFixed(1)}%` }}
-        />
+      <div className="native-ad-page-band">
+        <NativeAdSlot slotKey="reader-top" size="small" />
       </div>
-    </div>
+    </>
   );
 }

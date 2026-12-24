@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ChevronRight, Share2 } from "lucide-react";
 import { shareContent, triggerHaptic } from "@/lib/native-bridge";
+import { NativeAdSlot } from "./NativeAdSlot";
 
 interface SignSegmentedNavProps {
   signSlug: string;
@@ -112,6 +113,10 @@ export function SignSegmentedNav({
             </button>
           ))}
         </div>
+      </div>
+
+      <div className="native-ad-page-band">
+        <NativeAdSlot slotKey="sign-top" size="small" />
       </div>
     </>
   );

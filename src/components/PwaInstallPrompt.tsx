@@ -26,7 +26,10 @@ export function PwaInstallPrompt() {
     if (typeof window === "undefined") return;
 
     const cap = (window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor;
-    const isCapacitorNative = Boolean(cap?.isNativePlatform?.());
+    const isLocalPreview =
+      (window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost") &&
+      window.location.search.includes("native_preview=1");
+    const isCapacitorNative = Boolean(cap?.isNativePlatform?.()) || isLocalPreview;
     if (isCapacitorNative) return;
 
     // Register Service Worker on all web browsers

@@ -33,8 +33,9 @@
 -keep @interface com.getcapacitor.annotation.** { *; }
 -keep @interface com.getcapacitor.PluginMethod { *; }
 
-# Explicit plugin entry classes listed in capacitor.plugins.json
--keep class com.getcapacitor.community.admob.AdMob { *; }
+# Explicit plugin entry classes listed in capacitor.plugins.json & AdMob Native UI projection
+-keep class com.getcapacitor.community.admob.** { *; }
+-keep class io.github.webview_native_ui.** { *; }
 -keep class ee.forgr.nativepurchases.NativePurchasesPlugin { *; }
 
 # Keep Android BroadcastReceivers and Services (e.g. LocalNotifications)

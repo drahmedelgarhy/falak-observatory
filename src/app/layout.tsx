@@ -6,6 +6,7 @@ import { AuthProvider } from "@/components/AuthProvider";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { NativeAppRuntime } from "@/components/NativeAppRuntime";
+import { PageNativeAdsWrapper } from "@/components/PageNativeAdsWrapper";
 import { JsonLd } from "@/components/JsonLd";
 import { getArabicDates, getLunarTelemetry, getPlanetaryPositions } from "@/lib/astronomy";
 import { getPlatformStats } from "@/lib/db";
@@ -230,7 +231,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <link rel="alternate" type="text/plain" title="LLMs Full Reference" href={`${SITE_URL}/llms-full.txt`} />
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var t=localStorage.getItem('falak_theme');if(t==='dark'||t==='light'||t==='obsidian'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}})();`,
+            __html: `(function(){try{var cap=window.Capacitor;var isLocalPreview=(location.hostname==='127.0.0.1'||location.hostname==='localhost')&&location.search.indexOf('native_preview=1')!==-1;var isNative=(cap&&cap.isNativePlatform&&cap.isNativePlatform())||isLocalPreview;if(isNative){document.documentElement.setAttribute('data-native-app','true');}var t=localStorage.getItem('falak_theme');if(t==='dark'||t==='light'||t==='obsidian'){document.documentElement.setAttribute('data-theme',t);}else if(isNative){document.documentElement.setAttribute('data-theme','light');}}catch(e){}})();`,
           }}
         />
         <script
@@ -265,7 +266,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
               venusTransit={venus ? `الزهرة في ${venus.signNameAr}` : ""}
               totalPages={stats.totalIndexablePages}
             />
-            <main>{children}</main>
+            <main>
+              <PageNativeAdsWrapper>{children}</PageNativeAdsWrapper>
+            </main>
             <SiteFooter totalPages={stats.totalIndexablePages} />
           </AuthProvider>
         </ThemeProvider>

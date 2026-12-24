@@ -5,9 +5,13 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Eye, EyeOff, Lock, LogOut, Mail, ShieldCheck, User } from "lucide-react";
 import { useAbragAuth } from "./AuthProvider";
+import { useFalakTheme } from "./ThemeProvider";
 import { ZODIAC_SIGNS } from "@/data/zodiac";
 import { ARTICLE_IMAGE_LIBRARY, BRAND_DOMAIN } from "@/lib/abrag-config";
 import { assetPath } from "@/lib/asset-path";
+import { syncAndroidHomeWidgets } from "@/lib/widget-bridge";
+import { saveUserProfile } from "@/lib/user-store";
+import { openPrimarySignPicker, PRIMARY_SIGN_CHOSEN_KEY } from "./ZodiacWelcomePicker";
 import { ResolvedImage } from "./ResolvedMedia";
 import { VerifiedBadge } from "./VerifiedBadge";
 
@@ -22,6 +26,7 @@ interface AuthCardProps {
 
 export function AuthCard({ onSuccess, reason, standalone = false }: AuthCardProps) {
   const router = useRouter();
+  const { setPinnedSign } = useFalakTheme();
   const {
     user,
     isAdmin,
@@ -42,11 +47,26 @@ export function AuthCard({ onSuccess, reason, standalone = false }: AuthCardProp
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [infoMsg, setInfoMsg] = useState<string | null>(null);
 
-  const handleDone = () => {
+  const handleDone = (chosenSignSlug?: string) => {
+    if (chosenSignSlug) {
+      saveUserProfile({ sunSignSlug: chosenSignSlug, onboarded: true });
+      setPinnedSign(chosenSignSlug);
+      try {
+        localStorage.setItem(PRIMARY_SIGN_CHOSEN_KEY, "1");
+        localStorage.setItem("falak_pinned_sign", chosenSignSlug);
+      } catch {
+        // ignore
+      }
+      void syncAndroidHomeWidgets(chosenSignSlug);
+    } else if (typeof window !== "undefined" && localStorage.getItem(PRIMARY_SIGN_CHOSEN_KEY) !== "1") {
+      // Prompt first-time Google/Email sign-in user to pick their primary zodiac sign
+      setTimeout(() => openPrimarySignPicker(), 350);
+    }
+
     if (onSuccess) {
       onSuccess();
     } else if (standalone) {
-      router.push("/profile");
+      router.push("/");
     }
   };
 
@@ -116,7 +136,7 @@ export function AuthCard({ onSuccess, reason, standalone = false }: AuthCardProp
     try {
       const res = await signInWithGoogle();
       if (res.ok) {
-        handleDone();
+        handleDone(tab === "signup" ? signSlug : undefined);
       } else if (res.message) {
         setInfoMsg(res.message);
       }
@@ -136,7 +156,7 @@ export function AuthCard({ onSuccess, reason, standalone = false }: AuthCardProp
           ? await signInWithEmail(email, password)
           : await signUpWithEmail(name, email, password, signSlug);
       if (res.ok) {
-        handleDone();
+        handleDone(tab === "signup" ? signSlug : undefined);
       } else if (res.message) {
         setErrorMsg(res.message);
       }

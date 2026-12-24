@@ -192,7 +192,7 @@ export default async function PermanentDailySignPage({ params }: PageProps) {
                 style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem" }}
               >
                 <BookOpen size={14} />
-                <span>ملف {sign.fullNameAr} الكامل: الصفات، العيوب، الرجل والمرأة، والتوافق</span>
+                <span>ملف {sign.fullNameAr} الكامل والصفات</span>
                 <ArrowLeft size={13} />
               </Link>
               <Link

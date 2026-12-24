@@ -2,11 +2,12 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   Bell,
   Check,
   ChevronDown,
+  ChevronRight,
   Coffee,
   Film,
   Hand,
@@ -107,10 +108,10 @@ const THEME_OPTIONS: {
   },
   {
     id: "light",
-    nameAr: "اللؤلؤي النهاري",
-    descAr: "أبيض نقي مشرق × أزرق ملكي",
-    swatchStyle: "linear-gradient(135deg, #ffffff 0%, #dbe8fc 60%, #0b276b 100%)",
-    ringColor: "#123e9c",
+    nameAr: "السماوي اللؤلؤي (أبراج)",
+    descAr: "سماء ليلية ملكية × بطاقات لؤلؤية ناصعة",
+    swatchStyle: "linear-gradient(135deg, #071a40 0%, #1456d2 48%, #ffffff 100%)",
+    ringColor: "#1456d2",
   },
 ];
 
@@ -186,6 +187,7 @@ export function SiteHeader({
   totalPages,
 }: SiteHeaderProps) {
   const pathname = usePathname();
+  const router = useRouter();
   const { theme, setTheme, pinnedSign } = useFalakTheme();
   const { user, isAdmin, signOut } = useAbragAuth();
 
@@ -210,7 +212,10 @@ export function SiteHeader({
 
   useEffect(() => {
     const cap = (window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor;
-    if (cap?.isNativePlatform?.()) {
+    const isLocalPreview =
+      (window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost") &&
+      window.location.search.includes("native_preview=1");
+    if (cap?.isNativePlatform?.() || isLocalPreview) {
       setIsNativeShell(true);
     }
     const win = getPublishingWindow(new Date());
@@ -306,9 +311,73 @@ export function SiteHeader({
   };
 
   const activeThemeObj = THEME_OPTIONS.find((t) => t.id === theme) || THEME_OPTIONS[0];
+  const hasOwnIosBar =
+    pathname === "/" ||
+    pathname.startsWith("/sleep") ||
+    pathname.startsWith("/wellness") ||
+    /^\/horoscope\/[^/]+/.test(pathname) ||
+    /^\/daily-horoscopes\/[^/]+/.test(pathname) ||
+    /^\/articles\/[^/]+/.test(pathname);
+
+  const nativePageTitle = (() => {
+    if (pathname.startsWith("/daily-horoscopes")) return "حظك اليوم";
+    if (pathname.startsWith("/compatibility")) return "توافق الأبراج";
+    if (pathname.startsWith("/community")) return "مجتمع أبراج";
+    if (pathname.startsWith("/profile")) return "ملفي الشخصي";
+    if (pathname.startsWith("/dreams")) return "تفسير الأحلام";
+    if (pathname.startsWith("/coffee-reading")) return "قراءة الفنجان";
+    if (pathname.startsWith("/face-reading")) return "تحليل الوجه";
+    if (pathname.startsWith("/palm-reading")) return "قراءة الكف";
+    if (pathname.startsWith("/astrologers")) return "علماء الأبراج";
+    if (pathname.startsWith("/articles")) return "مجلة أبراج";
+    if (pathname.startsWith("/tools")) return "الأدوات والبطاقات";
+    if (pathname.startsWith("/vip")) return "باقة VIP";
+    return BRAND_NAME_AR;
+  })();
 
   return (
     <>
+      {/* Sleek Native Android Subpage iOS Top Bar (replaces heavy web masthead inside Capacitor Android) */}
+      {isNativeShell && !hasOwnIosBar && (
+        <div className="native-subpage-topbar" role="banner">
+          <button
+            type="button"
+            className="ios-reader-back"
+            onClick={() => {
+              void triggerHaptic("light");
+              if (window.history.length > 1) router.back();
+              else router.push("/");
+            }}
+            aria-label="رجوع"
+          >
+            <ChevronRight size={19} strokeWidth={2.2} />
+            <span>رجوع</span>
+          </button>
+          <span className="ios-sign-topbar-title">{nativePageTitle}</span>
+          <div style={{ display: "flex", alignItems: "center", gap: "0.35rem" }}>
+            <button
+              type="button"
+              className="ios-reader-icon-btn"
+              onClick={() => setSearchOpen(true)}
+              aria-label="بحث"
+            >
+              <Search size={15} />
+            </button>
+            <button
+              type="button"
+              className="ios-reader-icon-btn"
+              onClick={() => {
+                void triggerHaptic("light");
+                const order: Theme[] = ["light", "dark", "obsidian"];
+                setTheme(order[(order.indexOf(theme) + 1) % order.length]);
+              }}
+              aria-label="تبديل المظهر"
+            >
+              <Palette size={15} />
+            </button>
+          </div>
+        </div>
+      )}
       {/* Live Astronomical Ephemeris Telemetry Bar */}
       <div className="telemetry-bar">
         <div className="container telemetry-inner">
@@ -506,14 +575,14 @@ export function SiteHeader({
               )}
             </div>
 
-            {/* Google Play Android App Download Button (web visitors only) */}
+            {/* Google Play Android App Download Button (web tablet/desktop visitors only — avoids mobile overflow) */}
             {!isNativeShell && (
               <a
                 href={GOOGLE_PLAY_APP_URL}
                 target="_blank"
                 rel="noopener noreferrer"
                 id="header-google-play-link"
-                className="btn-outline btn-sm"
+                className="btn-outline btn-sm hide-on-phone"
                 onClick={() => trackGaEvent("click_google_play_download", { source: "header" })}
                 style={{
                   borderColor: "var(--gold)",
@@ -870,12 +939,12 @@ export function SiteHeader({
             <span>التوافق</span>
           </Link>
           <Link
-            href="/community"
+            href="/sleep"
             onClick={() => void triggerHaptic("light")}
-            className={`mobile-tab-item${pathname.startsWith("/community") ? " active" : ""}`}
+            className={`mobile-tab-item${pathname.startsWith("/sleep") || pathname.startsWith("/wellness") ? " active" : ""}`}
           >
-            <Users size={19} strokeWidth={1.85} />
-            <span>المجتمع</span>
+            <Moon size={19} strokeWidth={1.85} />
+            <span>النوم</span>
           </Link>
           <Link
             href="/profile"

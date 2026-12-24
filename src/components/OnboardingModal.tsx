@@ -21,11 +21,7 @@ export function OnboardingModal() {
   const [notifyHour, setNotifyHour] = useState(8);
 
   useEffect(() => {
-    const profile = loadUserProfile();
-    if (!profile.onboarded) {
-      const t = setTimeout(() => setOpen(true), 700);
-      return () => clearTimeout(t);
-    }
+    // Never interrupt first-launch UX with an intrusive popup; users can open customization anytime from Profile.
   }, []);
 
   // Allow reopening from Profile page

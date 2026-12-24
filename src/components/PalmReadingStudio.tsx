@@ -19,6 +19,7 @@ import { analyzePalmHybrid, type HybridPalmResult } from "@/lib/hybrid-vision";
 import { getVisionQuotaStatus, recordVisionAnalysisUsage } from "@/lib/vision-quota";
 import { useAbragAuth } from "./AuthProvider";
 import { triggerHaptic } from "@/lib/native-bridge";
+import { showNativeRewardedInterstitialAd } from "@/lib/admob-service";
 import { addJournalEntry } from "@/lib/user-store";
 
 export function PalmReadingStudio() {
@@ -61,6 +62,7 @@ export function PalmReadingStudio() {
     setLoading(true);
     setVisionResult(null);
     try {
+      await showNativeRewardedInterstitialAd("palm");
       const analysis = await analyzePalmHybrid(dataUrl);
       setVisionResult(analysis);
       if (analysis.valid) {

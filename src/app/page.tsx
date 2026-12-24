@@ -159,35 +159,14 @@ export default function HomePage() {
           </div>
           <nav
             aria-label="الأبراج الاثنا عشر"
-            style={{
-              display: "flex",
-              flexWrap: "wrap",
-              gap: "0.42rem",
-              alignItems: "center",
-            }}
+            className="web-seo-pills-rail"
           >
             {ZODIAC_SIGNS.map((sign) => (
               <Link
                 key={sign.slug}
                 href={`/horoscope/${sign.slug}`}
-                style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: "0.28rem",
-                  padding: "0.3rem 0.68rem",
-                  borderRadius: "999px",
-                  border: "1px solid var(--hairline)",
-                  background: "var(--surface)",
-                  color: "var(--ink-primary)",
-                  fontSize: "0.78rem",
-                  fontWeight: 600,
-                  textDecoration: "none",
-                  whiteSpace: "nowrap",
-                }}
+                className="web-seo-sign-pill"
               >
-                <span aria-hidden="true" style={{ color: "var(--gold)", fontSize: "0.85rem" }}>
-                  {sign.symbol}
-                </span>
                 <span>{sign.fullNameAr}</span>
               </Link>
             ))}

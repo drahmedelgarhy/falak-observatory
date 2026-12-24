@@ -19,7 +19,11 @@ export const ADMOB_CONFIG = {
   bannerId: "ca-app-pub-6585513721433011/2076259020",
   interstitialId: "ca-app-pub-6585513721433011/1553514842",
   rewardedId: "ca-app-pub-6585513721433011/5147301619",
-  interstitialCooldownMs: 180_000,
+  rewardedInterstitialId: "ca-app-pub-6585513721433011/3297266963",
+  appOpenId: "ca-app-pub-6585513721433011/7647575515",
+  nativeId: "ca-app-pub-6585513721433011/5847408688",
+  interstitialCooldownMs: 60_000,
+  appOpenCooldownMs: 120_000,
 } as const;
 
 /** Verified Google Analytics 4 (GA4) Measurement ID for abrag.net */

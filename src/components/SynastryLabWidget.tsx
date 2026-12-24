@@ -2,9 +2,12 @@
 
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ArrowLeft, HeartHandshake } from "lucide-react";
 import { ZODIAC_SIGNS } from "@/data/zodiac";
 import { getCompatibilityReport } from "@/data/compatibility";
+import { showNativeRewardedInterstitialAd } from "@/lib/admob-service";
+import { triggerHaptic } from "@/lib/native-bridge";
 
 export function SynastryLabWidget({
   initialA = "leo",
@@ -13,8 +16,22 @@ export function SynastryLabWidget({
   initialA?: string;
   initialB?: string;
 }) {
+  const router = useRouter();
   const [signA, setSignA] = useState(initialA);
   const [signB, setSignB] = useState(initialB);
+  const [openingReport, setOpeningReport] = useState(false);
+
+  const handleOpenFullCompatibility = async () => {
+    if (openingReport) return;
+    setOpeningReport(true);
+    void triggerHaptic("medium");
+    try {
+      await showNativeRewardedInterstitialAd("compatibility");
+    } finally {
+      setOpeningReport(false);
+      router.push(`/compatibility/${report.pairSlug}`);
+    }
+  };
 
   const report = useMemo(() => getCompatibilityReport(signA, signB)!, [signA, signB]);
 
@@ -51,7 +68,7 @@ export function SynastryLabWidget({
             >
               {ZODIAC_SIGNS.map((s) => (
                 <option key={s.slug} value={s.slug}>
-                  {s.symbol} {s.fullNameAr} ({s.element})
+                  {s.fullNameAr} · {s.element}
                 </option>
               ))}
             </select>
@@ -68,7 +85,7 @@ export function SynastryLabWidget({
             >
               {ZODIAC_SIGNS.map((s) => (
                 <option key={s.slug} value={s.slug}>
-                  {s.symbol} {s.fullNameAr} ({s.element})
+                  {s.fullNameAr} · {s.element}
                 </option>
               ))}
             </select>
@@ -153,10 +170,19 @@ export function SynastryLabWidget({
         </div>
 
         <div style={{ paddingTop: "0.85rem", borderTop: "1px solid var(--hairline)", display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
-          <Link href={`/compatibility/${report.pairSlug}`} className="btn-primary">
-            <span>التقرير الكامل لـ {report.signA.nameAr} و{report.signB.nameAr}</span>
+          <button
+            type="button"
+            onClick={() => void handleOpenFullCompatibility()}
+            disabled={openingReport}
+            className="btn-primary"
+          >
+            <span>
+              {openingReport
+                ? "جارٍ تجهيز التقرير الكامل..."
+                : `التقرير الكامل لـ ${report.signA.nameAr} و${report.signB.nameAr}`}
+            </span>
             <ArrowLeft size={16} />
-          </Link>
+          </button>
           <Link href="/compatibility" className="btn-outline">
             استعراض جدول الـ 144 توافقاً
           </Link>
