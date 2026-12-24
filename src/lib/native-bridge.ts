@@ -3,11 +3,10 @@
  * Integrates Haptics, Local Morning Notifications, Hardware Back Button, Native Share, StatusBar, SplashScreen & Offline Network state.
  */
 
-import { Capacitor } from "@capacitor/core";
+import { Capacitor, SystemBars, SystemBarsStyle } from "@capacitor/core";
 import { Haptics, ImpactStyle } from "@capacitor/haptics";
 import { LocalNotifications } from "@capacitor/local-notifications";
 import { Share } from "@capacitor/share";
-import { StatusBar, Style } from "@capacitor/status-bar";
 import { SplashScreen } from "@capacitor/splash-screen";
 import { App as CapacitorApp } from "@capacitor/app";
 import { Network } from "@capacitor/network";
@@ -114,7 +113,7 @@ export async function subscribeDailyHoroscopePush(
             {
               id: 8001,
               title: `أبراج ✦ حظك اليوم لـ ${signLabel}`,
-              body: `توقعاتك المهنية والعاطفية والساعات الذهبية لليوم جاهزة الآن في مرصد أبراج.`,
+              body: `نصائحك المهنية والعاطفية والساعات الذهبية لليوم جاهزة الآن في أبراج نت.`,
               schedule: {
                 on: { hour: notifyHour, minute: 0 },
                 allowWhileIdle: true,
@@ -172,8 +171,7 @@ export function initNativeShell(onNetworkChange?: (online: boolean) => void): ()
   const cleanups: Array<() => void> = [];
 
   if (isNativeApp()) {
-    StatusBar.setStyle({ style: Style.Dark }).catch(() => {});
-    StatusBar.setBackgroundColor({ color: "#090A0C" }).catch(() => {});
+    SystemBars.setStyle({ style: SystemBarsStyle.Dark }).catch(() => {});
     SplashScreen.hide().catch(() => {});
 
     CapacitorApp.addListener("backButton", ({ canGoBack }) => {

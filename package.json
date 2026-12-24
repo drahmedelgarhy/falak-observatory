@@ -20,7 +20,6 @@
     "@capacitor/network": "^8.0.1",
     "@capacitor/share": "^8.0.3",
     "@capacitor/splash-screen": "^8.0.2",
-    "@capacitor/status-bar": "^8.0.4",
     "@capgo/native-purchases": "^8.11.2",
     "@mediapipe/tasks-vision": "^1.4.0",
     "firebase": "^13.5.0",

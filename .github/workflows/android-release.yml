@@ -69,17 +69,29 @@ jobs:
           chmod +x gradlew
           ./gradlew bundleRelease assembleRelease --no-daemon
 
-      - name: Verify artifact signatures
+      - name: Verify artifact signatures and R8 DEX optimization
         run: |
           set -euo pipefail
-          ls -lh android/app/build/outputs/bundle/release/app-release.aab android/app/build/outputs/apk/release/app-release.apk
+          ls -lh android/app/build/outputs/bundle/release/app-release.aab \
+                 android/app/build/outputs/apk/release/app-release.apk \
+                 android/app/build/outputs/mapping/release/mapping.txt
           jarsigner -verify android/app/build/outputs/bundle/release/app-release.aab | tail -n 5
+          echo "=== Verify R8 proguard.map inside AAB ==="
+          unzip -l android/app/build/outputs/bundle/release/app-release.aab | grep -E "proguard\.map|\.dex"
+          echo "=== Verify StatusBarPlugin completely removed ==="
+          if grep -q "StatusBarPlugin" android/app/build/outputs/mapping/release/mapping.txt; then
+            echo "ERROR: Deprecated StatusBarPlugin still present!"
+            exit 1
+          else
+            echo "OK: Deprecated StatusBarPlugin completely absent."
+          fi
 
-      - name: Upload signed AAB and APK artifact
+      - name: Upload signed AAB, APK, and R8 mapping artifact
         uses: actions/upload-artifact@v4
         with:
-          name: abrag-android-v1.1.0-vc3
+          name: abrag-android-v1.1.1-vc4
           path: |
             android/app/build/outputs/bundle/release/app-release.aab
             android/app/build/outputs/apk/release/app-release.apk
+            android/app/build/outputs/mapping/release/mapping.txt
           retention-days: 14

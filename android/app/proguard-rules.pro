@@ -1,21 +1,40 @@
-# Add project specific ProGuard rules here.
-# You can control the set of applied configuration files using the
-# proguardFiles setting in build.gradle.
-#
-# For more details, see
-#   http://developer.android.com/guide/developing/tools/proguard.html
+# Abrag (com.abrag.app) — R8 Optimization, Shrinking & Obfuscation Rules
+# Preserves Capacitor 8 reflection entry points, WebView JS interfaces,
+# AdMob, NativePurchases, and Android components while enabling full DEX obfuscation.
 
-# If your project uses WebView with JS, uncomment the following
-# and specify the fully qualified class name to the JavaScript interface
-# class:
-#-keepclassmembers class fqcn.of.javascript.interface.for.webview {
-#   public *;
-#}
+-keepattributes SourceFile,LineNumberTable
+-renamesourcefileattribute SourceFile
 
-# Uncomment this to preserve the line number information for
-# debugging stack traces.
-#-keepattributes SourceFile,LineNumberTable
+# MainActivity entry point
+-keep public class com.abrag.app.MainActivity { *; }
 
-# If you keep the line number information, uncomment this to
-# hide the original source file name.
-#-renamesourcefileattribute SourceFile
+# Keep WebView @JavascriptInterface callbacks
+-keepclassmembers class * {
+    @android.webkit.JavascriptInterface <methods>;
+}
+
+# Keep Capacitor 8 plugins & annotated methods loaded via PluginManager reflection
+-keep @com.getcapacitor.annotation.CapacitorPlugin public class * {
+    @com.getcapacitor.annotation.PermissionCallback <methods>;
+    @com.getcapacitor.annotation.ActivityCallback <methods>;
+    @com.getcapacitor.annotation.Permission <methods>;
+    @com.getcapacitor.PluginMethod public <methods>;
+}
+
+-keep public class * extends com.getcapacitor.Plugin {
+    public <init>();
+    @com.getcapacitor.PluginMethod public <methods>;
+    @com.getcapacitor.annotation.PermissionCallback <methods>;
+    @com.getcapacitor.annotation.ActivityCallback <methods>;
+}
+
+-keep @interface com.getcapacitor.annotation.** { *; }
+-keep @interface com.getcapacitor.PluginMethod { *; }
+
+# Explicit plugin entry classes listed in capacitor.plugins.json
+-keep class com.getcapacitor.community.admob.AdMob { *; }
+-keep class ee.forgr.nativepurchases.NativePurchasesPlugin { *; }
+
+# Keep Android BroadcastReceivers and Services (e.g. LocalNotifications)
+-keep public class * extends android.content.BroadcastReceiver
+-keep public class * extends android.app.Service
