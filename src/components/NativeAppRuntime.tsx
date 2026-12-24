@@ -2,8 +2,9 @@
 
 import React, { useEffect, useState } from "react";
 import { WifiOff } from "lucide-react";
-import { initNativeShell } from "@/lib/native-bridge";
+import { initNativeShell, isNativeApp } from "@/lib/native-bridge";
 import { initAbragAdMob } from "@/lib/admob-service";
+import { syncAndroidHomeWidgets } from "@/lib/widget-bridge";
 import { recordDailyVisit } from "@/lib/user-store";
 import { OnboardingModal } from "./OnboardingModal";
 import { PwaInstallPrompt } from "./PwaInstallPrompt";
@@ -13,8 +14,12 @@ export function NativeAppRuntime() {
   const [isOffline, setIsOffline] = useState(false);
 
   useEffect(() => {
-    recordDailyVisit();
+    const profile = recordDailyVisit();
+    if (isNativeApp()) {
+      document.documentElement.setAttribute("data-native-app", "true");
+    }
     void initAbragAdMob();
+    void syncAndroidHomeWidgets(profile.sunSignSlug);
     const cleanup = initNativeShell((online) => {
       setIsOffline(!online);
     });

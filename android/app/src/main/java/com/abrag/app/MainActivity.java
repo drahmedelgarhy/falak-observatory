@@ -14,6 +14,7 @@ public class MainActivity extends BridgeActivity {
             SystemBarStyle.dark(Color.TRANSPARENT),
             SystemBarStyle.dark(Color.TRANSPARENT)
         );
+        registerPlugin(AbragWidgetPlugin.class);
         super.onCreate(savedInstanceState);
     }
 }

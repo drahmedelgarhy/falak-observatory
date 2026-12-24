@@ -40,6 +40,7 @@ import { assetPath } from "@/lib/asset-path";
 import { JsonLd } from "@/components/JsonLd";
 import { SignDailyPortalClient } from "@/components/SignDailyPortalClient";
 import { SignHeroDailyActions } from "@/components/SignHeroDailyActions";
+import { SignSegmentedNav } from "@/components/SignSegmentedNav";
 import {
   buildBreadcrumbNode,
   buildFaqNode,
@@ -186,8 +187,13 @@ export default async function SignPortalPage({ params }: PageProps) {
   ];
 
   return (
-    <div className="container" style={{ paddingBottom: "4.5rem" }}>
+    <div id="sign-dossier-shell" className="container sign-dossier-shell" style={{ paddingBottom: "4.5rem" }}>
       <JsonLd data={profileGraphSchema} />
+      <SignSegmentedNav
+        signSlug={sign.slug}
+        signFullNameAr={sign.fullNameAr}
+        shareUrl={`${SITE_URL}/horoscope/${sign.slug}/`}
+      />
 
       <nav className="breadcrumbs" aria-label="مسار التنقل">
         <Link href="/">الرئيسية</Link>
@@ -815,30 +821,67 @@ export default async function SignPortalPage({ params }: PageProps) {
           </table>
         </div>
 
-        <div className="hairline-grid-4">
+        <div className="ios-compat-list">
           {ZODIAC_SIGNS.map((other) => {
-            const isBest = sign.bestMatches.includes(other.slug);
+            const rep = getCompatibilityReport(sign.slug, other.slug);
+            if (!rep) return null;
+            const score = rep.overallScore;
+            const isHigh = score >= 85;
+            const r = 20;
+            const c = 2 * Math.PI * r;
+            const offset = c - (score / 100) * c;
             return (
-              <Link key={other.slug} href={`/compatibility/${sign.slug}-${other.slug}`} className="hairline-cell">
-                <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
-                  <img
-                    src={assetPath(getZodiacGlassImage(other.slug))}
-                    alt={`أيقونة ${other.fullNameAr} 3D`}
-                    style={{ width: "44px", height: "44px", borderRadius: "50%", objectFit: "contain" }}
-                  />
-                  <div>
-                    <strong className="font-serif" style={{ fontSize: "1.06rem", display: "block" }}>
-                      {sign.nameAr} و{other.nameAr}
-                      {isBest && (
-                        <span style={{ fontSize: "0.68rem", color: "var(--emerald)", marginInlineStart: "0.35rem", fontFamily: "var(--font-sans)" }}>
-                          ★ توافق عالٍ
-                        </span>
-                      )}
-                    </strong>
-                    <span style={{ fontSize: "0.78rem", color: "var(--gold)", display: "inline-flex", alignItems: "center", gap: "0.25rem" }}>
-                      اقرأ تقرير التوافق الكامل <ArrowLeft size={12} />
-                    </span>
+              <Link
+                key={other.slug}
+                href={`/compatibility/${sign.slug}-${other.slug}`}
+                className="ios-compat-row"
+              >
+                <div className="ios-compat-info">
+                  <div className="ios-compat-head">
+                    <img
+                      src={assetPath(getZodiacGlassImage(other.slug))}
+                      alt={`أيقونة ${other.fullNameAr} 3D`}
+                      className="ios-compat-avatar"
+                    />
+                    <div>
+                      <strong className="font-serif ios-compat-name">{other.fullNameAr}</strong>
+                      <span className="ios-compat-subtitle">{rep.harmonyTitleAr}</span>
+                    </div>
                   </div>
+                  <div className="ios-compat-bar-track" aria-hidden="true">
+                    <div
+                      className={`ios-compat-bar-fill${isHigh ? " is-emerald" : " is-gold"}`}
+                      style={{ width: `${score}%` }}
+                    />
+                  </div>
+                </div>
+                <div className="ios-compat-ring" aria-label={`نسبة التوافق ${score}%`}>
+                  <svg width="50" height="50" viewBox="0 0 50 50" aria-hidden="true">
+                    <circle cx="25" cy="25" r={r} fill="none" stroke="var(--hairline-strong)" strokeOpacity="0.45" strokeWidth="4" />
+                    <circle
+                      cx="25"
+                      cy="25"
+                      r={r}
+                      fill="none"
+                      stroke={isHigh ? "var(--emerald, #4b9c75)" : "var(--gold, #d4af6a)"}
+                      strokeWidth="4"
+                      strokeDasharray={c}
+                      strokeDashoffset={offset}
+                      strokeLinecap="round"
+                      transform="rotate(-90 25 25)"
+                    />
+                    <text
+                      x="25"
+                      y="25.5"
+                      textAnchor="middle"
+                      dominantBaseline="central"
+                      fill="var(--ink-primary)"
+                      fontSize="11"
+                      fontWeight="800"
+                    >
+                      {score}%
+                    </text>
+                  </svg>
                 </div>
               </Link>
             );

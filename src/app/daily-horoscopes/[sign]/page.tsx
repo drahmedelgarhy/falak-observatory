@@ -14,6 +14,7 @@ import {
 import { buildFullDailyZodiacArticle } from "@/lib/free-article-engine";
 import { assetPath } from "@/lib/asset-path";
 import { JsonLd } from "@/components/JsonLd";
+import { ProArticleReaderBar } from "@/components/ProArticleReaderBar";
 import { SignDailyPortalClient } from "@/components/SignDailyPortalClient";
 import {
   buildBreadcrumbNode,
@@ -129,8 +130,15 @@ export default async function PermanentDailySignPage({ params }: PageProps) {
   };
 
   return (
-    <div className="container" style={{ paddingBottom: "4.5rem" }}>
+    <div className="container pro-reader-page" style={{ paddingBottom: "4.5rem" }}>
       <JsonLd data={schema} />
+      <ProArticleReaderBar
+        title={`حظك اليوم ${sign.fullNameAr}`}
+        categoryLabel={`حظك اليوم · ${sign.fullNameAr}`}
+        href={`/daily-horoscopes/${sign.slug}`}
+        fallbackBackHref={`/horoscope/${sign.slug}`}
+        shareUrl={pageUrl}
+      />
 
       <nav className="breadcrumbs" aria-label="مسار التنقل">
         <Link href="/">الرئيسية</Link>

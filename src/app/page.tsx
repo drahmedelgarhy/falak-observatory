@@ -129,8 +129,9 @@ export default function HomePage() {
     <>
       <JsonLd data={homeGraphSchema} />
 
-      {/* FLAGSHIP SEO MASTHEAD & CRAWLABLE 12-SIGN BAR (VISIBLE ON BOTH MOBILE & DESKTOP) */}
+      {/* FLAGSHIP SEO MASTHEAD & CRAWLABLE 12-SIGN BAR (VISIBLE ON WEB, HIDDEN INSIDE NATIVE ANDROID APP) */}
       <section
+        className="web-seo-masthead"
         aria-label="الأبراج اليومية وحظك اليوم"
         style={{
           borderBottom: "1px solid var(--hairline)",

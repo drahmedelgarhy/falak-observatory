@@ -89,7 +89,7 @@ jobs:
       - name: Upload signed AAB, APK, and R8 mapping artifact
         uses: actions/upload-artifact@v4
         with:
-          name: abrag-android-v1.1.1-vc4
+          name: abrag-android-v1.2.0-vc4
           path: |
             android/app/build/outputs/bundle/release/app-release.aab
             android/app/build/outputs/apk/release/app-release.apk

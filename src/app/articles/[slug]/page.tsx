@@ -13,6 +13,7 @@ import {
   getAutoPublishedGeneralArticles,
 } from "@/lib/free-article-engine";
 import { JsonLd } from "@/components/JsonLd";
+import { ProArticleReaderBar } from "@/components/ProArticleReaderBar";
 import { buildBreadcrumbNode, buildFaqNode, buildWebPageNode, getSignWikidataUri } from "@/lib/seo-geo-aeo";
 
 export function generateStaticParams() {
@@ -104,8 +105,14 @@ export default async function ArticleDetailPage({ params }: PageProps) {
     const related = EDITORIAL_ARTICLES.filter((a) => a.slug !== art.slug).slice(0, 3);
 
     return (
-      <div className="container" style={{ paddingBottom: "4rem" }}>
+      <div className="container pro-reader-page" style={{ paddingBottom: "4rem" }}>
         <JsonLd data={graphSchema} />
+        <ProArticleReaderBar
+          title={art.titleAr}
+          categoryLabel={art.categoryLabelAr}
+          href={`/articles/${art.slug}`}
+          shareUrl={pageUrl}
+        />
 
         <nav className="breadcrumbs">
           <Link href="/">الرئيسية</Link>
@@ -115,7 +122,7 @@ export default async function ArticleDetailPage({ params }: PageProps) {
           <strong style={{ color: "var(--gold)" }}>{art.categoryLabelAr}</strong>
         </nav>
 
-        <article className="prose-editorial" style={{ maxWidth: "860px" }}>
+        <article className="prose-editorial pro-reader-article" style={{ maxWidth: "860px" }}>
           <span className="eyebrow">
             {art.categoryLabelAr} · {art.readingMinutes} دقائق قراءة
           </span>
@@ -230,8 +237,15 @@ export default async function ArticleDetailPage({ params }: PageProps) {
       .slice(0, 3);
 
     return (
-      <div className="container" style={{ paddingBottom: "4rem" }}>
+      <div className="container pro-reader-page" style={{ paddingBottom: "4rem" }}>
         <JsonLd data={graphSchema} />
+        <ProArticleReaderBar
+          title={autoArt.titleAr}
+          categoryLabel={autoArt.categoryLabelAr}
+          href={`/articles/${autoArt.slug}`}
+          fallbackBackHref={relatedSign ? `/horoscope/${relatedSign.slug}` : "/articles"}
+          shareUrl={pageUrl}
+        />
 
         <nav className="breadcrumbs">
           <Link href="/">الرئيسية</Link>
@@ -277,7 +291,7 @@ export default async function ArticleDetailPage({ params }: PageProps) {
           </div>
         )}
 
-        <article className="prose-editorial" style={{ maxWidth: "880px" }}>
+        <article className="prose-editorial pro-reader-article" style={{ maxWidth: "880px" }}>
           <div style={{ display: "flex", gap: "0.55rem", flexWrap: "wrap", alignItems: "center" }}>
             <span className="eyebrow">{autoArt.categoryLabelAr}</span>
             <span className="zero-prediction-pill">
@@ -401,8 +415,14 @@ export default async function ArticleDetailPage({ params }: PageProps) {
     ],
   };
   return (
-    <div className="container" style={{ paddingBottom: "4rem" }}>
+    <div className="container pro-reader-page" style={{ paddingBottom: "4rem" }}>
       <JsonLd data={genSchema} />
+      <ProArticleReaderBar
+        title={g.titleAr}
+        categoryLabel={g.subcategory || `مجلة ${BRAND_NAME_AR}`}
+        href={`/articles/${g.slug}`}
+        shareUrl={genUrl}
+      />
       <nav className="breadcrumbs">
         <Link href="/">الرئيسية</Link>
         <span>/</span>
@@ -410,7 +430,7 @@ export default async function ArticleDetailPage({ params }: PageProps) {
         <span>/</span>
         <strong style={{ color: "var(--gold)" }}>{g.titleAr}</strong>
       </nav>
-      <article className="prose-editorial" style={{ maxWidth: "860px" }}>
+      <article className="prose-editorial pro-reader-article" style={{ maxWidth: "860px" }}>
         <span className="eyebrow">{g.subcategory || `مجلة ${BRAND_NAME_AR}`}</span>
         <h1 className="font-serif" style={{ fontSize: "clamp(1.9rem, 3.6vw, 2.85rem)", marginTop: "0.4rem" }}>
           {g.titleAr}

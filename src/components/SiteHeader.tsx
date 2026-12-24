@@ -16,6 +16,7 @@ import {
   LogIn,
   LogOut,
   Menu,
+  Moon,
   Palette,
   Search,
   ShieldCheck,
@@ -24,6 +25,7 @@ import {
   Sun,
   User,
   Users,
+  Wind,
   X,
 } from "lucide-react";
 import { LunarTelemetry, getArabicDates, getLunarTelemetry, getPlanetaryPositions, normalizeArabic } from "@/lib/astronomy";
@@ -38,7 +40,7 @@ import {
 import { trackGaEvent } from "@/lib/analytics";
 import { Theme, useFalakTheme } from "./ThemeProvider";
 import { useAbragAuth } from "./AuthProvider";
-import { subscribeDailyHoroscopePush } from "@/lib/native-bridge";
+import { subscribeDailyHoroscopePush, triggerHaptic } from "@/lib/native-bridge";
 import { ZODIAC_SIGNS, getSignBySlug } from "@/data/zodiac";
 import { DREAM_ENTRIES } from "@/data/dreams";
 import { COFFEE_SYMBOLS } from "@/data/coffee-symbols";
@@ -73,6 +75,8 @@ const PRIMARY_NAV = [
 ];
 
 const STUDIOS_MENU = [
+  { href: "/sleep", label: "أصوات النوم العميق (20 صوتاً)", sub: "مطر، بحر، بابور الجاز، مروحة + معاينة 5ث", icon: Moon },
+  { href: "/wellness", label: "التنفس والتركيز والمفكرة (المزيد)", sub: "تمارين التنفس، مؤقت التركيز، MBTI وبوصلة القرار", icon: Wind },
   { href: "/coffee-reading", label: "قراءة الفنجان", sub: "رموز تراثية وترفيهية", icon: Coffee },
   { href: "/face-reading", label: "تحليل ملامح الوجه", sub: "فراسة ثقافية ممتعة", icon: Smile },
   { href: "/palm-reading", label: "قراءة كف اليد", sub: "تحليل خطوط الكف الترفيهي", icon: Hand },
@@ -230,6 +234,8 @@ export function SiteHeader({
 
   const pinnedSignObj = getSignBySlug(pinnedSign);
   const isStudioRoute =
+    pathname.startsWith("/sleep") ||
+    pathname.startsWith("/wellness") ||
     pathname.startsWith("/coffee-reading") ||
     pathname.startsWith("/face-reading") ||
     pathname.startsWith("/palm-reading") ||
@@ -834,32 +840,49 @@ export function SiteHeader({
         </div>
       )}
 
-      {/* Floating Native Mobile & Tablet Bottom Dock (With حظك اليوم) */}
+      {/* Floating Native iOS Liquid Glass Mobile & Tablet Bottom Dock */}
       <nav className="mobile-tabbar" aria-label="شريط التطبيق السفلي">
         <div className="mobile-tabbar-inner">
-          <Link href="/" className={`mobile-tab-item${pathname === "/" ? " active" : ""}`}>
-            <Home size={19} strokeWidth={1.75} />
+          <Link
+            href="/"
+            onClick={() => void triggerHaptic("light")}
+            className={`mobile-tab-item${pathname === "/" ? " active" : ""}`}
+          >
+            <Home size={19} strokeWidth={1.85} />
             <span>الرئيسية</span>
           </Link>
           <Link
             href="/daily-horoscopes"
+            onClick={() => void triggerHaptic("light")}
             className={`mobile-tab-item${
               pathname.startsWith("/daily-horoscopes") || pathname.startsWith("/horoscope") ? " active" : ""
             }`}
           >
-            <Sun size={19} strokeWidth={1.75} />
+            <Sun size={19} strokeWidth={1.85} />
             <span>حظك اليوم</span>
           </Link>
-          <Link href="/community" className={`mobile-tab-item${pathname.startsWith("/community") ? " active" : ""}`}>
-            <Users size={19} strokeWidth={1.75} />
-            <span>المجتمع</span>
-          </Link>
-          <Link href="/compatibility" className={`mobile-tab-item${pathname.startsWith("/compatibility") ? " active" : ""}`}>
-            <HeartHandshake size={19} strokeWidth={1.75} />
+          <Link
+            href="/compatibility"
+            onClick={() => void triggerHaptic("light")}
+            className={`mobile-tab-item${pathname.startsWith("/compatibility") ? " active" : ""}`}
+          >
+            <HeartHandshake size={19} strokeWidth={1.85} />
             <span>التوافق</span>
           </Link>
-          <Link href="/profile" className={`mobile-tab-item${pathname.startsWith("/profile") ? " active" : ""}`}>
-            <User size={19} strokeWidth={1.75} />
+          <Link
+            href="/community"
+            onClick={() => void triggerHaptic("light")}
+            className={`mobile-tab-item${pathname.startsWith("/community") ? " active" : ""}`}
+          >
+            <Users size={19} strokeWidth={1.85} />
+            <span>المجتمع</span>
+          </Link>
+          <Link
+            href="/profile"
+            onClick={() => void triggerHaptic("light")}
+            className={`mobile-tab-item${pathname.startsWith("/profile") ? " active" : ""}`}
+          >
+            <User size={19} strokeWidth={1.85} />
             <span>ملفي</span>
           </Link>
         </div>

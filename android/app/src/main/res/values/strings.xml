@@ -4,4 +4,8 @@
     <string name="title_activity_main">أبراج| حظك اليوم توافق الابراج</string>
     <string name="package_name">com.abrag.app</string>
     <string name="custom_url_scheme">com.abrag.app</string>
+    <string name="widget_daily_label">أبراج — حظك اليوم (4×2)</string>
+    <string name="widget_daily_desc">يعرض برجك ونصيحة اليوم ومؤشرات العمل والعاطفة والساعة الذهبية</string>
+    <string name="widget_moon_label">أبراج — القمر ولون اليوم (2×2)</string>
+    <string name="widget_moon_desc">يعرض طور القمر اليوم ونسبة الإضاءة ولون ورقم يومك</string>
 </resources>
