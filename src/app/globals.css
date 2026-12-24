@@ -6130,7 +6130,7 @@ html[data-native-app="true"] .sign-dossier-shell .aeo-table-wrap {
 
 html[data-native-app="true"] main {
   padding-top: 0;
-  padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(74px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
 }
 
 /* Native Android Subpage Translucent iOS Top Bar */
@@ -6142,8 +6142,8 @@ html[data-native-app="true"] main {
   align-items: center;
   justify-content: space-between;
   gap: 0.6rem;
-  padding: max(8px, env(safe-area-inset-top, 0px)) 0.95rem 0.6rem;
-  background: rgba(6, 18, 36, 0.88);
+  padding: calc(10px + var(--safe-area-inset-top, env(safe-area-inset-top, 0px))) 0.95rem 0.6rem;
+  background: rgba(6, 18, 36, 0.92);
   backdrop-filter: blur(22px) saturate(180%);
   -webkit-backdrop-filter: blur(22px) saturate(180%);
   border-bottom: 1px solid var(--hairline);
@@ -6221,14 +6221,16 @@ html[data-native-app="true"] main {
   background: var(--bg-surface);
 }
 
-/* Single Clean Liquid Glass Floating Bottom Tab Bar (eliminates double-nested border!) */
+/* True Native Full-Width Edge-to-Edge Docked Bottom Tab Bar (Zero side peeking!) */
 @media (max-width: 1024px) {
   .mobile-tabbar {
     position: fixed !important;
-    inset-inline: 12px !important;
-    bottom: max(10px, env(safe-area-inset-bottom, 0px)) !important;
+    inset-inline: 0 !important;
+    bottom: 0 !important;
+    max-width: none !important;
+    width: 100% !important;
     z-index: 95 !important;
-    pointer-events: none;
+    pointer-events: auto;
     background: transparent !important;
     border: none !important;
     box-shadow: none !important;
@@ -6240,32 +6242,34 @@ html[data-native-app="true"] main {
 
   .mobile-tabbar-inner {
     pointer-events: auto;
-    max-width: 520px;
+    max-width: none;
+    width: 100%;
     margin-inline: auto;
-    border-radius: 26px;
-    height: 60px;
-    background: rgba(7, 19, 40, 0.96);
-    backdrop-filter: blur(24px) saturate(185%);
-    -webkit-backdrop-filter: blur(24px) saturate(185%);
-    border: 1px solid rgba(212, 175, 106, 0.32);
-    box-shadow: 0 18px 40px rgba(2, 8, 22, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-    padding: 5px 6px;
+    border-radius: 0;
+    height: auto;
+    min-height: 60px;
+    background: #06142e;
+    border: none;
+    border-top: 1px solid rgba(212, 175, 106, 0.24);
+    box-shadow: 0 -8px 24px rgba(2, 8, 22, 0.42);
+    padding: 6px 8px calc(6px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
   }
 
   [data-theme="light"] .mobile-tabbar-inner {
-    background: rgba(255, 255, 255, 0.96);
-    border-color: rgba(18, 62, 156, 0.16);
-    box-shadow: 0 14px 32px rgba(11, 39, 107, 0.14);
+    background: #ffffff;
+    border-top: 1px solid rgba(18, 62, 156, 0.09);
+    box-shadow: 0 -6px 22px rgba(11, 39, 107, 0.08);
   }
 
   [data-theme="obsidian"] .mobile-tabbar-inner {
-    background: rgba(13, 14, 19, 0.93);
-    border-color: rgba(212, 175, 106, 0.3);
+    background: #0c0e14;
+    border-top: 1px solid rgba(212, 175, 106, 0.24);
   }
 
   .mobile-tab-item {
-    border-radius: 18px;
-    transition: background 0.18s ease, color 0.18s ease, transform 0.14s ease;
+    border-radius: 14px;
+    padding-block: 5px;
+    transition: background 0.16s ease, color 0.16s ease, transform 0.12s ease;
   }
 
   .mobile-tab-item:active {
@@ -6273,9 +6277,9 @@ html[data-native-app="true"] main {
   }
 
   .mobile-tab-item.active {
-    background: linear-gradient(135deg, rgba(212, 175, 106, 0.22), rgba(212, 175, 106, 0.09));
+    background: rgba(212, 175, 106, 0.16);
     color: var(--gold-bright, #e8cb92);
-    box-shadow: inset 0 0 0 1px rgba(212, 175, 106, 0.34);
+    box-shadow: none;
   }
 }
 
@@ -8734,6 +8738,913 @@ html[data-native-app="true"] .mobile-tabbar {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* ==========================================================================
+   ABRAG v1.2.2 — UNIFIED VECTOR ZODIAC ICONS, VIEWPORT-LOCKED COSMIC WELCOME,
+   FULL-SCREEN 12-SIGN PICKER, GOLDEN-RATIO HOME & CAPACITOR SAFE-AREA INSETS
+   ========================================================================== */
+
+/* 1. Razor-Sharp Unified Royal Vector Zodiac Icon System */
+.zodiac-vec-bare {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: currentColor;
+}
+
+.zodiac-vec-badge {
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform 0.15s ease, background 0.18s ease;
+}
+
+.zodiac-vec-badge.is-badge.is-fire {
+  background: rgba(245, 158, 11, 0.16);
+  color: #f5c76b;
+}
+.zodiac-vec-badge.is-badge.is-earth {
+  background: rgba(16, 185, 129, 0.15);
+  color: #34d399;
+}
+.zodiac-vec-badge.is-badge.is-air {
+  background: rgba(59, 130, 246, 0.16);
+  color: #60a5fa;
+}
+.zodiac-vec-badge.is-badge.is-water {
+  background: rgba(99, 102, 241, 0.16);
+  color: #818cf8;
+}
+
+[data-theme="light"] .zodiac-vec-badge.is-badge.is-fire {
+  background: #fef3c7;
+  color: #b45309;
+}
+[data-theme="light"] .zodiac-vec-badge.is-badge.is-earth {
+  background: #ecfdf5;
+  color: #047857;
+}
+[data-theme="light"] .zodiac-vec-badge.is-badge.is-air {
+  background: #eff6ff;
+  color: #1456d2;
+}
+[data-theme="light"] .zodiac-vec-badge.is-badge.is-water {
+  background: #eef2ff;
+  color: #4338ca;
+}
+
+.zodiac-vec-badge.is-cosmic {
+  width: 38px;
+  height: 38px;
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(244, 220, 160, 0.35);
+  color: #f4dca0;
+}
+
+/* 2. Viewport-Locked Full-Bleed Cosmic Horizon Welcome Splash (NEVER clips CTA!) */
+.celestial-welcome-overlay {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden;
+  z-index: 200;
+  background: #040f27;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  padding: calc(18px + var(--safe-area-inset-top, env(safe-area-inset-top, 0px))) 1.25rem
+    calc(22px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
+}
+
+.celestial-welcome-bg-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 62%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.celestial-welcome-scrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background: linear-gradient(
+    180deg,
+    rgba(3, 11, 31, 0.62) 0%,
+    rgba(3, 11, 31, 0.12) 42%,
+    rgba(4, 15, 39, 0.18) 68%,
+    rgba(3, 11, 31, 0.84) 100%
+  );
+}
+
+.celestial-welcome-inner {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 420px;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  text-align: center;
+}
+
+.celestial-welcome-brand {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.18rem;
+  margin-top: 0.4rem;
+}
+
+.celestial-welcome-emblem {
+  width: clamp(50px, 13vw, 64px);
+  height: clamp(50px, 13vw, 64px);
+  object-fit: contain;
+  margin-bottom: 0.15rem;
+  filter: drop-shadow(0 8px 22px rgba(20, 86, 210, 0.6));
+}
+
+.celestial-welcome-spacer {
+  flex: 1 1 auto;
+  min-height: 12px;
+}
+
+.celestial-welcome-footer {
+  flex-shrink: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.85rem;
+  padding-bottom: 4px;
+}
+
+/* 3. Full-Screen Dual-Tone 12-Sign Picker on Mobile (Zero Cutoffs on Any Screen!) */
+.sign-picker-backdrop.is-fullscreen {
+  padding: 0;
+  align-items: stretch;
+  z-index: 200;
+}
+
+.sign-picker-backdrop.is-fullscreen .sign-picker-sheet.is-celestial {
+  max-width: 100%;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  max-height: 100dvh;
+  border-radius: 0;
+  border: none;
+  box-shadow: none;
+}
+
+.sign-picker-backdrop.is-fullscreen .sign-picker-cosmic-top {
+  padding: calc(12px + var(--safe-area-inset-top, env(safe-area-inset-top, 0px))) 1rem 1.55rem;
+}
+
+.sign-picker-backdrop.is-fullscreen .sign-picker-pearl-body {
+  overflow: hidden;
+  padding: 0.75rem 0.85rem calc(14px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
+}
+
+.sign-picker-grid-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding-block: 0.15rem 0.45rem;
+  -webkit-overflow-scrolling: touch;
+}
+
+.sign-picker-backdrop.is-fullscreen .sign-picker-footer {
+  flex-shrink: 0;
+  position: static;
+  padding-top: 0.55rem;
+  border-top: 1px solid var(--hairline);
+}
+
+@media (min-width: 640px) {
+  .sign-picker-backdrop.is-fullscreen {
+    padding: 1.25rem;
+    align-items: center;
+  }
+
+  .sign-picker-backdrop.is-fullscreen .sign-picker-sheet.is-celestial {
+    max-width: 480px;
+    height: auto;
+    max-height: 90dvh;
+    border-radius: 28px;
+    border: 1px solid var(--hairline-strong);
+    box-shadow: 0 28px 70px rgba(0, 0, 0, 0.55);
+  }
+}
+
+/* 4. Compact Golden-Ratio Cosmic Stage (Brings Pearl-White 3x2 Tiles Above the Fold!) */
+.celestial-sky-stage {
+  padding: calc(10px + var(--safe-area-inset-top, env(safe-area-inset-top, 0px))) 0 1.65rem;
+}
+
+.celestial-sky-inner {
+  gap: 0.62rem;
+}
+
+.celestial-greeting-inline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.celestial-greeting-inline .celestial-greeting-title {
+  font-size: clamp(1.16rem, 4.4vw, 1.38rem);
+}
+
+.celestial-greeting-inline .celestial-date-chip {
+  display: block;
+  font-size: 0.72rem;
+  margin-top: 0.08rem;
+}
+
+.celestial-hero-card {
+  padding: 0.85rem 0.9rem;
+  gap: 0.58rem;
+  border-radius: 20px;
+}
+
+.celestial-kpi-pills-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.42rem;
+}
+
+.celestial-kpi-pill {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.28rem;
+  padding: 0.36rem 0.35rem;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  min-width: 0;
+}
+
+.celestial-kpi-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  flex-shrink: 0;
+}
+
+.celestial-kpi-dot.is-gold {
+  background: #f0d394;
+}
+
+.celestial-kpi-dot.is-amber {
+  background: #f59e0b;
+}
+
+.celestial-kpi-dot.is-sapphire {
+  background: #60a5fa;
+}
+
+.celestial-kpi-pill-name {
+  font-size: 0.7rem;
+  color: rgba(219, 232, 255, 0.84);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.celestial-kpi-pill-val {
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+}
+
+.celestial-primary-cta {
+  min-height: 41px;
+  padding: 0.52rem 0.9rem;
+  border-radius: 13px;
+  font-size: 0.84rem;
+}
+
+.celestial-moon-banner {
+  justify-content: flex-start;
+  padding: 0.58rem 0.78rem;
+  border-radius: 17px;
+  gap: 0.68rem;
+}
+
+.celestial-moon-photo {
+  width: 42px;
+  height: 42px;
+}
+
+.celestial-moon-phase {
+  font-size: 0.83rem;
+}
+
+.celestial-moon-detail {
+  font-size: 0.7rem;
+}
+
+/* Capacitor 8 Safe-Area Top for Native Subpage Sticky Bars */
+html[data-native-app="true"] .ios-reader-bar,
+html[data-native-app="true"] .ios-sign-topbar {
+  padding-top: calc(8px + var(--safe-area-inset-top, env(safe-area-inset-top, 0px)));
+}
+
+/* Clean Bottom Nav Override in Light Mode (No Border Pill Clipping!) */
+@media (max-width: 1024px) {
+  [data-theme="light"] .mobile-tabbar-inner {
+    background: #ffffff;
+    border: none;
+    border-top: 1px solid rgba(18, 62, 156, 0.09);
+    box-shadow: 0 -6px 22px rgba(11, 39, 107, 0.08);
+    border-radius: 0;
+  }
+
+  .mobile-tabbar {
+    inset-inline: 0 !important;
+  }
+}
+
+/* Ultra-Small Phone Safety (320px width) */
+@media (max-width: 359px) {
+  .celestial-kpi-pill {
+    padding: 0.3rem 0.2rem;
+    gap: 0.2rem;
+  }
+
+  .celestial-kpi-pill-name {
+    font-size: 0.64rem;
+  }
+
+  .celestial-kpi-pill-val {
+    font-size: 0.7rem;
+  }
+
+  .zodiac-vec-badge {
+    width: 36px;
+    height: 36px;
+    border-radius: 12px;
+  }
+
+  .mobile-tabbar {
+    inset-inline: 0 !important;
+  }
+}
+
+/* ==========================================================================
+   TOP BAR «ملفي» PILL + DEDICATED «المزيد» HUB (/more)
+   ========================================================================== */
+.celestial-profile-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  height: 36px;
+  padding: 0 0.72rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.13);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: transform 0.14s ease, background 0.16s ease;
+}
+
+.celestial-profile-pill-btn.is-compact {
+  height: 34px;
+  padding: 0 0.6rem;
+  font-size: 0.74rem;
+}
+
+.celestial-profile-pill-btn:active {
+  transform: scale(0.95);
+}
+
+.more-hub-root {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.more-section-card {
+  border-radius: 22px;
+  padding: 1rem 0.95rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--hairline);
+  box-shadow: 0 8px 22px rgba(2, 8, 24, 0.18);
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+[data-theme="light"] .more-section-card {
+  background: #ffffff;
+  border-color: rgba(18, 62, 156, 0.09);
+  box-shadow: 0 6px 18px rgba(11, 39, 107, 0.06);
+}
+
+.more-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.more-card-title-row {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 0;
+  flex: 1;
+}
+
+.more-card-heading {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--ink-primary);
+  line-height: 1.3;
+}
+
+.more-card-sub {
+  margin: 0.12rem 0 0;
+  font-size: 0.75rem;
+  color: var(--ink-secondary);
+  line-height: 1.45;
+}
+
+.more-card-link {
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: var(--gold);
+  text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+  padding-top: 0.15rem;
+}
+
+[data-theme="light"] .more-card-link {
+  color: #1456d2;
+}
+
+.more-signs-rail {
+  display: flex;
+  gap: 0.42rem;
+  overflow-x: auto;
+  padding-bottom: 0.15rem;
+  scrollbar-width: none;
+}
+
+.more-signs-rail::-webkit-scrollbar {
+  display: none;
+}
+
+.more-sign-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.34rem 0.68rem;
+  border-radius: 9999px;
+  border: 1px solid var(--hairline);
+  background: var(--bg-elevated);
+  color: var(--ink-secondary);
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  font-family: inherit;
+  flex-shrink: 0;
+}
+
+[data-theme="light"] .more-sign-chip {
+  background: #f4f7fc;
+  border-color: rgba(18, 62, 156, 0.12);
+  color: #2c436b;
+}
+
+.more-sign-chip.is-active {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #061224;
+}
+
+[data-theme="light"] .more-sign-chip.is-active {
+  background: #1456d2;
+  border-color: #1456d2;
+  color: #ffffff;
+}
+
+.more-grid-3x2 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+
+.more-mini-tile {
+  border-radius: 17px;
+  padding: 0.72rem 0.4rem 0.65rem;
+  background: var(--bg-elevated);
+  border: 1px solid var(--hairline);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.25rem;
+  text-decoration: none;
+  min-width: 0;
+  transition: transform 0.14s ease, border-color 0.18s ease;
+}
+
+[data-theme="light"] .more-mini-tile {
+  background: #f8faff;
+  border-color: rgba(18, 62, 156, 0.09);
+}
+
+.more-mini-tile:active {
+  transform: scale(0.96);
+}
+
+.more-mini-tile strong {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--ink-primary);
+  line-height: 1.25;
+}
+
+.more-mini-tile > span:last-child {
+  font-size: 0.64rem;
+  color: var(--ink-muted);
+  line-height: 1.25;
+}
+
+/* Rising Sign Calculator */
+.more-rising-inputs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+.more-input-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: 0;
+}
+
+.more-input-field > span {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--ink-secondary);
+}
+
+.more-rising-results {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+.more-result-box {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.72rem 0.75rem;
+  border-radius: 16px;
+  border: 1px solid var(--hairline);
+  background: var(--bg-elevated);
+  text-decoration: none;
+  min-width: 0;
+}
+
+[data-theme="light"] .more-result-box {
+  background: #f8faff;
+  border-color: rgba(18, 62, 156, 0.11);
+}
+
+.more-result-box.is-highlight {
+  border-color: var(--gold);
+}
+
+[data-theme="light"] .more-result-box.is-highlight {
+  background: #eff6ff;
+  border-color: rgba(20, 86, 210, 0.35);
+}
+
+.more-result-label {
+  display: block;
+  font-size: 0.68rem;
+  color: var(--ink-muted);
+  font-weight: 600;
+}
+
+.more-result-val {
+  display: block;
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: var(--ink-primary);
+}
+
+.more-chinese-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.7rem;
+  padding: 0.72rem 0.82rem;
+  border-radius: 15px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--hairline);
+  flex-wrap: wrap;
+}
+
+.more-chinese-strip strong {
+  display: block;
+  font-size: 0.82rem;
+  color: var(--ink-primary);
+}
+
+.more-chinese-strip > div > span {
+  display: block;
+  font-size: 0.73rem;
+  color: var(--ink-secondary);
+  margin-top: 0.12rem;
+}
+
+.more-birthday-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  padding: 0.4rem 0.75rem;
+  border-radius: 9999px;
+  background: var(--gold);
+  color: #061224;
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+[data-theme="light"] .more-birthday-btn {
+  background: #1456d2;
+  color: #ffffff;
+}
+
+/* Interactive Real Personality Tests */
+.more-test-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.more-q-progress {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--gold);
+  margin-bottom: 0.35rem;
+}
+
+[data-theme="light"] .more-q-progress {
+  color: #1456d2;
+}
+
+.more-q-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.more-q-card {
+  padding: 0.8rem;
+  border-radius: 16px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--hairline);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+[data-theme="light"] .more-q-card {
+  background: #f8faff;
+  border-color: rgba(18, 62, 156, 0.1);
+}
+
+.more-q-text {
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: var(--ink-primary);
+  line-height: 1.45;
+}
+
+.more-q-opts {
+  display: flex;
+  flex-direction: column;
+  gap: 0.38rem;
+}
+
+[data-theme="light"] .mbti-option-btn {
+  background: #ffffff;
+  border-color: rgba(18, 62, 156, 0.13);
+  color: #243b63;
+}
+
+[data-theme="light"] .mbti-option-btn.is-selected {
+  background: #eff6ff;
+  border-color: #1456d2;
+  color: #0b276b;
+}
+
+.more-test-result-box {
+  padding: 1rem;
+  border-radius: 18px;
+  background: var(--bg-elevated);
+  border: 1.5px solid var(--gold);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.55rem;
+}
+
+[data-theme="light"] .more-test-result-box {
+  background: #f5f9ff;
+  border-color: #1456d2;
+}
+
+.more-test-badge {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--gold);
+}
+
+[data-theme="light"] .more-test-badge {
+  color: #1456d2;
+}
+
+.more-test-code {
+  font-family: var(--font-num), "Plus Jakarta Sans", sans-serif;
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: var(--ink-primary);
+  line-height: 1.05;
+}
+
+.more-test-res-title {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--ink-primary);
+}
+
+.more-test-res-copy {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--ink-secondary);
+  line-height: 1.65;
+}
+
+.more-test-res-tip {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--gold);
+}
+
+[data-theme="light"] .more-test-res-tip {
+  color: #1456d2;
+}
+
+.more-element-bars {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.more-el-bar-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.more-el-bar-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  color: var(--ink-primary);
+}
+
+/* Directory Rows inside «المزيد» */
+.more-directory-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.48rem;
+}
+
+.more-dir-row {
+  display: flex;
+  align-items: center;
+  gap: 0.72rem;
+  padding: 0.65rem 0.72rem;
+  border-radius: 16px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--hairline);
+  text-decoration: none;
+  transition: transform 0.14s ease;
+}
+
+[data-theme="light"] .more-dir-row {
+  background: #f8faff;
+  border-color: rgba(18, 62, 156, 0.08);
+}
+
+.more-dir-row:active {
+  transform: scale(0.985);
+}
+
+.celestial-tile-badge.is-sm {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  margin-bottom: 0;
+}
+
+.more-dir-copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.more-dir-copy strong {
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: var(--ink-primary);
+  line-height: 1.3;
+}
+
+.more-dir-copy span {
+  font-size: 0.72rem;
+  color: var(--ink-secondary);
+  line-height: 1.35;
+}
+
+@media (max-width: 359px) {
+  .more-grid-3x2 {
+    gap: 0.38rem;
+  }
+
+  .more-mini-tile {
+    padding: 0.56rem 0.25rem;
+  }
+
+  .more-mini-tile strong {
+    font-size: 0.7rem;
+  }
+
+  .more-rising-inputs,
+  .more-rising-results {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 680px) {
+  .more-grid-3x2 {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .more-directory-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem;
+  }
+}
+
+
 
 
 

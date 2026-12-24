@@ -119,19 +119,19 @@ export function SynastryLabWidget({
             </text>
 
             {/* Sign A */}
-            <text x="104" y="88" textAnchor="middle" fill="var(--gold)" fontSize="20">
-              {report.signA.symbol}
-            </text>
-            <text x="104" y="110" textAnchor="middle" fill="var(--ink-primary)" fontSize="12" fontWeight="600">
+            <text x="104" y="90" textAnchor="middle" fill="var(--ink-primary)" fontSize="14" fontWeight="800">
               {report.signA.nameAr}
+            </text>
+            <text x="104" y="109" textAnchor="middle" fill="var(--gold)" fontSize="9.5" fontWeight="700">
+              {report.signA.element}
             </text>
 
             {/* Sign B */}
-            <text x="256" y="88" textAnchor="middle" fill="var(--gold)" fontSize="20">
-              {report.signB.symbol}
-            </text>
-            <text x="256" y="110" textAnchor="middle" fill="var(--ink-primary)" fontSize="12" fontWeight="600">
+            <text x="256" y="90" textAnchor="middle" fill="var(--ink-primary)" fontSize="14" fontWeight="800">
               {report.signB.nameAr}
+            </text>
+            <text x="256" y="109" textAnchor="middle" fill="var(--gold)" fontSize="9.5" fontWeight="700">
+              {report.signB.element}
             </text>
           </svg>
           <div style={{ fontSize: "0.84rem", color: "var(--gold)", fontWeight: 600, marginTop: "0.35rem" }}>

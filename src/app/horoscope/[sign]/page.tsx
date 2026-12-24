@@ -41,6 +41,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { SignDailyPortalClient } from "@/components/SignDailyPortalClient";
 import { SignHeroDailyActions } from "@/components/SignHeroDailyActions";
 import { SignSegmentedNav } from "@/components/SignSegmentedNav";
+import { ZodiacIcon } from "@/components/ZodiacIcon";
 import {
   buildBreadcrumbNode,
   buildFaqNode,
@@ -838,11 +839,7 @@ export default async function SignPortalPage({ params }: PageProps) {
               >
                 <div className="ios-compat-info">
                   <div className="ios-compat-head">
-                    <img
-                      src={assetPath(getZodiacGlassImage(other.slug))}
-                      alt={`أيقونة ${other.fullNameAr} 3D`}
-                      className="ios-compat-avatar"
-                    />
+                    <ZodiacIcon slug={other.slug} size={21} variant="badge" />
                     <div>
                       <strong className="font-serif ios-compat-name">{other.fullNameAr}</strong>
                       <span className="ios-compat-subtitle">{rep.harmonyTitleAr}</span>

@@ -27,7 +27,6 @@ import {
   ZODIAC_SIGNS,
   buildDailyHoroscope,
   getSignBySlug,
-  getZodiacImage,
 } from "@/data/zodiac";
 import { getCompatibilityReport } from "@/data/compatibility";
 import { LunarTelemetry, getArabicDates, getLunarTelemetry } from "@/lib/astronomy";
@@ -45,6 +44,7 @@ import { getGoldenHourForElement, syncAndroidHomeWidgets } from "@/lib/widget-br
 import { loadUserProfile } from "@/lib/user-store";
 import { NativeAdSlot } from "./NativeAdSlot";
 import { openPrimarySignPicker } from "./ZodiacWelcomePicker";
+import { ZodiacIcon } from "./ZodiacIcon";
 
 interface MobileAppHomeProps {
   dailyHoroscopes: DailyHoroscopeRecord[];
@@ -71,64 +71,6 @@ const MOOD_OPTIONS = [
 ] as const;
 
 const THEME_CYCLE: Theme[] = ["light", "dark", "obsidian"];
-
-function CosmicKpiRing({
-  label,
-  score,
-  tone,
-}: {
-  label: string;
-  score: number;
-  tone: "gold" | "amber" | "sapphire";
-}) {
-  const r = 24;
-  const c = 2 * Math.PI * r;
-  const offset = c - (Math.min(100, Math.max(0, score)) / 100) * c;
-  const strokeMap = {
-    gold: "#f0d394",
-    amber: "#f59e0b",
-    sapphire: "#60a5fa",
-  };
-  return (
-    <div className={`celestial-kpi-ring is-${tone}`}>
-      <svg width="60" height="60" viewBox="0 0 62 62" aria-hidden="true">
-        <circle
-          cx="31"
-          cy="31"
-          r={r}
-          fill="none"
-          stroke="rgba(255,255,255,0.16)"
-          strokeWidth="5"
-        />
-        <circle
-          cx="31"
-          cy="31"
-          r={r}
-          fill="none"
-          stroke={strokeMap[tone]}
-          strokeWidth="5"
-          strokeDasharray={c}
-          strokeDashoffset={offset}
-          strokeLinecap="round"
-          transform="rotate(-90 31 31)"
-          className="ios-kpi-arc"
-        />
-        <text
-          x="31"
-          y="32"
-          textAnchor="middle"
-          dominantBaseline="central"
-          fill="#ffffff"
-          fontSize="13"
-          fontWeight="800"
-        >
-          {score}%
-        </text>
-      </svg>
-      <span className="celestial-kpi-label">{label}</span>
-    </div>
-  );
-}
 
 export function MobileAppHome({
   dailyHoroscopes,
@@ -255,7 +197,7 @@ export function MobileAppHome({
   return (
     <div className="mapp-home-root celestial-home-root">
       {/* ================================================================
-          STAGE 1: DEEP ROYAL COSMIC NIGHT SKY HEADER + FEATURED CARDS
+          STAGE 1: COMPACT ROYAL COSMIC NIGHT SKY (GOLDEN RATIO TOP ~44%)
           ================================================================ */}
       <div className="celestial-sky-stage">
         <div className="celestial-sky-stars" aria-hidden="true" />
@@ -298,11 +240,13 @@ export function MobileAppHome({
             <div className="celestial-top-group">
               <Link
                 href="/profile"
-                className="celestial-circle-btn"
-                aria-label="الملف الشخصي"
+                id="celestial-top-profile-btn"
+                className="celestial-profile-pill-btn"
+                aria-label="ملفي الشخصي"
                 title="ملفي الشخصي"
               >
-                <User size={16} />
+                <User size={14} />
+                <span>ملفي</span>
               </Link>
             </div>
           </header>
@@ -313,29 +257,31 @@ export function MobileAppHome({
             </div>
           )}
 
-          {/* 2. Greeting + 1-Tap Primary Sign Switcher */}
-          <div className="celestial-greeting-row">
-            <h2 className="celestial-greeting-title">
-              {firstName ? `${greetingLabel}، ${firstName}` : greetingLabel}
-            </h2>
-            <div className="celestial-greeting-meta">
-              <button
-                type="button"
-                id="celestial-change-sign-btn"
-                className="celestial-sign-badge-btn"
-                onClick={() => {
-                  void triggerHaptic("light");
-                  openPrimarySignPicker();
-                }}
-              >
-                <span>برجك: {activeSign.nameAr}</span>
-                <ChevronDown size={13} />
-              </button>
+          {/* 2. Single-Row Greeting + Primary Sign Pill */}
+          <div className="celestial-greeting-inline">
+            <div>
+              <h2 className="celestial-greeting-title">
+                {firstName ? `${greetingLabel}، ${firstName}` : greetingLabel}
+              </h2>
               <span className="celestial-date-chip">{shortDateAr}</span>
             </div>
+
+            <button
+              type="button"
+              id="celestial-change-sign-btn"
+              className="celestial-sign-badge-btn"
+              onClick={() => {
+                void triggerHaptic("light");
+                openPrimarySignPicker();
+              }}
+            >
+              <ZodiacIcon slug={activeSign.slug} size={14} variant="bare" />
+              <span>برجك: {activeSign.nameAr}</span>
+              <ChevronDown size={13} />
+            </button>
           </div>
 
-          {/* 3. Compact 12-Sign Horizontal Glass Pills + 12-Sign Grid Toggle */}
+          {/* 3. Crisp Vector 12-Sign Horizontal Switcher Pills */}
           <section className="celestial-zodiac-rail-wrap" aria-label="اختر برجك">
             <div className="ios-zodiac-bar-head">
               <div
@@ -354,12 +300,7 @@ export function MobileAppHome({
                       className={`celestial-sign-pill${isSelected ? " is-active" : ""}`}
                       onClick={() => handleSelectSign(sign.slug)}
                     >
-                      <img
-                        src={assetPath(getZodiacImage(sign.slug, "dark"))}
-                        alt=""
-                        aria-hidden="true"
-                        className="ios-sign-pill-img"
-                      />
+                      <ZodiacIcon slug={sign.slug} size={14} variant="bare" />
                       <span>{sign.nameAr}</span>
                     </button>
                   );
@@ -391,11 +332,7 @@ export function MobileAppHome({
                       onClick={() => handleSelectSign(sign.slug)}
                       className={`celestial-zodiac-mini-tile${isSelected ? " active" : ""}`}
                     >
-                      <img
-                        src={assetPath(getZodiacImage(sign.slug, "dark"))}
-                        alt={sign.fullNameAr}
-                        className="celestial-zodiac-mini-img"
-                      />
+                      <ZodiacIcon slug={sign.slug} size={18} variant="cosmic" />
                       <span>{sign.nameAr}</span>
                     </Link>
                   );
@@ -404,18 +341,14 @@ export function MobileAppHome({
             )}
           </section>
 
-          {/* 4. FEATURED DARK COSMIC CARD 1: TODAY'S HOROSCOPE & 3 KPI RINGS */}
+          {/* 4. COMPACT FEATURED CARD 1: TODAY'S HOROSCOPE + INLINE KPI METERS */}
           <section
             className="celestial-hero-card"
             aria-label={`حظك اليوم ${activeSign.fullNameAr}`}
           >
             <div className="celestial-hero-head">
               <div className="celestial-hero-sign-id">
-                <img
-                  src={assetPath(getZodiacImage(activeSign.slug, "dark"))}
-                  alt={activeSign.fullNameAr}
-                  className="celestial-hero-emblem"
-                />
+                <ZodiacIcon slug={activeSign.slug} size={22} variant="cosmic" />
                 <div>
                   <strong className="celestial-hero-title">
                     {activeSign.fullNameAr} · حظك اليوم
@@ -442,44 +375,47 @@ export function MobileAppHome({
               </p>
             </Link>
 
-            <div className="celestial-kpi-row">
-              <CosmicKpiRing
-                label="العمل"
-                score={activeHoroscope.scoreCareer}
-                tone="gold"
-              />
-              <CosmicKpiRing
-                label="العاطفة"
-                score={activeHoroscope.scoreLove}
-                tone="amber"
-              />
-              <CosmicKpiRing
-                label="الصحة"
-                score={activeHoroscope.scoreHealth}
-                tone="sapphire"
-              />
+            {/* Sleek Compact 3-Metric Strip (keeps Pearl-White 3x2 grid visible above the fold!) */}
+            <div className="celestial-kpi-pills-row" aria-label="مؤشرات اليوم">
+              <div className="celestial-kpi-pill">
+                <span className="celestial-kpi-dot is-gold" aria-hidden="true" />
+                <span className="celestial-kpi-pill-name">العمل</span>
+                <strong className="celestial-kpi-pill-val">{activeHoroscope.scoreCareer}%</strong>
+              </div>
+              <div className="celestial-kpi-pill">
+                <span className="celestial-kpi-dot is-amber" aria-hidden="true" />
+                <span className="celestial-kpi-pill-name">العاطفة</span>
+                <strong className="celestial-kpi-pill-val">{activeHoroscope.scoreLove}%</strong>
+              </div>
+              <div className="celestial-kpi-pill">
+                <span className="celestial-kpi-dot is-sapphire" aria-hidden="true" />
+                <span className="celestial-kpi-pill-name">الصحة</span>
+                <strong className="celestial-kpi-pill-val">{activeHoroscope.scoreHealth}%</strong>
+              </div>
             </div>
 
-            <div className="celestial-hero-cta-row">
-              <Link
-                href={`/daily-horoscopes/${activeSign.slug}`}
-                className="celestial-primary-cta"
-              >
-                <span>اقرأ حظك اليوم كاملاً</span>
-                <ArrowLeft size={15} />
-              </Link>
-            </div>
+            <Link
+              href={`/daily-horoscopes/${activeSign.slug}`}
+              className="celestial-primary-cta"
+            >
+              <span>اقرأ حظك اليوم كاملاً</span>
+              <ArrowLeft size={15} />
+            </Link>
           </section>
 
-          {/* 5. FEATURED PHOTOGRAPHIC DARK CARD 2: MOON TODAY & GOLDEN HOUR */}
+          {/* 5. SLIM PHOTOGRAPHIC MOON & GOLDEN HOUR STRIP */}
           <button
             type="button"
             className="celestial-moon-banner"
             onClick={handleShareQuote}
             aria-label="القمر اليوم والساعة الذهبية — اضغط لمشاركة رسالة اليوم"
           >
+            <img
+              src={assetPath("/images/lunar-macro.jpg")}
+              alt={`طور القمر اليوم: ${liveData.lunar.phaseNameAr}`}
+              className="celestial-moon-photo"
+            />
             <div className="celestial-moon-copy">
-              <span className="celestial-moon-eyebrow">القمر اليوم والساعة الذهبية</span>
               <strong className="celestial-moon-phase">
                 {liveData.lunar.phaseNameAr} · الإضاءة {liveData.lunar.illuminationPct}%
               </strong>
@@ -487,17 +423,12 @@ export function MobileAppHome({
                 القمر في {liveData.lunar.moonSignNameAr} · الساعة الذهبية {goldenHour}
               </span>
             </div>
-            <img
-              src={assetPath("/images/lunar-macro.jpg")}
-              alt={`طور القمر اليوم: ${liveData.lunar.phaseNameAr}`}
-              className="celestial-moon-photo"
-            />
           </button>
         </div>
       </div>
 
       {/* ================================================================
-          STAGE 2: CRISP PEARL-WHITE ROUNDED SHEET (3x2 GRID + CARDS)
+          STAGE 2: CRISP PEARL-WHITE ROUNDED SHEET (IMMEDIATELY VISIBLE!)
           ================================================================ */}
       <div className="celestial-pearl-sheet">
         <div className="container celestial-pearl-stack">

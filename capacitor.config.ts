@@ -20,7 +20,7 @@ const config: CapacitorConfig = {
     scheme: "abrag",
   },
   android: {
-    backgroundColor: "#061224",
+    backgroundColor: "#040F27",
     allowMixedContent: false,
     captureInput: true,
     webContentsDebuggingEnabled: false,
@@ -32,14 +32,15 @@ const config: CapacitorConfig = {
       sound: "default",
     },
     SplashScreen: {
-      launchShowDuration: 1500,
+      launchShowDuration: 500,
       launchAutoHide: true,
-      backgroundColor: "#061224",
+      backgroundColor: "#040F27",
       androidScaleType: "CENTER_CROP",
       showSpinner: false,
     },
     SystemBars: {
       insetsHandling: "css",
+      initialViewportFitValueHint: "cover",
       style: "DARK",
       hidden: false,
     },

@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { ArrowLeft, Calendar, Check, ChevronRight, X } from "lucide-react";
-import { ZODIAC_SIGNS, getSignBySlug, getZodiacImage } from "@/data/zodiac";
+import { ZODIAC_SIGNS, getSignBySlug } from "@/data/zodiac";
 import { getSunSignFromDate } from "@/lib/astronomy";
 import { ARTICLE_IMAGE_LIBRARY } from "@/lib/abrag-config";
 import { assetPath } from "@/lib/asset-path";
@@ -10,6 +10,7 @@ import { isNativeApp, triggerHaptic } from "@/lib/native-bridge";
 import { syncAndroidHomeWidgets } from "@/lib/widget-bridge";
 import { loadUserProfile, saveUserProfile } from "@/lib/user-store";
 import { useFalakTheme } from "./ThemeProvider";
+import { ZodiacIcon } from "./ZodiacIcon";
 
 export const PRIMARY_SIGN_CHOSEN_KEY = "abrag_primary_sign_chosen_v1";
 
@@ -20,7 +21,7 @@ export function openPrimarySignPicker() {
 }
 
 export function ZodiacWelcomePicker() {
-  const { theme, setPinnedSign } = useFalakTheme();
+  const { setPinnedSign } = useFalakTheme();
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState<"welcome" | "picker">("picker");
   const [canDismiss, setCanDismiss] = useState(false);
@@ -31,14 +32,17 @@ export function ZodiacWelcomePicker() {
   useEffect(() => {
     if (typeof window === "undefined") return;
     const profile = loadUserProfile();
-    const initialSign = localStorage.getItem("falak_pinned_sign") || profile.sunSignSlug || "leo";
+    const initialSign =
+      localStorage.getItem("falak_pinned_sign") || profile.sunSignSlug || "leo";
     setSelectedSlug(initialSign);
     if (profile.birthDate) setBirthDate(profile.birthDate);
 
     const isLocalHost =
       window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost";
-    const isLocalWelcomePreview = isLocalHost && window.location.search.includes("welcome_preview=1");
-    const isLocalPickPreview = isLocalHost && window.location.search.includes("pick_sign=1");
+    const isLocalWelcomePreview =
+      isLocalHost && window.location.search.includes("welcome_preview=1");
+    const isLocalPickPreview =
+      isLocalHost && window.location.search.includes("pick_sign=1");
 
     const alreadyChosen = localStorage.getItem(PRIMARY_SIGN_CHOSEN_KEY) === "1";
 
@@ -101,7 +105,7 @@ export function ZodiacWelcomePicker() {
     setOpen(false);
   };
 
-  /* STEP 1: COSMIC ROYAL NIGHT SKY WELCOME SPLASH */
+  /* STEP 1: VIEWPORT-LOCKED FULL-BLEED COSMIC HORIZON WELCOME SPLASH */
   if (step === "welcome") {
     return (
       <div
@@ -110,7 +114,14 @@ export function ZodiacWelcomePicker() {
         aria-modal="true"
         aria-label="أهلاً بك في تطبيق أبراج"
       >
-        <div className="celestial-welcome-stars" aria-hidden="true" />
+        <img
+          src={assetPath("/images/welcome-cosmic-horizon.jpg")}
+          alt=""
+          aria-hidden="true"
+          className="celestial-welcome-bg-art"
+        />
+        <div className="celestial-welcome-scrim" aria-hidden="true" />
+
         <div className="celestial-welcome-inner">
           <div className="celestial-welcome-brand">
             <img
@@ -127,30 +138,8 @@ export function ZodiacWelcomePicker() {
             </p>
           </div>
 
-          <div className="celestial-welcome-wheel-stage" aria-hidden="true">
-            <div className="celestial-welcome-orbit">
-              {ZODIAC_SIGNS.slice(0, 8).map((s, idx) => (
-                <span
-                  key={s.slug}
-                  className="celestial-welcome-node"
-                  style={{ ["--node-idx" as string]: idx }}
-                >
-                  <img
-                    src={assetPath(getZodiacImage(s.slug, "dark"))}
-                    alt=""
-                    className="celestial-welcome-node-img"
-                  />
-                </span>
-              ))}
-              <div className="celestial-welcome-horizon-core">
-                <img
-                  src={assetPath("/images/lunar-macro.jpg")}
-                  alt=""
-                  className="celestial-welcome-moon-img"
-                />
-              </div>
-            </div>
-          </div>
+          {/* Fluid breathing center so the golden astrolabe & horizon scale to ANY phone height */}
+          <div className="celestial-welcome-spacer" aria-hidden="true" />
 
           <div className="celestial-welcome-footer">
             <div className="celestial-welcome-dots" aria-hidden="true">
@@ -176,16 +165,16 @@ export function ZodiacWelcomePicker() {
     );
   }
 
-  /* STEP 2: DUAL-TONE ROYAL SKY HEADER + CRISP PEARL-WHITE 12-SIGN PICKER */
+  /* STEP 2: FULL-SCREEN DUAL-TONE ROYAL SKY + PEARL-WHITE 12-SIGN PICKER */
   return (
     <div
-      className="sign-picker-backdrop"
+      className="sign-picker-backdrop is-fullscreen"
       role="dialog"
       aria-modal="true"
       aria-label="اختر برجك الأساسي"
     >
       <div className="sign-picker-sheet is-celestial">
-        {/* Royal Cosmic Top Banner */}
+        {/* Royal Cosmic Top Header */}
         <div className="sign-picker-cosmic-top">
           <div className="sign-picker-top-nav">
             {!canDismiss ? (
@@ -205,11 +194,6 @@ export function ZodiacWelcomePicker() {
             )}
 
             <div className="sign-picker-brand-center">
-              <img
-                src={assetPath(ARTICLE_IMAGE_LIBRARY.brandEmblemGlass)}
-                alt="أبراج"
-                className="sign-picker-mini-logo"
-              />
               <h2 className="sign-picker-title">اختر برجك الأساسي</h2>
             </div>
 
@@ -265,40 +249,38 @@ export function ZodiacWelcomePicker() {
             )}
           </div>
 
-          {/* 3x4 Crisp Elevated Zodiac Grid */}
-          <div className="sign-picker-grid" role="listbox" aria-label="الأبراج الاثنا عشر">
-            {ZODIAC_SIGNS.map((sign) => {
-              const isSelected = sign.slug === activeSign.slug;
-              return (
-                <button
-                  key={sign.slug}
-                  type="button"
-                  role="option"
-                  aria-selected={isSelected}
-                  className={`sign-picker-tile${isSelected ? " is-selected" : ""}`}
-                  onClick={() => {
-                    void triggerHaptic("light");
-                    setSelectedSlug(sign.slug);
-                  }}
-                >
-                  {isSelected && (
-                    <span className="sign-picker-check" aria-hidden="true">
-                      <Check size={11} strokeWidth={3} />
-                    </span>
-                  )}
-                  <img
-                    src={assetPath(getZodiacImage(sign.slug, theme))}
-                    alt={sign.fullNameAr}
-                    className="sign-picker-tile-img"
-                  />
-                  <strong className="sign-picker-tile-name">{sign.nameAr}</strong>
-                  <span className="sign-picker-tile-dates">{sign.dateRangeAr}</span>
-                </button>
-              );
-            })}
+          {/* Scrollable 3x4 Crisp Vector Zodiac Grid */}
+          <div className="sign-picker-grid-scroll">
+            <div className="sign-picker-grid" role="listbox" aria-label="الأبراج الاثنا عشر">
+              {ZODIAC_SIGNS.map((sign) => {
+                const isSelected = sign.slug === activeSign.slug;
+                return (
+                  <button
+                    key={sign.slug}
+                    type="button"
+                    role="option"
+                    aria-selected={isSelected}
+                    className={`sign-picker-tile${isSelected ? " is-selected" : ""}`}
+                    onClick={() => {
+                      void triggerHaptic("light");
+                      setSelectedSlug(sign.slug);
+                    }}
+                  >
+                    {isSelected && (
+                      <span className="sign-picker-check" aria-hidden="true">
+                        <Check size={11} strokeWidth={3} />
+                      </span>
+                    )}
+                    <ZodiacIcon slug={sign.slug} size={23} variant="badge" />
+                    <strong className="sign-picker-tile-name">{sign.nameAr}</strong>
+                    <span className="sign-picker-tile-dates">{sign.dateRangeAr}</span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
-          {/* Sticky Confirm CTA */}
+          {/* Pinned Bottom Confirm CTA (Always Visible Above Safe Area!) */}
           <div className="sign-picker-footer">
             <button
               type="button"

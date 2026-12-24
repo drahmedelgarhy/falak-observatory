@@ -14,6 +14,7 @@ import {
   HeartHandshake,
   Home,
   Layers,
+  LayoutGrid,
   LogIn,
   LogOut,
   Menu,
@@ -313,6 +314,7 @@ export function SiteHeader({
   const activeThemeObj = THEME_OPTIONS.find((t) => t.id === theme) || THEME_OPTIONS[0];
   const hasOwnIosBar =
     pathname === "/" ||
+    pathname.startsWith("/more") ||
     pathname.startsWith("/sleep") ||
     pathname.startsWith("/wellness") ||
     /^\/horoscope\/[^/]+/.test(pathname) ||
@@ -355,6 +357,14 @@ export function SiteHeader({
           </button>
           <span className="ios-sign-topbar-title">{nativePageTitle}</span>
           <div style={{ display: "flex", alignItems: "center", gap: "0.35rem" }}>
+            <Link
+              href="/profile"
+              className="celestial-profile-pill-btn is-compact"
+              aria-label="ملفي الشخصي"
+            >
+              <User size={13} />
+              <span>ملفي</span>
+            </Link>
             <button
               type="button"
               className="ios-reader-icon-btn"
@@ -941,18 +951,32 @@ export function SiteHeader({
           <Link
             href="/sleep"
             onClick={() => void triggerHaptic("light")}
-            className={`mobile-tab-item${pathname.startsWith("/sleep") || pathname.startsWith("/wellness") ? " active" : ""}`}
+            className={`mobile-tab-item${pathname.startsWith("/sleep") ? " active" : ""}`}
           >
             <Moon size={19} strokeWidth={1.85} />
             <span>النوم</span>
           </Link>
           <Link
-            href="/profile"
+            href="/more"
             onClick={() => void triggerHaptic("light")}
-            className={`mobile-tab-item${pathname.startsWith("/profile") ? " active" : ""}`}
+            className={`mobile-tab-item${
+              pathname.startsWith("/more") ||
+              pathname.startsWith("/wellness") ||
+              pathname.startsWith("/dreams") ||
+              pathname.startsWith("/coffee-reading") ||
+              pathname.startsWith("/face-reading") ||
+              pathname.startsWith("/palm-reading") ||
+              pathname.startsWith("/astrologers") ||
+              pathname.startsWith("/articles") ||
+              pathname.startsWith("/tools") ||
+              pathname.startsWith("/community") ||
+              pathname.startsWith("/birthdays")
+                ? " active"
+                : ""
+            }`}
           >
-            <User size={19} strokeWidth={1.85} />
-            <span>ملفي</span>
+            <LayoutGrid size={19} strokeWidth={1.85} />
+            <span>المزيد</span>
           </Link>
         </div>
       </nav>

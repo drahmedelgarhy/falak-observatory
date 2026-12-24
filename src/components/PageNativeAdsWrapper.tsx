@@ -18,6 +18,7 @@ export function PageNativeAdsWrapper({ children }: { children: React.ReactNode }
 
   // Pages with their own sticky top bar render Native Ad #1 right below that bar
   const hasInternalTopAd =
+    pathname.startsWith("/more") ||
     pathname.startsWith("/sleep") ||
     pathname.startsWith("/wellness") ||
     /^\/horoscope\/[^/]+/.test(pathname) ||

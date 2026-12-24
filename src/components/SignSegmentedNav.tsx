@@ -44,19 +44,24 @@ export function SignSegmentedNav({
   const handleSelect = (id: SignSegmentId) => {
     void triggerHaptic("light");
     setActive(id);
-    if (id !== "all") {
-      const targetMap: Record<Exclude<SignSegmentId, "all">, string> = {
-        daily: "daily-horoscope",
-        traits: "identity-facts",
-        love: "love-relationships",
-        compatibility: "compatibility",
-        faqs: "faqs",
-      };
-      const el = document.getElementById(targetMap[id]);
-      if (el) {
-        setTimeout(() => {
-          el.scrollIntoView({ behavior: "smooth", block: "start" });
-        }, 40);
+    if (typeof window !== "undefined") {
+      if (window.innerWidth <= 1024) {
+        // On mobile/native app, tab filtering brings the chosen section right under the segmented bar
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else if (id !== "all") {
+        const targetMap: Record<Exclude<SignSegmentId, "all">, string> = {
+          daily: "daily-horoscope",
+          traits: "identity-facts",
+          love: "love-relationships",
+          compatibility: "compatibility",
+          faqs: "faqs",
+        };
+        const el = document.getElementById(targetMap[id]);
+        if (el) {
+          setTimeout(() => {
+            el.scrollIntoView({ behavior: "smooth", block: "start" });
+          }, 40);
+        }
       }
     }
   };
