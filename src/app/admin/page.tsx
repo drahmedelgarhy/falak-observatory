@@ -4,6 +4,7 @@ import { getGeneratedArticles, getPlatformStats } from "@/lib/db";
 import { buildSeoGeoAeoAuditSnapshot } from "@/lib/seo-geo-aeo";
 import { AdminFactoryConsole } from "@/components/AdminFactoryConsole";
 import { AdminSeoGeoAeoPanel } from "@/components/AdminSeoGeoAeoPanel";
+import { AdminMobileControlPanel } from "@/components/AdminMobileControlPanel";
 import { AdminGuard } from "@/components/AdminGuard";
 
 export const metadata: Metadata = {
@@ -41,6 +42,8 @@ export default function AdminPage() {
             </p>
           </div>
         </div>
+
+        <AdminMobileControlPanel />
 
         <AdminSeoGeoAeoPanel audit={seoAudit} />
 

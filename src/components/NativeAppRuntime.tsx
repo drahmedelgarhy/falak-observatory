@@ -16,6 +16,7 @@ import { ZodiacWelcomePicker } from "./ZodiacWelcomePicker";
 import { CoinGateModal } from "./CoinGateModal";
 import { PwaInstallPrompt } from "./PwaInstallPrompt";
 import { GoogleAnalyticsTracker } from "./GoogleAnalyticsTracker";
+import { ForceUpdateAndNotificationsController } from "./ForceUpdateModal";
 
 export function NativeAppRuntime() {
   const pathname = usePathname() || "/";
@@ -70,6 +71,7 @@ export function NativeAppRuntime() {
       <CoinGateModal />
       <PwaInstallPrompt />
       <GoogleAnalyticsTracker />
+      <ForceUpdateAndNotificationsController />
     </>
   );
 }

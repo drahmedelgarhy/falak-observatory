@@ -10104,6 +10104,129 @@ html[data-native-app="true"] .ios-sign-topbar {
   }
 }
 
+/* ==========================================================================
+   FORCE UPDATE OVERLAY (Non-dismissible gate controlled live from /admin)
+   ========================================================================== */
+.force-update-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: max(20px, var(--safe-area-inset-top, env(safe-area-inset-top, 20px))) 18px
+    max(20px, var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 20px)));
+  background: radial-gradient(circle at 50% 25%, rgba(16, 48, 122, 0.94), rgba(4, 13, 36, 0.98));
+  backdrop-filter: blur(18px);
+}
+
+.force-update-card {
+  width: 100%;
+  max-width: 400px;
+  border-radius: 26px;
+  padding: 26px 22px 24px;
+  background: #ffffff;
+  color: #0a1d42;
+  box-shadow: 0 32px 84px rgba(2, 6, 20, 0.72), 0 0 0 1px rgba(244, 220, 160, 0.45);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+}
+
+[data-theme="dark"] .force-update-card,
+[data-theme="obsidian"] .force-update-card {
+  background: linear-gradient(160deg, #0b1e49 0%, #071433 100%);
+  color: #f8fbff;
+  border: 1px solid rgba(240, 211, 148, 0.35);
+}
+
+.force-update-icon-ring {
+  width: 82px;
+  height: 82px;
+  border-radius: 24px;
+  padding: 6px;
+  background: linear-gradient(145deg, #f4dca0, #154cc1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 14px 32px rgba(15, 45, 118, 0.32);
+}
+
+.force-update-app-icon {
+  width: 100%;
+  height: 100%;
+  border-radius: 18px;
+  object-fit: cover;
+  display: block;
+}
+
+.force-update-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(20, 86, 210, 0.12);
+  color: #1456d2;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+[data-theme="dark"] .force-update-badge,
+[data-theme="obsidian"] .force-update-badge {
+  background: rgba(240, 211, 148, 0.16);
+  color: #f4dca0;
+}
+
+.force-update-title {
+  margin: 0;
+  font-size: 1.28rem;
+  font-weight: 900;
+  line-height: 1.3;
+}
+
+.force-update-copy {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.65;
+  color: #465d85;
+}
+
+[data-theme="dark"] .force-update-copy,
+[data-theme="obsidian"] .force-update-copy {
+  color: #c8daf5;
+}
+
+.force-update-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #647aa2;
+}
+
+.force-update-cta {
+  width: 100%;
+  margin-top: 6px;
+  padding: 14px 18px;
+  border: none;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #0d3a9e 0%, #1d63e6 100%);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.96rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  box-shadow: 0 12px 28px rgba(20, 86, 210, 0.36);
+}
+
 
 
 

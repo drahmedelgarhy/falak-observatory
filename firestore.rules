@@ -78,6 +78,23 @@ rules_version = '2';
 //   - updatedAt: string (required, ISO date string)
 //   - transactionId: string (optional, max 200 chars)
 //
+// Collection: app_config/{configId}  [PUBLIC READ - Owner Admin Write ONLY]
+//   - notificationsEnabled: bool (required)
+//   - intervalMinutes: int (required, 5..1440)
+//   - quietHoursEnabled: bool (required)
+//   - quietStartHour: int (required, 0..23)
+//   - quietEndHour: int (required, 0..23)
+//   - templates: list (required, 1..50 items)
+//   - forceUpdateEnabled: bool (required)
+//   - minRequiredVersionCode: int (required, 1..999999)
+//   - latestVersionCode: int (required, 1..999999)
+//   - latestVersionName: string (required, 1..30 chars)
+//   - updateTitleAr: string (required, 1..140 chars)
+//   - updateMessageAr: string (required, 1..600 chars)
+//   - updateUrl: string (required, 10..300 chars, starts with https://)
+//   - updatedAt: string (required, ISO date string)
+//   - updatedBy: string (optional, valid email)
+//
 // ===============================================================
 
 service cloud.firestore {
@@ -293,6 +310,38 @@ service cloud.firestore {
         && (!('transactionId' in data) || (data.transactionId is string && data.transactionId.size() <= 200));
     }
 
+    function isValidMobileControlConfig(data) {
+      return hasOnlyAllowedFields([
+          'notificationsEnabled', 'intervalMinutes', 'quietHoursEnabled',
+          'quietStartHour', 'quietEndHour', 'templates',
+          'forceUpdateEnabled', 'minRequiredVersionCode', 'latestVersionCode',
+          'latestVersionName', 'updateTitleAr', 'updateMessageAr', 'updateUrl',
+          'updatedAt', 'updatedBy'
+        ])
+        && hasRequiredFields([
+          'notificationsEnabled', 'intervalMinutes', 'quietHoursEnabled',
+          'quietStartHour', 'quietEndHour', 'templates',
+          'forceUpdateEnabled', 'minRequiredVersionCode', 'latestVersionCode',
+          'latestVersionName', 'updateTitleAr', 'updateMessageAr', 'updateUrl',
+          'updatedAt'
+        ])
+        && data.notificationsEnabled is bool
+        && data.intervalMinutes is int && data.intervalMinutes >= 5 && data.intervalMinutes <= 1440
+        && data.quietHoursEnabled is bool
+        && data.quietStartHour is int && data.quietStartHour >= 0 && data.quietStartHour <= 23
+        && data.quietEndHour is int && data.quietEndHour >= 0 && data.quietEndHour <= 23
+        && data.templates is list && data.templates.size() >= 1 && data.templates.size() <= 50
+        && data.forceUpdateEnabled is bool
+        && data.minRequiredVersionCode is int && data.minRequiredVersionCode >= 1 && data.minRequiredVersionCode <= 999999
+        && data.latestVersionCode is int && data.latestVersionCode >= 1 && data.latestVersionCode <= 999999
+        && data.latestVersionName is string && data.latestVersionName.size() >= 1 && data.latestVersionName.size() <= 30
+        && data.updateTitleAr is string && data.updateTitleAr.size() >= 1 && data.updateTitleAr.size() <= 140
+        && data.updateMessageAr is string && data.updateMessageAr.size() >= 1 && data.updateMessageAr.size() <= 600
+        && data.updateUrl is string && data.updateUrl.size() >= 10 && data.updateUrl.size() <= 300 && data.updateUrl.matches('^https://.*')
+        && isValidIsoDate(data.updatedAt)
+        && (!('updatedBy' in data) || isValidEmail(data.updatedBy));
+    }
+
     // ---------------------------------------------------------------
     // Private User Accounts (Contains PII email — Owner or Admin ONLY)
     // ---------------------------------------------------------------
@@ -384,6 +433,16 @@ service cloud.firestore {
       allow update: if (isOwner(uid) || isOwnerAdmin())
         && isValidSubscription(uid, request.resource.data)
         && areImmutableFieldsUnchanged(['uid', 'startedAt']);
+      allow delete: if isOwnerAdmin();
+    }
+
+    // ---------------------------------------------------------------
+    // App Remote Config (Public Read, Owner Admin Write ONLY)
+    // ---------------------------------------------------------------
+    match /app_config/{configId} {
+      allow read: if true;
+      allow create, update: if isOwnerAdmin()
+        && isValidMobileControlConfig(request.resource.data);
       allow delete: if isOwnerAdmin();
     }
   }

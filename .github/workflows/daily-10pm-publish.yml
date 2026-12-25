@@ -50,6 +50,17 @@ jobs:
           channelId: live
           projectId: abrag-70837
 
+      - name: Sync Firestore security rules (abrag-70837)
+        continue-on-error: true
+        env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_ABRAG_70837 }}
+        run: |
+          if [ -n "$FIREBASE_SA" ]; then
+            printf '%s' "$FIREBASE_SA" > /tmp/fb-sa.json
+            GOOGLE_APPLICATION_CREDENTIALS=/tmp/fb-sa.json npx -y firebase-tools@latest deploy --only firestore:rules --project abrag-70837 --non-interactive
+            rm -f /tmp/fb-sa.json
+          fi
+
       - name: Notify IndexNow (Bing, ChatGPT Search, Copilot)
         continue-on-error: true
         run: |

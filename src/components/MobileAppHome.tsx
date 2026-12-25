@@ -49,6 +49,11 @@ import { openPrimarySignPicker } from "./ZodiacWelcomePicker";
 import { openCoinWalletModal } from "./CoinGateModal";
 import { getCoinBalance, isUnlimitedVipUser } from "@/lib/coins-store";
 import { trackGaEvent } from "@/lib/analytics";
+import {
+  fetchMobileControlConfig,
+  setPeriodicNotificationsMutedByUser,
+  syncPeriodicNotifications,
+} from "@/lib/mobile-control";
 import { ZodiacIcon } from "./ZodiacIcon";
 
 interface MobileAppHomeProps {
@@ -186,9 +191,16 @@ export function MobileAppHome({
 
   const handleEnableBell = async () => {
     void triggerHaptic("light");
+    setPeriodicNotificationsMutedByUser(false);
     const res = await subscribeDailyHoroscopePush(activeSign.slug, 22);
-    setPushNotice(res.messageAr);
-    setTimeout(() => setPushNotice(null), 3500);
+    const cfg = await fetchMobileControlConfig();
+    const syncRes = await syncPeriodicNotifications(cfg, true);
+    setPushNotice(
+      syncRes.scheduled > 0
+        ? `تم تفعيل تنبيهات أبراج الدورية (كل ${cfg.intervalMinutes} دقيقة) وتنبيه برجك اليومي بنجاح.`
+        : res.messageAr
+    );
+    setTimeout(() => setPushNotice(null), 3800);
   };
 
   const handleSelectMood = (moodId: string) => {
