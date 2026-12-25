@@ -34,6 +34,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: pageUrl("/dreams"), lastModified: now, changeFrequency: "daily", priority: 0.94 },
     { url: pageUrl("/sleep"), lastModified: now, changeFrequency: "weekly", priority: 0.92 },
     { url: pageUrl("/wellness"), lastModified: now, changeFrequency: "weekly", priority: 0.9 },
+    { url: pageUrl("/birth-chart"), lastModified: now, changeFrequency: "weekly", priority: 0.94 },
+    { url: pageUrl("/more"), lastModified: now, changeFrequency: "weekly", priority: 0.9 },
     { url: pageUrl("/tools"), lastModified: now, changeFrequency: "weekly", priority: 0.9 },
     { url: pageUrl("/articles"), lastModified: now, changeFrequency: "daily", priority: 0.94 },
     { url: pageUrl("/about"), lastModified: now, changeFrequency: "monthly", priority: 0.8 },

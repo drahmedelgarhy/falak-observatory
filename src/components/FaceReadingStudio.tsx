@@ -20,7 +20,8 @@ import { analyzeFaceHybrid, type HybridFaceResult } from "@/lib/hybrid-vision";
 import { getVisionQuotaStatus, recordVisionAnalysisUsage } from "@/lib/vision-quota";
 import { useAbragAuth } from "./AuthProvider";
 import { triggerHaptic } from "@/lib/native-bridge";
-import { showNativeRewardedInterstitialAd } from "@/lib/admob-service";
+import { requestCoinOrAdUnlock } from "./CoinGateModal";
+import { NativeAdSlot } from "./NativeAdSlot";
 import { addJournalEntry } from "@/lib/user-store";
 
 export function FaceReadingStudio() {
@@ -57,10 +58,12 @@ export function FaceReadingStudio() {
       return;
     }
 
+    const ok = await requestCoinOrAdUnlock("تحليل ملامح الوجه البصري", "face");
+    if (!ok) return;
+
     setLoading(true);
     setVisionResult(null);
     try {
-      await showNativeRewardedInterstitialAd("face");
       const analysis = await analyzeFaceHybrid(dataUrl);
       setVisionResult(analysis);
       if (analysis.valid) {
@@ -291,6 +294,9 @@ export function FaceReadingStudio() {
                 </div>
               </div>
             </div>
+
+            {/* Native Ad #2 (Middle of Face Reading Studio) */}
+            <NativeAdSlot slotKey="page-mid" size="small" />
 
             {loading && (
               <div

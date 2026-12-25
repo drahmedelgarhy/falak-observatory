@@ -11,6 +11,7 @@ import {
 } from "@/data/sleep-sounds";
 import { assetPath } from "@/lib/asset-path";
 import { triggerHaptic } from "@/lib/native-bridge";
+import { NativeAdSlot } from "./NativeAdSlot";
 
 const TIMER_OPTIONS = [0, 15, 30, 45, 60] as const;
 
@@ -295,6 +296,9 @@ export function SleepMixerClient() {
           ))}
         </div>
       </div>
+
+      {/* Native Ad #2 (Middle of Sleep Sounds Studio) */}
+      <NativeAdSlot slotKey="page-mid" size="small" />
 
       {/* 20 Sleep Sound Cards Grid */}
       <div className="sleep-tracks-grid">

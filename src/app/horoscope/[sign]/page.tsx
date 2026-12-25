@@ -41,6 +41,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { SignDailyPortalClient } from "@/components/SignDailyPortalClient";
 import { SignHeroDailyActions } from "@/components/SignHeroDailyActions";
 import { SignSegmentedNav } from "@/components/SignSegmentedNav";
+import { NativeAdSlot } from "@/components/NativeAdSlot";
 import { ZodiacIcon } from "@/components/ZodiacIcon";
 import {
   buildBreadcrumbNode,
@@ -766,6 +767,11 @@ export default async function SignPortalPage({ params }: PageProps) {
           ))}
         </div>
       </section>
+
+      {/* Native Ad #2 (Middle of Sign Encyclopedia Page) */}
+      <div className="native-ad-page-band">
+        <NativeAdSlot slotKey="page-mid" size="small" />
+      </div>
 
       {/* 11. ALL 12 COMPATIBILITY LINKS WITH 3D GLASS MEDALLIONS */}
       <section id="compatibility" className="encyclopedia-section">

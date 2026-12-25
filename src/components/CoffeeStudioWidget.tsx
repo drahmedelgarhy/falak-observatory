@@ -19,7 +19,8 @@ import { analyzeCoffeeCupHybrid, type HybridCoffeeResult } from "@/lib/hybrid-vi
 import { getVisionQuotaStatus, recordVisionAnalysisUsage } from "@/lib/vision-quota";
 import { useAbragAuth } from "./AuthProvider";
 import { triggerHaptic } from "@/lib/native-bridge";
-import { showNativeRewardedInterstitialAd } from "@/lib/admob-service";
+import { requestCoinOrAdUnlock } from "./CoinGateModal";
+import { NativeAdSlot } from "./NativeAdSlot";
 import { addJournalEntry } from "@/lib/user-store";
 
 export function CoffeeStudioWidget() {
@@ -80,7 +81,8 @@ export function CoffeeStudioWidget() {
     setQuotaBlocked(false);
 
     if (mode === "symbols") {
-      await showNativeRewardedInterstitialAd("coffee");
+      const ok = await requestCoinOrAdUnlock("قراءة رموز الفنجان", "coffee");
+      if (!ok) return;
       setResult(runManualSymbolsReading());
       triggerHaptic("light");
       return;
@@ -94,10 +96,12 @@ export function CoffeeStudioWidget() {
       return;
     }
 
+    const ok = await requestCoinOrAdUnlock("قراءة فنجان القهوة البصرية", "coffee");
+    if (!ok) return;
+
     setLoading(true);
     setResult(null);
     try {
-      await showNativeRewardedInterstitialAd("coffee");
       const analysis = await analyzeCoffeeCupHybrid(imageBase64);
       setResult(analysis);
       if (analysis.valid) {
@@ -293,6 +297,9 @@ export function CoffeeStudioWidget() {
             </button>
           </div>
         )}
+
+        {/* Native Ad #2 (Middle of Coffee Reading Studio) */}
+        <NativeAdSlot slotKey="page-mid" size="small" />
 
         {/* Quota / Store Subscription Upgrade Notice (Ready for Google Play / App Store Billing) */}
         {quotaBlocked && (

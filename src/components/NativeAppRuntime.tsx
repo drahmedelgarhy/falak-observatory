@@ -13,6 +13,7 @@ import { syncAndroidHomeWidgets } from "@/lib/widget-bridge";
 import { recordDailyVisit } from "@/lib/user-store";
 import { OnboardingModal } from "./OnboardingModal";
 import { ZodiacWelcomePicker } from "./ZodiacWelcomePicker";
+import { CoinGateModal } from "./CoinGateModal";
 import { PwaInstallPrompt } from "./PwaInstallPrompt";
 import { GoogleAnalyticsTracker } from "./GoogleAnalyticsTracker";
 
@@ -66,6 +67,7 @@ export function NativeAppRuntime() {
       )}
       <OnboardingModal />
       <ZodiacWelcomePicker />
+      <CoinGateModal />
       <PwaInstallPrompt />
       <GoogleAnalyticsTracker />
     </>

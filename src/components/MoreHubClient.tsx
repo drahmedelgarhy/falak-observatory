@@ -34,6 +34,9 @@ import { triggerHaptic } from "@/lib/native-bridge";
 import { loadUserProfile } from "@/lib/user-store";
 import { useFalakTheme } from "./ThemeProvider";
 import { ZodiacIcon } from "./ZodiacIcon";
+import { NativeAdSlot } from "./NativeAdSlot";
+import { openCoinWalletModal, requestCoinOrAdUnlock } from "./CoinGateModal";
+import { isUnlimitedVipUser } from "@/lib/coins-store";
 
 type TestTab = "mbti" | "element" | "love";
 
@@ -240,6 +243,19 @@ export function MoreHubClient() {
   const [mbtiAns, setMbtiAns] = useState<Record<number, "a" | "b">>({});
   const [elAns, setElAns] = useState<Record<number, ElementKey>>({});
   const [loveAns, setLoveAns] = useState<Record<number, LoveKey>>({});
+  const [unlockedTests, setUnlockedTests] = useState<Record<TestTab, boolean>>({
+    mbti: false,
+    element: false,
+    love: false,
+  });
+
+  const handleUnlockTestResult = async (tab: TestTab, labelAr: string) => {
+    void triggerHaptic("medium");
+    const ok = await requestCoinOrAdUnlock(labelAr, "personality");
+    if (ok) {
+      setUnlockedTests((prev) => ({ ...prev, [tab]: true }));
+    }
+  };
 
   useEffect(() => {
     const p = loadUserProfile();
@@ -496,7 +512,16 @@ export function MoreHubClient() {
             <span>مواليد يومك</span>
           </Link>
         </div>
+
+        <Link href="/birth-chart" className="btn-primary" style={{ width: "100%", justifyContent: "center" }}>
+          <Compass size={16} />
+          <span>افتح الخريطة الفلكية الكاملة 360° والبيوت الـ 12</span>
+          <ArrowLeft size={15} />
+        </Link>
       </section>
+
+      {/* Native Ad #2 (Middle of More Hub) */}
+      <NativeAdSlot slotKey="page-mid" size="small" />
 
       {/* 3. REAL INTERACTIVE PERSONALITY TESTS (MBTI · DOMINANT ELEMENT · LOVE LANGUAGE) */}
       <section
@@ -563,23 +588,42 @@ export function MoreHubClient() {
         {testTab === "mbti" && (
           <div className="more-test-body">
             {mbtiResult ? (
-              <div className="more-test-result-box">
-                <span className="more-test-badge">نتيجة اختبار MBTI الحقيقية</span>
-                <div className="more-test-code" dir="ltr">
-                  {mbtiResult.code}
+              unlockedTests.mbti || isUnlimitedVipUser() ? (
+                <div className="more-test-result-box">
+                  <span className="more-test-badge">نتيجة اختبار MBTI الحقيقية</span>
+                  <div className="more-test-code" dir="ltr">
+                    {mbtiResult.code}
+                  </div>
+                  <strong className="more-test-res-title">{mbtiResult.title}</strong>
+                  <p className="more-test-res-copy">{mbtiResult.summary}</p>
+                  <p className="more-test-res-tip">نصيحة عملية: {mbtiResult.tip}</p>
+                  <button
+                    type="button"
+                    className="btn-outline btn-sm"
+                    onClick={() => {
+                      setMbtiAns({});
+                      setUnlockedTests((p) => ({ ...p, mbti: false }));
+                    }}
+                  >
+                    <RotateCcw size={14} />
+                    <span>إعادة الاختبار</span>
+                  </button>
                 </div>
-                <strong className="more-test-res-title">{mbtiResult.title}</strong>
-                <p className="more-test-res-copy">{mbtiResult.summary}</p>
-                <p className="more-test-res-tip">نصيحة عملية: {mbtiResult.tip}</p>
-                <button
-                  type="button"
-                  className="btn-outline btn-sm"
-                  onClick={() => setMbtiAns({})}
-                >
-                  <RotateCcw size={14} />
-                  <span>إعادة الاختبار</span>
-                </button>
-              </div>
+              ) : (
+                <div className="natal-unlock-box">
+                  <p>اكتملت إجاباتك الثمانية بنجاح! افتح نتيجتك الدقيقة في اختبار أنماط MBTI الـ 16 الآن.</p>
+                  <button
+                    type="button"
+                    id="more-unlock-mbti-btn"
+                    className="btn-primary"
+                    style={{ width: "100%", justifyContent: "center" }}
+                    onClick={() => void handleUnlockTestResult("mbti", "نتيجة اختبار MBTI لتحليل الشخصية")}
+                  >
+                    <span>افتح نتيجتي الكاملة في اختبار MBTI</span>
+                    <ArrowLeft size={15} />
+                  </button>
+                </div>
+              )
             ) : (
               <div className="more-q-list">
                 <div className="more-q-progress">
@@ -623,40 +667,58 @@ export function MoreHubClient() {
         {testTab === "element" && (
           <div className="more-test-body">
             {elementResult ? (
-              <div className="more-test-result-box">
-                <span className="more-test-badge">تحليل العنصر الطاغي على شخصيتك</span>
-                <strong
-                  className="more-test-res-title"
-                  style={{ color: elementResult.meta.color, fontSize: "1.2rem" }}
-                >
-                  {elementResult.meta.label}
-                </strong>
-                <p className="more-test-res-copy">{elementResult.meta.desc}</p>
-                <div className="more-element-bars">
-                  {elementResult.pcts.map((row) => (
-                    <div key={row.key} className="more-el-bar-row">
-                      <div className="more-el-bar-head">
-                        <span>{row.label}</span>
-                        <strong>{row.pct}%</strong>
+              unlockedTests.element || isUnlimitedVipUser() ? (
+                <div className="more-test-result-box">
+                  <span className="more-test-badge">تحليل العنصر الطاغي على شخصيتك</span>
+                  <strong
+                    className="more-test-res-title"
+                    style={{ color: elementResult.meta.color, fontSize: "1.2rem" }}
+                  >
+                    {elementResult.meta.label}
+                  </strong>
+                  <p className="more-test-res-copy">{elementResult.meta.desc}</p>
+                  <div className="more-element-bars">
+                    {elementResult.pcts.map((row) => (
+                      <div key={row.key} className="more-el-bar-row">
+                        <div className="more-el-bar-head">
+                          <span>{row.label}</span>
+                          <strong>{row.pct}%</strong>
+                        </div>
+                        <div className="ios-compat-bar-track">
+                          <div
+                            className="ios-compat-bar-fill"
+                            style={{ width: `${row.pct}%`, background: row.color }}
+                          />
+                        </div>
                       </div>
-                      <div className="ios-compat-bar-track">
-                        <div
-                          className="ios-compat-bar-fill"
-                          style={{ width: `${row.pct}%`, background: row.color }}
-                        />
-                      </div>
-                    </div>
-                  ))}
+                    ))}
+                  </div>
+                  <button
+                    type="button"
+                    className="btn-outline btn-sm"
+                    onClick={() => {
+                      setElAns({});
+                      setUnlockedTests((p) => ({ ...p, element: false }));
+                    }}
+                  >
+                    <RotateCcw size={14} />
+                    <span>إعادة الاختبار</span>
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  className="btn-outline btn-sm"
-                  onClick={() => setElAns({})}
-                >
-                  <RotateCcw size={14} />
-                  <span>إعادة الاختبار</span>
-                </button>
-              </div>
+              ) : (
+                <div className="natal-unlock-box">
+                  <p>اكتملت إجاباتك بنجاح! افتح نسب العناصر الأربعة والعنصر الطاغي على شخصيتك الآن.</p>
+                  <button
+                    type="button"
+                    className="btn-primary"
+                    style={{ width: "100%", justifyContent: "center" }}
+                    onClick={() => void handleUnlockTestResult("element", "نتيجة اختبار العنصر الطاغي")}
+                  >
+                    <span>افتح نتيجة العنصر الطاغي لشخصيتي</span>
+                    <ArrowLeft size={15} />
+                  </button>
+                </div>
+              )
             ) : (
               <div className="more-q-list">
                 <div className="more-q-progress">
@@ -693,20 +755,38 @@ export function MoreHubClient() {
         {testTab === "love" && (
           <div className="more-test-body">
             {loveResult ? (
-              <div className="more-test-result-box">
-                <span className="more-test-badge">نتيجة لغة الحب والتواصل العاطفي</span>
-                <strong className="more-test-res-title">{loveResult.title}</strong>
-                <p className="more-test-res-copy">{loveResult.summary}</p>
-                <p className="more-test-res-tip">نصيحة للعلاقات: {loveResult.advice}</p>
-                <button
-                  type="button"
-                  className="btn-outline btn-sm"
-                  onClick={() => setLoveAns({})}
-                >
-                  <RotateCcw size={14} />
-                  <span>إعادة الاختبار</span>
-                </button>
-              </div>
+              unlockedTests.love || isUnlimitedVipUser() ? (
+                <div className="more-test-result-box">
+                  <span className="more-test-badge">نتيجة لغة الحب والتواصل العاطفي</span>
+                  <strong className="more-test-res-title">{loveResult.title}</strong>
+                  <p className="more-test-res-copy">{loveResult.summary}</p>
+                  <p className="more-test-res-tip">نصيحة للعلاقات: {loveResult.advice}</p>
+                  <button
+                    type="button"
+                    className="btn-outline btn-sm"
+                    onClick={() => {
+                      setLoveAns({});
+                      setUnlockedTests((p) => ({ ...p, love: false }));
+                    }}
+                  >
+                    <RotateCcw size={14} />
+                    <span>إعادة الاختبار</span>
+                  </button>
+                </div>
+              ) : (
+                <div className="natal-unlock-box">
+                  <p>اكتملت إجاباتك بنجاح! افتح تحليل لغتك العاطفية الأساسية الآن.</p>
+                  <button
+                    type="button"
+                    className="btn-primary"
+                    style={{ width: "100%", justifyContent: "center" }}
+                    onClick={() => void handleUnlockTestResult("love", "نتيجة اختبار لغة الحب والعاطفة")}
+                  >
+                    <span>افتح نتيجتي في اختبار لغة الحب</span>
+                    <ArrowLeft size={15} />
+                  </button>
+                </div>
+              )
             ) : (
               <div className="more-q-list">
                 <div className="more-q-progress">
@@ -756,6 +836,7 @@ export function MoreHubClient() {
 
         <div className="more-directory-list">
           {[
+            { href: "/birth-chart", icon: Compass, tone: "is-blue", title: "الخريطة الفلكية الكاملة (360°)", sub: "دائرة الأبراج والبيوت الـ 12 والكواكب والزوايا" },
             { href: "/compatibility", icon: HeartHandshake, tone: "is-rose", title: "توافق الأبراج (144 ثنائياً)", sub: "الحب، الزواج، الصداقة، والعمل" },
             { href: "/coffee-reading", icon: Coffee, tone: "is-amber", title: "استوديو قراءة الفنجان", sub: "تحليل بصري فوري للرموز التراثية" },
             { href: "/face-reading", icon: Smile, tone: "is-blue", title: "استوديو تحليل ملامح الوجه", sub: "فراسة ثقافية ونصائح الكاريزما" },
@@ -787,7 +868,14 @@ export function MoreHubClient() {
         </div>
       </section>
 
-      <div style={{ textAlign: "center", paddingTop: "0.25rem" }}>
+      <div style={{ display: "flex", justifyContent: "center", gap: "0.6rem", flexWrap: "wrap", paddingTop: "0.25rem" }}>
+        <button
+          type="button"
+          className="btn-outline btn-sm"
+          onClick={() => openCoinWalletModal()}
+        >
+          <span>محفظة العملات (+15 عملة مجاناً)</span>
+        </button>
         <Link href="/daily-horoscopes" className="btn-primary btn-sm">
           <span>تصفح حظك اليوم لكل الأبراج الـ 12</span>
           <ArrowLeft size={15} />

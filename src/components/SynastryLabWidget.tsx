@@ -6,7 +6,8 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft, HeartHandshake } from "lucide-react";
 import { ZODIAC_SIGNS } from "@/data/zodiac";
 import { getCompatibilityReport } from "@/data/compatibility";
-import { showNativeRewardedInterstitialAd } from "@/lib/admob-service";
+import { requestCoinOrAdUnlock } from "./CoinGateModal";
+import { NativeAdSlot } from "./NativeAdSlot";
 import { triggerHaptic } from "@/lib/native-bridge";
 
 export function SynastryLabWidget({
@@ -26,10 +27,15 @@ export function SynastryLabWidget({
     setOpeningReport(true);
     void triggerHaptic("medium");
     try {
-      await showNativeRewardedInterstitialAd("compatibility");
+      const unlocked = await requestCoinOrAdUnlock(
+        `تقرير توافق ${report.signA.nameAr} و${report.signB.nameAr}`,
+        "compatibility"
+      );
+      if (unlocked) {
+        router.push(`/compatibility/${report.pairSlug}`);
+      }
     } finally {
       setOpeningReport(false);
-      router.push(`/compatibility/${report.pairSlug}`);
     }
   };
 
@@ -138,6 +144,11 @@ export function SynastryLabWidget({
             {report.harmonyTitleAr}
           </div>
         </div>
+      </div>
+
+      {/* Middle Native Ad between Synastry wheel & full report breakdown */}
+      <div style={{ gridColumn: "1 / -1", paddingInline: "0.75rem" }}>
+        <NativeAdSlot slotKey="page-mid" size="small" />
       </div>
 
       {/* Left: Multi-Axis Metrics & Deep Editorial Dossier Link */}

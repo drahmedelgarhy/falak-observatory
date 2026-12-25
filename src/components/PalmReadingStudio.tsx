@@ -19,7 +19,8 @@ import { analyzePalmHybrid, type HybridPalmResult } from "@/lib/hybrid-vision";
 import { getVisionQuotaStatus, recordVisionAnalysisUsage } from "@/lib/vision-quota";
 import { useAbragAuth } from "./AuthProvider";
 import { triggerHaptic } from "@/lib/native-bridge";
-import { showNativeRewardedInterstitialAd } from "@/lib/admob-service";
+import { requestCoinOrAdUnlock } from "./CoinGateModal";
+import { NativeAdSlot } from "./NativeAdSlot";
 import { addJournalEntry } from "@/lib/user-store";
 
 export function PalmReadingStudio() {
@@ -59,10 +60,12 @@ export function PalmReadingStudio() {
       return;
     }
 
+    const ok = await requestCoinOrAdUnlock("قراءة كف اليد البصرية", "palm");
+    if (!ok) return;
+
     setLoading(true);
     setVisionResult(null);
     try {
-      await showNativeRewardedInterstitialAd("palm");
       const analysis = await analyzePalmHybrid(dataUrl);
       setVisionResult(analysis);
       if (analysis.valid) {
@@ -272,6 +275,9 @@ export function PalmReadingStudio() {
               </div>
             </div>
           </div>
+
+          {/* Native Ad #2 (Middle of Palm Reading Studio) */}
+          <NativeAdSlot slotKey="page-mid" size="small" />
 
           {loading && (
             <div

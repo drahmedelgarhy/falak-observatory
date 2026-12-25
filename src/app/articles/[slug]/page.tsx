@@ -1,3 +1,4 @@
+import React from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -14,6 +15,7 @@ import {
 } from "@/lib/free-article-engine";
 import { JsonLd } from "@/components/JsonLd";
 import { ProArticleReaderBar } from "@/components/ProArticleReaderBar";
+import { NativeAdSlot } from "@/components/NativeAdSlot";
 import { buildBreadcrumbNode, buildFaqNode, buildWebPageNode, getSignWikidataUri } from "@/lib/seo-geo-aeo";
 
 export function generateStaticParams() {
@@ -138,11 +140,18 @@ export default async function ArticleDetailPage({ params }: PageProps) {
             <img src={assetPath(art.image)} alt={art.titleAr} />
           </div>
 
-          {art.sections.map((sec) => (
-            <section key={sec.heading}>
-              <h2>{sec.heading}</h2>
-              <p>{sec.body}</p>
-            </section>
+          {art.sections.map((sec, sIdx) => (
+            <React.Fragment key={sec.heading}>
+              <section>
+                <h2>{sec.heading}</h2>
+                <p>{sec.body}</p>
+              </section>
+              {sIdx === Math.floor(art.sections.length / 2) - 1 && (
+                <div className="native-ad-page-band">
+                  <NativeAdSlot slotKey="page-mid" size="small" />
+                </div>
+              )}
+            </React.Fragment>
           ))}
 
           {art.faqs.length > 0 && (
@@ -315,11 +324,18 @@ export default async function ArticleDetailPage({ params }: PageProps) {
             <p className="quick-answer-text" style={{ margin: 0 }}>{autoArt.quickAnswerAr}</p>
           </div>
 
-          {autoArt.sections.map((sec) => (
-            <section key={sec.heading}>
-              <h2>{sec.heading}</h2>
-              <p>{sec.body}</p>
-            </section>
+          {autoArt.sections.map((sec, sIdx) => (
+            <React.Fragment key={sec.heading}>
+              <section>
+                <h2>{sec.heading}</h2>
+                <p>{sec.body}</p>
+              </section>
+              {sIdx === Math.floor(autoArt.sections.length / 2) - 1 && (
+                <div className="native-ad-page-band">
+                  <NativeAdSlot slotKey="page-mid" size="small" />
+                </div>
+              )}
+            </React.Fragment>
           ))}
 
           {autoArt.actionChecklist.length > 0 && (

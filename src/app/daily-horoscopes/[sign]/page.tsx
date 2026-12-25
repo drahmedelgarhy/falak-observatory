@@ -15,6 +15,7 @@ import { buildFullDailyZodiacArticle } from "@/lib/free-article-engine";
 import { assetPath } from "@/lib/asset-path";
 import { JsonLd } from "@/components/JsonLd";
 import { ProArticleReaderBar } from "@/components/ProArticleReaderBar";
+import { NativeAdSlot } from "@/components/NativeAdSlot";
 import { SignDailyPortalClient } from "@/components/SignDailyPortalClient";
 import {
   buildBreadcrumbNode,
@@ -225,6 +226,11 @@ export default async function PermanentDailySignPage({ params }: PageProps) {
         defaultTomorrow={pub.isTomorrowPublished}
         nextPublishLabelAr={pub.nextPublishLabelAr}
       />
+
+      {/* Native Ad #2 (Middle of Daily Sign Page) */}
+      <div className="native-ad-page-band">
+        <NativeAdSlot slotKey="page-mid" size="small" />
+      </div>
 
       {/* Switcher to the Other 11 Permanent Daily Sign Pages */}
       <section className="encyclopedia-section" style={{ marginTop: "2.25rem" }}>

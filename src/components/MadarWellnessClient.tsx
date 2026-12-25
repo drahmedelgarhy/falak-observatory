@@ -21,6 +21,7 @@ import {
   type JournalEntry,
 } from "@/lib/user-store";
 import { triggerHaptic } from "@/lib/native-bridge";
+import { NativeAdSlot } from "./NativeAdSlot";
 
 type WellnessTab = "breathing" | "focus" | "journal" | "mbti" | "compass";
 
@@ -238,6 +239,9 @@ export function MadarWellnessClient() {
           ))}
         </div>
       </div>
+
+      {/* Native Ad #2 (Middle of Wellness Hub) */}
+      <NativeAdSlot slotKey="page-mid" size="small" />
 
       {/* TAB 1: BREATHING STUDIO */}
       {tab === "breathing" && (

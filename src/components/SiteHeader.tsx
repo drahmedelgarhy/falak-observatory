@@ -77,6 +77,7 @@ const PRIMARY_NAV = [
 ];
 
 const STUDIOS_MENU = [
+  { href: "/birth-chart", label: "الخريطة الفلكية الكاملة 360°", sub: "البيوت الـ 12، الكواكب السبعة، والطالع والزوايا", icon: Sun },
   { href: "/sleep", label: "أصوات النوم العميق (20 صوتاً)", sub: "مطر، بحر، بابور الجاز، مروحة + معاينة 5ث", icon: Moon },
   { href: "/wellness", label: "التنفس والتركيز والمفكرة (المزيد)", sub: "تمارين التنفس، مؤقت التركيز، MBTI وبوصلة القرار", icon: Wind },
   { href: "/coffee-reading", label: "قراءة الفنجان", sub: "رموز تراثية وترفيهية", icon: Coffee },
@@ -315,6 +316,7 @@ export function SiteHeader({
   const hasOwnIosBar =
     pathname === "/" ||
     pathname.startsWith("/more") ||
+    pathname.startsWith("/birth-chart") ||
     pathname.startsWith("/sleep") ||
     pathname.startsWith("/wellness") ||
     /^\/horoscope\/[^/]+/.test(pathname) ||
@@ -961,6 +963,7 @@ export function SiteHeader({
             onClick={() => void triggerHaptic("light")}
             className={`mobile-tab-item${
               pathname.startsWith("/more") ||
+              pathname.startsWith("/birth-chart") ||
               pathname.startsWith("/wellness") ||
               pathname.startsWith("/dreams") ||
               pathname.startsWith("/coffee-reading") ||

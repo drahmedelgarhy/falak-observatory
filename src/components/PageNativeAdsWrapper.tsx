@@ -5,8 +5,8 @@ import { usePathname } from "next/navigation";
 import { NativeAdSlot } from "./NativeAdSlot";
 
 /**
- * Guarantees at least 2 real AdMob Native Ad placements on EVERY non-home page inside Android
- * (Home renders its own 2 well-placed NativeAdSlots inside MobileAppHome so the Hero stays above the fold).
+ * Guarantees 3 real AdMob Native Ad placements (Start · Middle · Before End) on EVERY page in Android
+ * (`@capacitor-community/admob` MAX_NATIVE_ADS = 3 per route), with 0 ads for VIP ($1.99/mo) subscribers.
  */
 export function PageNativeAdsWrapper({ children }: { children: React.ReactNode }) {
   const pathname = usePathname() || "/";
@@ -19,8 +19,23 @@ export function PageNativeAdsWrapper({ children }: { children: React.ReactNode }
   // Pages with their own sticky top bar render Native Ad #1 right below that bar
   const hasInternalTopAd =
     pathname.startsWith("/more") ||
+    pathname.startsWith("/birth-chart") ||
     pathname.startsWith("/sleep") ||
     pathname.startsWith("/wellness") ||
+    /^\/horoscope\/[^/]+/.test(pathname) ||
+    /^\/daily-horoscopes\/[^/]+/.test(pathname) ||
+    /^\/articles\/[^/]+/.test(pathname);
+
+  // Pages that explicitly render Native Ad #2 ("page-mid") inside their own content flow
+  const hasInternalMidAd =
+    pathname.startsWith("/more") ||
+    pathname.startsWith("/birth-chart") ||
+    pathname.startsWith("/sleep") ||
+    pathname.startsWith("/wellness") ||
+    pathname.startsWith("/compatibility") ||
+    pathname.startsWith("/coffee-reading") ||
+    pathname.startsWith("/face-reading") ||
+    pathname.startsWith("/palm-reading") ||
     /^\/horoscope\/[^/]+/.test(pathname) ||
     /^\/daily-horoscopes\/[^/]+/.test(pathname) ||
     /^\/articles\/[^/]+/.test(pathname);
@@ -33,6 +48,11 @@ export function PageNativeAdsWrapper({ children }: { children: React.ReactNode }
         </div>
       )}
       {children}
+      {!isHome && !isExcluded && !hasInternalMidAd && (
+        <div className="container native-ad-page-band">
+          <NativeAdSlot slotKey="page-mid" size="small" />
+        </div>
+      )}
       {!isHome && !isExcluded && (
         <div className="container native-ad-page-band">
           <NativeAdSlot slotKey="page-bottom" size="small" />

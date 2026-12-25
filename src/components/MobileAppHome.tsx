@@ -10,6 +10,8 @@ import {
   ChevronDown,
   ChevronLeft,
   Coffee,
+  Coins,
+  Compass,
   Grid2x2,
   Hand,
   HeartHandshake,
@@ -44,6 +46,8 @@ import { getGoldenHourForElement, syncAndroidHomeWidgets } from "@/lib/widget-br
 import { loadUserProfile } from "@/lib/user-store";
 import { NativeAdSlot } from "./NativeAdSlot";
 import { openPrimarySignPicker } from "./ZodiacWelcomePicker";
+import { openCoinWalletModal } from "./CoinGateModal";
+import { getCoinBalance, isUnlimitedVipUser } from "@/lib/coins-store";
 import { ZodiacIcon } from "./ZodiacIcon";
 
 interface MobileAppHomeProps {
@@ -86,6 +90,8 @@ export function MobileAppHome({
   const [selectedMood, setSelectedMood] = useState<string>("inspired");
   const [greetingLabel, setGreetingLabel] = useState<string>("أهلاً بك");
   const [pushNotice, setPushNotice] = useState<string | null>(null);
+  const [coinBalance, setCoinBalance] = useState<number>(5);
+  const [isVipUser, setIsVipUser] = useState<boolean>(false);
 
   const [liveData, setLiveData] = useState(() => ({
     dailyHoroscopes,
@@ -113,12 +119,23 @@ export function MobileAppHome({
 
     const p = loadUserProfile();
     setStreakDays(Math.max(1, p.streakDays || 1));
+    const syncWallet = () => {
+      setCoinBalance(getCoinBalance());
+      setIsVipUser(isUnlimitedVipUser());
+    };
+    syncWallet();
+    window.addEventListener("abrag:coins-updated", syncWallet);
+    window.addEventListener("abrag:vip-updated", syncWallet);
     try {
       const savedMood = localStorage.getItem(`abrag_mood_${win.todayIso}`);
       if (savedMood) setSelectedMood(savedMood);
     } catch {
       // ignore
     }
+    return () => {
+      window.removeEventListener("abrag:coins-updated", syncWallet);
+      window.removeEventListener("abrag:vip-updated", syncWallet);
+    };
   }, [dailyHoroscopes]);
 
   useEffect(() => {
@@ -257,7 +274,7 @@ export function MobileAppHome({
             </div>
           )}
 
-          {/* 2. Single-Row Greeting + Primary Sign Pill */}
+          {/* 2. Single-Row Greeting + Primary Sign Pill + Live Coin Wallet */}
           <div className="celestial-greeting-inline">
             <div>
               <h2 className="celestial-greeting-title">
@@ -266,19 +283,35 @@ export function MobileAppHome({
               <span className="celestial-date-chip">{shortDateAr}</span>
             </div>
 
-            <button
-              type="button"
-              id="celestial-change-sign-btn"
-              className="celestial-sign-badge-btn"
-              onClick={() => {
-                void triggerHaptic("light");
-                openPrimarySignPicker();
-              }}
-            >
-              <ZodiacIcon slug={activeSign.slug} size={14} variant="bare" />
-              <span>برجك: {activeSign.nameAr}</span>
-              <ChevronDown size={13} />
-            </button>
+            <div style={{ display: "flex", alignItems: "center", gap: "0.38rem", flexWrap: "wrap" }}>
+              <button
+                type="button"
+                id="celestial-coin-wallet-btn"
+                className="celestial-coin-chip-btn"
+                onClick={() => {
+                  void triggerHaptic("light");
+                  openCoinWalletModal();
+                }}
+                aria-label="محفظة عملات أبراج"
+              >
+                <Coins size={13} />
+                <span>{isVipUser ? "VIP" : `${coinBalance}`}</span>
+              </button>
+
+              <button
+                type="button"
+                id="celestial-change-sign-btn"
+                className="celestial-sign-badge-btn"
+                onClick={() => {
+                  void triggerHaptic("light");
+                  openPrimarySignPicker();
+                }}
+              >
+                <ZodiacIcon slug={activeSign.slug} size={14} variant="bare" />
+                <span>برجك: {activeSign.nameAr}</span>
+                <ChevronDown size={13} />
+              </button>
+            </div>
           </div>
 
           {/* 3. Crisp Vector 12-Sign Horizontal Switcher Pills */}
@@ -487,11 +520,19 @@ export function MobileAppHome({
             </div>
           </section>
 
-          {/* Native Ad Slot #1 on Home (Android AdMob Native Advanced) */}
-          <NativeAdSlot slotKey="home-mid" size="small" />
+          {/* Native Ad Slot #1 on Home (Top of Pearl Sheet) */}
+          <NativeAdSlot slotKey="home-top" size="small" />
 
           {/* 7. SECONDARY QUICK TOOLS RAIL */}
           <div className="mapp-chips-rail">
+            <Link href="/birth-chart" className="celestial-quick-pill is-featured-chart">
+              <Compass size={15} />
+              <span>الخريطة الفلكية الكاملة 360°</span>
+            </Link>
+            <Link href="/more" className="celestial-quick-pill">
+              <Wind size={15} />
+              <span>اختبارات الشخصية والطالع</span>
+            </Link>
             <Link href="/wellness" className="celestial-quick-pill">
               <Wind size={15} />
               <span>التنفس والتركيز والمفكرة</span>
@@ -513,6 +554,9 @@ export function MobileAppHome({
               <span>كل الأبراج الـ 12</span>
             </Link>
           </div>
+
+          {/* Native Ad Slot #2 on Home (Middle of Page) */}
+          <NativeAdSlot slotKey="home-mid" size="small" />
 
           {/* 8. COMPACT STREAK + DAILY MOOD CHECK-IN CARD */}
           <section className="celestial-mood-card" aria-label="سلسلتك اليومية ومزاجك">

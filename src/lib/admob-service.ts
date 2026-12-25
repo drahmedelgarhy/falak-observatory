@@ -29,6 +29,8 @@ let interstitialReady = false;
 let interstitialPreparing = false;
 let rewardedInterstitialReady = false;
 let rewardedInterstitialPreparing = false;
+let rewardedVideoReady = false;
+let rewardedVideoPreparing = false;
 let routeTransitionCount = 0;
 
 let activeNativeFeed: NativeAdFeed | null = null;
@@ -143,7 +145,7 @@ async function preloadInterstitial(): Promise<void> {
   }
 }
 
-/** Preloads Rewarded Interstitial so Compatibility, Coffee, Face & Palm triggers open instantly. */
+/** Preloads Rewarded Interstitial so Compatibility, Coffee, Face, Palm, Tests & Birth Chart unlock fast. */
 async function preloadRewardedInterstitial(): Promise<void> {
   if (
     !isNativeAndroid() ||
@@ -164,6 +166,25 @@ async function preloadRewardedInterstitial(): Promise<void> {
     rewardedInterstitialReady = false;
   } finally {
     rewardedInterstitialPreparing = false;
+  }
+}
+
+/** Preloads Rewarded Video in background so users can earn +15 coins instantaneously. */
+async function preloadRewardedVideo(): Promise<void> {
+  if (!isNativeAndroid() || loadUserProfile().isVip || rewardedVideoReady || rewardedVideoPreparing) {
+    return;
+  }
+  rewardedVideoPreparing = true;
+  try {
+    await AdMob.prepareRewardVideoAd({
+      adId: ADMOB_CONFIG.rewardedId,
+      isTesting: false,
+    });
+    rewardedVideoReady = true;
+  } catch {
+    rewardedVideoReady = false;
+  } finally {
+    rewardedVideoPreparing = false;
   }
 }
 
@@ -213,6 +234,14 @@ export async function initAbragAdMob(): Promise<void> {
         }, 1500);
       }).catch(() => undefined);
 
+      // Reload Rewarded Video automatically after dismissal
+      void AdMob.addListener(RewardAdPluginEvents.Dismissed, () => {
+        rewardedVideoReady = false;
+        setTimeout(() => {
+          void preloadRewardedVideo();
+        }, 1500);
+      }).catch(() => undefined);
+
       // Show App Open when user returns to app from background
       void CapacitorApp.addListener("appStateChange", ({ isActive }) => {
         if (!isActive || loadUserProfile().isVip || !admobInitialized) return;
@@ -238,9 +267,10 @@ export async function initAbragAdMob(): Promise<void> {
       // 1. Show App Open ad on first app launch
       void loadAndMaybeShowAppOpen(true);
 
-      // 2. Preload Interstitial & Rewarded Interstitial ads in background
+      // 2. Preload Interstitial, Rewarded Interstitial & Rewarded Video in background
       void preloadInterstitial();
       void preloadRewardedInterstitial();
+      void preloadRewardedVideo();
     } catch {
       // Fail silently if Play Services / network unavailable
     }
@@ -319,12 +349,19 @@ export async function getOrCreateRouteNativeAdFeed(
         template: NativeAdTemplate.Small,
         isTesting: false,
         style: getNativeAdThemeStyle(),
-        visibleArea: () => ({
-          x: 0,
-          y: 58,
-          width: window.innerWidth,
-          height: Math.max(240, window.innerHeight - 144),
-        }),
+        visibleArea: () => {
+          const style = typeof document !== "undefined" ? getComputedStyle(document.documentElement) : null;
+          const safeTop = Number.parseInt(style?.getPropertyValue("--safe-area-inset-top") || "0", 10) || 0;
+          const safeBot = Number.parseInt(style?.getPropertyValue("--safe-area-inset-bottom") || "0", 10) || 0;
+          const topMargin = 58 + safeTop;
+          const bottomMargin = 68 + safeBot;
+          return {
+            x: 0,
+            y: topMargin,
+            width: window.innerWidth,
+            height: Math.max(220, window.innerHeight - topMargin - bottomMargin),
+          };
+        },
       });
       activeNativeFeed = feed;
       return feed;
@@ -352,7 +389,7 @@ export async function destroyActiveNativeAdFeed(): Promise<void> {
   }
 }
 
-/** Displays a real AdMob Rewarded Ad on Android. */
+/** Displays a real AdMob Rewarded Video Ad on Android (`+15` coins when completed). */
 export async function showNativeRewardedAd(): Promise<boolean> {
   if (!isNativeAndroid()) return false;
   if (loadUserProfile().isVip) return true;
@@ -361,7 +398,14 @@ export async function showNativeRewardedAd(): Promise<boolean> {
     if (!admobInitialized) {
       await initAbragAdMob();
     }
+    if (!rewardedVideoReady) {
+      await preloadRewardedVideo();
+    }
+    if (!rewardedVideoReady) {
+      return false;
+    }
 
+    rewardedVideoReady = false;
     let rewarded = false;
     const rewardHandle = await AdMob.addListener(RewardAdPluginEvents.Rewarded, () => {
       rewarded = true;
@@ -385,28 +429,29 @@ export async function showNativeRewardedAd(): Promise<boolean> {
       setTimeout(done, 45_000);
     });
 
-    await AdMob.prepareRewardVideoAd({
-      adId: ADMOB_CONFIG.rewardedId,
-      isTesting: false,
-    });
-    await AdMob.showRewardVideoAd();
+    const result = await AdMob.showRewardVideoAd();
+    if (result && typeof result.amount === "number" && result.amount > 0) {
+      rewarded = true;
+    }
     await dismissedPromise;
     await rewardHandle.remove().catch(() => undefined);
+    setTimeout(() => void preloadRewardedVideo(), 1500);
     return rewarded;
   } catch {
+    rewardedVideoReady = false;
+    setTimeout(() => void preloadRewardedVideo(), 2500);
     return false;
   }
 }
 
 /**
- * Displays a real AdMob Rewarded Interstitial Ad (`ca-app-pub-6585513721433011/3297266963`)
- * before Compatibility, Coffee Cup, Face, or Palm analysis requests on Android.
- * Falls through gracefully if VIP, web, offline, or ad no-fill so the user is never blocked.
+ * Displays a real AdMob Rewarded Interstitial Ad (`ca-app-pub-6585513721433011/3297266963`).
+ * Strictly verifies `RewardInterstitialAdPluginEvents.Rewarded` before granting coins or feature unlock.
  */
 export async function showNativeRewardedInterstitialAd(
   _featureKey?: "compatibility" | "coffee" | "face" | "palm"
 ): Promise<boolean> {
-  if (!isNativeAndroid()) return true;
+  if (!isNativeAndroid()) return false;
   if (loadUserProfile().isVip) return true;
 
   try {
@@ -417,10 +462,17 @@ export async function showNativeRewardedInterstitialAd(
       await preloadRewardedInterstitial();
     }
     if (!rewardedInterstitialReady) {
-      return true;
+      return false;
     }
 
     rewardedInterstitialReady = false;
+    let rewarded = false;
+    const rewardHandle = await AdMob.addListener(
+      RewardInterstitialAdPluginEvents.Rewarded,
+      () => {
+        rewarded = true;
+      }
+    );
 
     const closedPromise = new Promise<void>((resolve) => {
       let doneCalled = false;
@@ -439,14 +491,18 @@ export async function showNativeRewardedInterstitialAd(
       setTimeout(finish, 40_000);
     });
 
-    await AdMob.showRewardInterstitialAd({ adId: ADMOB_CONFIG.rewardedInterstitialId });
+    const item = await AdMob.showRewardInterstitialAd({ adId: ADMOB_CONFIG.rewardedInterstitialId });
+    if (item && typeof item.amount === "number" && item.amount > 0) {
+      rewarded = true;
+    }
     await closedPromise;
+    await rewardHandle.remove().catch(() => undefined);
     setTimeout(() => void preloadRewardedInterstitial(), 1500);
-    return true;
+    return rewarded;
   } catch {
     rewardedInterstitialReady = false;
     setTimeout(() => void preloadRewardedInterstitial(), 2500);
-    return true;
+    return false;
   }
 }
 
