@@ -11,6 +11,7 @@ import {
   getSunSignFromDate,
 } from "@/lib/astronomy";
 import { shareContent, triggerHaptic } from "@/lib/native-bridge";
+import { trackGaEvent } from "@/lib/analytics";
 import { loadUserProfile } from "@/lib/user-store";
 import { requestCoinOrAdUnlock } from "./CoinGateModal";
 import { NativeAdSlot } from "./NativeAdSlot";
@@ -236,6 +237,10 @@ export function NatalChartWheel() {
     const ok = await requestCoinOrAdUnlock("تقرير الخريطة الفلكية الكاملة", "birthchart");
     if (ok) {
       setDeepUnlocked(true);
+      trackGaEvent("unlock_birth_chart_report", {
+        sun_sign: chart.sunSign.slug,
+        rising_sign: chart.rising.slug,
+      });
     }
   };
 

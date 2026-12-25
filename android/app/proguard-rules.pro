@@ -5,9 +5,10 @@
 -keepattributes SourceFile,LineNumberTable
 -renamesourcefileattribute SourceFile
 
-# MainActivity & native Home Screen Widget plugin / AppWidgetProviders
+# MainActivity & native Home Screen Widget / GA4 Analytics plugins
 -keep public class com.abrag.app.MainActivity { *; }
 -keep public class com.abrag.app.AbragWidgetPlugin { *; }
+-keep public class com.abrag.app.AbragAnalyticsPlugin { *; }
 -keep public class com.abrag.app.widget.** { *; }
 
 # Keep WebView @JavascriptInterface callbacks

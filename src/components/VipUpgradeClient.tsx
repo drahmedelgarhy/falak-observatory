@@ -21,6 +21,7 @@ import {
   type SubscriptionProductId,
 } from "@/lib/vision-quota";
 import { useAbragAuth } from "./AuthProvider";
+import { trackGaEvent } from "@/lib/analytics";
 
 const FREE_FEATURES = [
   "الأبراج اليومية الـ 12 وحظك اليوم وخريطة السماء اللحظية 360°",
@@ -74,9 +75,13 @@ export function VipUpgradeClient() {
   const handleSubscribe = async () => {
     setBusy(true);
     setMsg(null);
+    trackGaEvent("begin_vip_checkout", { plan, product_id: selectedPlan.productId });
     try {
       const res = await purchaseVipPlan(plan, user?.uid, isAdmin);
       setMsg(res.messageAr);
+      if (res.ok) {
+        trackGaEvent("vip_subscribe_success", { plan, product_id: selectedPlan.productId });
+      }
       refreshVipState();
     } finally {
       setBusy(false);

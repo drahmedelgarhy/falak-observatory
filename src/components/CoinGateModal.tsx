@@ -18,6 +18,7 @@ import {
   showNativeRewardedInterstitialAd,
 } from "@/lib/admob-service";
 import { triggerHaptic } from "@/lib/native-bridge";
+import { trackGaEvent } from "@/lib/analytics";
 
 export type PremiumFeatureKey =
   | "compatibility"
@@ -102,6 +103,9 @@ export function CoinGateModal() {
       setStatusMsg(null);
       setBusy(null);
       setReq(nextReq);
+      trackGaEvent(nextReq.mode === "wallet" ? "open_coin_wallet" : "open_coin_gate", {
+        feature: nextReq.featureKey || "wallet",
+      });
     };
 
     window.addEventListener("abrag:coins-updated", sync);
@@ -133,6 +137,10 @@ export function CoinGateModal() {
       return;
     }
     setBalance(res.balance);
+    trackGaEvent("coin_unlock_feature", {
+      feature: req.featureKey || "tool",
+      cost: FEATURE_UNLOCK_COST,
+    });
     closeAndResolve(true);
   };
 
@@ -152,6 +160,10 @@ export function CoinGateModal() {
       if (ok || !isNativeAndroid()) {
         const nextBal = addCoins(REWARDED_INTERSTITIAL_BONUS);
         setBalance(nextBal);
+        trackGaEvent("watch_rewarded_interstitial", {
+          feature: req.featureKey || "wallet",
+          coins_earned: REWARDED_INTERSTITIAL_BONUS,
+        });
         if (req.mode === "unlock") {
           spendCoins(FEATURE_UNLOCK_COST);
           setBalance(getCoinBalance());
@@ -176,6 +188,9 @@ export function CoinGateModal() {
       if (rewarded || !isNativeAndroid()) {
         const nextBal = addCoins(REWARDED_VIDEO_BONUS);
         setBalance(nextBal);
+        trackGaEvent("watch_rewarded_video", {
+          coins_earned: REWARDED_VIDEO_BONUS,
+        });
         setStatusMsg(`رائع! تمت إضافة +${REWARDED_VIDEO_BONUS} عملة إلى رصيدك الآن.`);
       } else {
         setStatusMsg("أكمل مشاهدة الفيديو للنهاية للحصول على +15 عملة فوراً.");

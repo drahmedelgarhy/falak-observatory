@@ -247,7 +247,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             />
             <script
               dangerouslySetInnerHTML={{
-                __html: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${GA4_MEASUREMENT_ID}',{anonymize_ip:true});`,
+                __html: `(function(){var cap=window.Capacitor;var isNative=Boolean(cap&&cap.isNativePlatform&&cap.isNativePlatform());window.dataLayer=window.dataLayer||[];window.gtag=function(){window.dataLayer.push(arguments);};if(!isNative){window.gtag('js',new Date());window.gtag('config','${GA4_MEASUREMENT_ID}',{anonymize_ip:true});}})();`,
               }}
             />
           </>

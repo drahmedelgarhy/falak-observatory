@@ -48,6 +48,7 @@ import { NativeAdSlot } from "./NativeAdSlot";
 import { openPrimarySignPicker } from "./ZodiacWelcomePicker";
 import { openCoinWalletModal } from "./CoinGateModal";
 import { getCoinBalance, isUnlimitedVipUser } from "@/lib/coins-store";
+import { trackGaEvent } from "@/lib/analytics";
 import { ZodiacIcon } from "./ZodiacIcon";
 
 interface MobileAppHomeProps {
@@ -172,12 +173,15 @@ export function MobileAppHome({
     setSelectedSlug(slug);
     setPinnedSign(slug);
     void syncAndroidHomeWidgets(slug);
+    trackGaEvent("select_zodiac_sign", { sign: slug });
   };
 
   const handleCycleTheme = () => {
     void triggerHaptic("light");
     const idx = THEME_CYCLE.indexOf(theme);
-    setTheme(THEME_CYCLE[(idx + 1) % THEME_CYCLE.length]);
+    const nextTheme = THEME_CYCLE[(idx + 1) % THEME_CYCLE.length];
+    setTheme(nextTheme);
+    trackGaEvent("switch_app_theme", { theme: nextTheme });
   };
 
   const handleEnableBell = async () => {

@@ -18,6 +18,7 @@ public class MainActivity extends BridgeActivity {
             SystemBarStyle.dark(Color.TRANSPARENT)
         );
         registerPlugin(AbragWidgetPlugin.class);
+        registerPlugin(AbragAnalyticsPlugin.class);
         super.onCreate(savedInstanceState);
         // Guarantee solid deep royal cosmos window background so no drawable ever bleeds into system insets
         getWindow().setBackgroundDrawable(new ColorDrawable(Color.parseColor("#040F27")));
