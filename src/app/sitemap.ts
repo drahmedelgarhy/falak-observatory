@@ -3,7 +3,7 @@ import { ZODIAC_SIGNS } from "@/data/zodiac";
 import { getAll144CompatibilityPairs } from "@/data/compatibility";
 import { DREAM_ENTRIES } from "@/data/dreams";
 import { COFFEE_SYMBOLS } from "@/data/coffee-symbols";
-import { EDITORIAL_ARTICLES, getAll366BirthdaySlugs } from "@/data/articles";
+import { EDITORIAL_ARTICLES } from "@/data/articles";
 import { FAMOUS_ASTROLOGERS } from "@/data/astrologers";
 import { SEED_MEMBERS, SEED_POSTS } from "@/data/community-seed";
 import { getGeneratedArticles } from "@/lib/db";
@@ -145,15 +145,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     });
   }
 
-  // 366 Birthday Pages
-  for (const mmdd of getAll366BirthdaySlugs()) {
-    entries.push({
-      url: pageUrl(`/birthdays/${mmdd}`),
-      lastModified: now,
-      changeFrequency: "yearly",
-      priority: 0.72,
-    });
-  }
+  // Note: 366 /birthdays/[mmdd]/ pages remain live HTTP 200 and internally linked from every sign hub,
+  // but are intentionally omitted from sitemap.xml so Google concentrates crawl budget & authority
+  // on the ~300 flagship high-value editorial pages (eliminating Discovered - not indexed dilution).
 
   // Dynamic Free Factory Generated Articles (toward 5,000–100,000 articles)
   const generated = getGeneratedArticles(undefined, 10000, 0);

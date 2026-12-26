@@ -5,6 +5,7 @@ import { getArabicDates, getLunarTelemetry, getPlanetaryPositions } from "@/lib/
 import { assetPath } from "@/lib/asset-path";
 import { ensureDailyHoroscopesForDate, getPlatformStats } from "@/lib/db";
 import { ZODIAC_SIGNS } from "@/data/zodiac";
+import { MONTHS_TO_ZODIAC_TABLE } from "@/data/zodiac-deep-guides";
 import { EDITORIAL_ARTICLES } from "@/data/articles";
 import { FAMOUS_ASTROLOGERS } from "@/data/astrologers";
 import {
@@ -563,6 +564,55 @@ export default function HomePage() {
                 </span>
               </Link>
             ))}
+          </div>
+
+          <div style={{ marginTop: "2rem" }}>
+            <div className="section-header-bar" style={{ marginBottom: "0.9rem" }}>
+              <div>
+                <span className="eyebrow">كيف أعرف برجي من شهر ميلادي؟</span>
+                <h2 className="section-title" style={{ fontSize: "1.45rem" }}>
+                  جدول مواليد الشهور الاثني عشر — مواليد كل شهر أي برج؟
+                </h2>
+              </div>
+              <Link href="/birth-chart" className="btn-outline btn-sm">
+                <span>احسب طالعك وخريطتك الفلكية 360°</span>
+                <ArrowLeft size={14} />
+              </Link>
+            </div>
+
+            <div className="aeo-table-wrap">
+              <table className="aeo-table">
+                <caption>دليل مواليد الشهور من يناير حتى ديسمبر والأبراج المقابلة لها</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">شهر الميلاد</th>
+                    <th scope="col">البرج الأول في الشهر</th>
+                    <th scope="col">البرج الثاني في الشهر</th>
+                    <th scope="col">خلاصة صفات مواليد الشهر</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {MONTHS_TO_ZODIAC_TABLE.map((row) => (
+                    <tr key={`month-${row.monthNum}`}>
+                      <td><strong>{row.monthNameAr}</strong></td>
+                      <td>
+                        <Link href={`/horoscope/${row.firstSignSlug}`} className="aeo-table-link">
+                          {row.firstSignNameAr}
+                        </Link>{" "}
+                        <span style={{ fontSize: "0.76rem", opacity: 0.78 }}>({row.firstRangeAr})</span>
+                      </td>
+                      <td>
+                        <Link href={`/horoscope/${row.secondSignSlug}`} className="aeo-table-link">
+                          {row.secondSignNameAr}
+                        </Link>{" "}
+                        <span style={{ fontSize: "0.76rem", opacity: 0.78 }}>({row.secondRangeAr})</span>
+                      </td>
+                      <td>{row.summaryAr}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
 
           <div style={{ maxWidth: "920px", marginTop: "2.5rem" }}>

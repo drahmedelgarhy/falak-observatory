@@ -26,6 +26,7 @@ import {
   getZodiacGlassImage,
 } from "@/data/zodiac";
 import { getSignBirthdayLinks, getZodiacEncyclopedia } from "@/data/zodiac-encyclopedia";
+import { getDeepSignGuide } from "@/data/zodiac-deep-guides";
 import { getCompatibilityReport } from "@/data/compatibility";
 import { ensureDailyHoroscopesForDate } from "@/lib/db";
 import {
@@ -70,7 +71,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     .join(" و");
 
   const title = `${sign.fullNameAr} | الصفات، العيوب، التوافق وحظك اليوم — ${BRAND_NAME_AR}`;
-  const description = `${sign.fullNameAr} (${sign.dateRangeAr}): كل ما تريد معرفته عن صفات ومميزات وعيوب ${sign.nameAr}، الرجل والمرأة، التوافق مع ${bestMatchNames}، ورابط حظك اليوم المحدّث.`;
+  const description = `${sign.fullNameAr} (${sign.dateRangeAr}): الدليل الشامل لصفات وعيوب وطالع ${sign.nameAr}، القمر والزهرة، الغيرة والتوافق مع ${bestMatchNames}، وحظك اليوم المحدّث.`;
 
   return {
     title: { absolute: title },
@@ -113,10 +114,16 @@ export default async function SignPortalPage({ params }: PageProps) {
   const activeArticle = pub.isTomorrowPublished ? tomorrowArticle : todayArticle;
   const periodic = getPeriodicForecasts(sign.slug);
   const enc = getZodiacEncyclopedia(sign.slug);
+  const deep = getDeepSignGuide(sign.slug);
   const birthdayLinks = getSignBirthdayLinks(sign.slug);
 
   const paaFaqs = getSignPaaQuestions(sign, enc);
-  const combinedFaqs = [...paaFaqs, ...enc.comprehensiveFaqs, ...activeArticle.faqs.slice(0, 2)];
+  const combinedFaqs = [
+    ...paaFaqs,
+    ...deep.extraFaqs,
+    ...enc.comprehensiveFaqs,
+    ...activeArticle.faqs.slice(0, 2),
+  ];
 
   const todayArticleUrl = `${SITE_URL}/daily-horoscopes/${sign.slug}/`;
   const signKeywords = getSignKeywordCluster(sign);
@@ -150,7 +157,7 @@ export default async function SignPortalPage({ params }: PageProps) {
         image: `${SITE_URL}${ARTICLE_IMAGE_LIBRARY.dailyHoroscopeCover}`,
         datePublished: activeArticle.dateIso,
         dateModified: activeArticle.dateIso,
-        wordCount: activeArticle.wordCount + 2200,
+        wordCount: activeArticle.wordCount + 3600,
         inLanguage: "ar",
         keywords: signKeywords.join(", "),
         author: {
@@ -170,6 +177,9 @@ export default async function SignPortalPage({ params }: PageProps) {
     { id: "gender-profiles", label: "الرجل والمرأة والطفل" },
     { id: "decans", label: "العشريات الثلاث" },
     { id: "love-relationships", label: "الحب والزواج والهدايا" },
+    { id: "rising-planets", label: "الطالع والكواكب" },
+    { id: "relationship-psychology", label: "الغيرة والمصالحة" },
+    { id: "deep-guide-months", label: "الشهور والتطوير" },
     { id: "career-money", label: "العمل والمال والمهن" },
     { id: "wellness-balance", label: "التوازن وأسلوب الحياة" },
     { id: "celebrities", label: "مشاهير البرج" },
@@ -913,7 +923,176 @@ export default async function SignPortalPage({ params }: PageProps) {
         </div>
       </section>
 
-      {/* 13. COMPREHENSIVE 12-QUESTION GOOGLE FAQ SECTION */}
+      {/* 12B. RISING SIGN (ASCENDANT) & PLANETARY PLACEMENTS IN THIS SIGN */}
+      <section id="rising-planets" className="encyclopedia-section">
+        <div className="section-header-bar">
+          <div>
+            <span className="eyebrow">
+              <Compass size={14} /> البرج الطالع ومواقع الكواكب في {sign.fullNameAr}
+            </span>
+            <h2 className="section-title">{deep.risingSignAr.heading}</h2>
+          </div>
+          <Link href="/birth-chart" className="btn-outline btn-sm">
+            <span>احسب طالعك وخريطتك 360°</span>
+            <ArrowLeft size={14} />
+          </Link>
+        </div>
+
+        <div className="editorial-split-3" style={{ marginBottom: "1.25rem" }}>
+          <div className="editorial-pane">
+            <span className="eyebrow">الانطباع الأول والملامح</span>
+            <h3 className="font-serif" style={{ fontSize: "1.18rem" }}>كيف يراك الناس عند طالع {sign.nameAr}؟</h3>
+            <p style={{ fontSize: "0.9rem", color: "var(--ink-secondary)", lineHeight: 1.85 }}>
+              {deep.risingSignAr.firstImpression}
+            </p>
+          </div>
+          <div className="editorial-pane">
+            <span className="eyebrow">الشخصية الداخلية والظاهرة</span>
+            <h3 className="font-serif" style={{ fontSize: "1.18rem" }}>الفرق بين شمس وطالع {sign.fullNameAr}</h3>
+            <p style={{ fontSize: "0.9rem", color: "var(--ink-secondary)", lineHeight: 1.85 }}>
+              {deep.risingSignAr.innerVsOuter}
+            </p>
+          </div>
+          <div className="editorial-pane">
+            <span className="eyebrow">المسار المهني والاجتماعي</span>
+            <h3 className="font-serif" style={{ fontSize: "1.18rem" }}>طالع {sign.nameAr} في العمل والمجتمع</h3>
+            <p style={{ fontSize: "0.9rem", color: "var(--ink-secondary)", lineHeight: 1.85 }}>
+              {deep.risingSignAr.careerAndSocial}
+            </p>
+          </div>
+        </div>
+
+        <div className="editorial-split-2">
+          <div className="editorial-pane">
+            <span className="eyebrow">التموضع العاطفي والوجداني</span>
+            <h3 className="font-serif" style={{ fontSize: "1.18rem" }}>القمر في {sign.fullNameAr}</h3>
+            <p style={{ fontSize: "0.9rem", color: "var(--ink-secondary)", lineHeight: 1.85 }}>
+              {deep.planetsInSignAr.moon}
+            </p>
+            <h3 className="font-serif" style={{ fontSize: "1.18rem", marginTop: "1rem" }}>الزهرة في {sign.fullNameAr}</h3>
+            <p style={{ fontSize: "0.9rem", color: "var(--ink-secondary)", lineHeight: 1.85 }}>
+              {deep.planetsInSignAr.venus}
+            </p>
+          </div>
+          <div className="editorial-pane">
+            <span className="eyebrow">الطاقة والتفكير والتواصل</span>
+            <h3 className="font-serif" style={{ fontSize: "1.18rem" }}>المريخ في {sign.fullNameAr}</h3>
+            <p style={{ fontSize: "0.9rem", color: "var(--ink-secondary)", lineHeight: 1.85 }}>
+              {deep.planetsInSignAr.mars}
+            </p>
+            <h3 className="font-serif" style={{ fontSize: "1.18rem", marginTop: "1rem" }}>عطارد في {sign.fullNameAr}</h3>
+            <p style={{ fontSize: "0.9rem", color: "var(--ink-secondary)", lineHeight: 1.85 }}>
+              {deep.planetsInSignAr.mercury}
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* 12C. RELATIONSHIP PSYCHOLOGY: JEALOUSY, SILENCE, RECONCILIATION & BREAKUP */}
+      <section id="relationship-psychology" className="encyclopedia-section">
+        <div className="section-header-bar">
+          <div>
+            <span className="eyebrow">
+              <Heart size={14} /> سيكولوجية العلاقات العميقة لـ {sign.fullNameAr}
+            </span>
+            <h2 className="section-title">
+              {sign.fullNameAr} والغيرة، التجاهل، المصالحة والفراق — الدليل العملي الكامل
+            </h2>
+          </div>
+        </div>
+
+        <div className="editorial-split-2" style={{ marginBottom: "1.2rem" }}>
+          <div className="editorial-pane">
+            <h3 className="font-serif" style={{ fontSize: "1.18rem", color: "var(--gold)" }}>
+              كيف يغار {sign.fullNameAr} وكيف تطمئنه؟
+            </h3>
+            <p style={{ fontSize: "0.9rem", color: "var(--ink-secondary)", lineHeight: 1.85 }}>
+              {deep.relationshipPsychologyAr.jealousy}
+            </p>
+            <h3 className="font-serif" style={{ fontSize: "1.18rem", color: "var(--gold)", marginTop: "1rem" }}>
+              لماذا يصمت أو يتجاهل {sign.fullNameAr} فجأة؟
+            </h3>
+            <p style={{ fontSize: "0.9rem", color: "var(--ink-secondary)", lineHeight: 1.85 }}>
+              {deep.relationshipPsychologyAr.silenceAndIgnoring}
+            </p>
+          </div>
+
+          <div className="editorial-pane">
+            <h3 className="font-serif" style={{ fontSize: "1.18rem", color: "var(--gold)" }}>
+              كيف تصالح {sign.fullNameAr} بعد الخلاف؟
+            </h3>
+            <p style={{ fontSize: "0.9rem", color: "var(--ink-secondary)", lineHeight: 1.85 }}>
+              {deep.relationshipPsychologyAr.reconciliation}
+            </p>
+            <h3 className="font-serif" style={{ fontSize: "1.18rem", color: "var(--gold)", marginTop: "1rem" }}>
+              {sign.fullNameAr} بعد الانفصال والفراق — هل يعود؟
+            </h3>
+            <p style={{ fontSize: "0.9rem", color: "var(--ink-secondary)", lineHeight: 1.85 }}>
+              {deep.relationshipPsychologyAr.breakupAndReturn}
+            </p>
+          </div>
+        </div>
+
+        <div className="quick-answer-box" style={{ marginBottom: 0 }}>
+          <span className="quick-answer-label">
+            <CheckCircle2 size={13} style={{ display: "inline", marginInlineEnd: "0.3rem" }} />
+            كيف تكسب ثقة {sign.fullNameAr} للأبد؟
+          </span>
+          <p className="quick-answer-text">{deep.relationshipPsychologyAr.trustKeys}</p>
+        </div>
+      </section>
+
+      {/* 12D. WEAKNESSES, LIKES/DISLIKES, BIRTH MONTHS & GROWTH BLUEPRINT */}
+      <section id="deep-guide-months" className="encyclopedia-section">
+        <div className="section-header-bar">
+          <div>
+            <span className="eyebrow">
+              <Star size={14} /> دليل الفهم الشامل ومواليد الشهور
+            </span>
+            <h2 className="section-title">
+              نقاط ضعف {sign.fullNameAr}، ما يحبه ويكرهه، وفروق مواليد الشهور
+            </h2>
+          </div>
+        </div>
+
+        <div className="editorial-split-3" style={{ marginBottom: "1.2rem" }}>
+          <div className="editorial-pane">
+            <h3 className="font-serif" style={{ fontSize: "1.14rem" }}>نقاط ضعف {sign.fullNameAr} بصراحة</h3>
+            <p style={{ fontSize: "0.89rem", color: "var(--ink-secondary)", lineHeight: 1.85 }}>
+              {deep.deepTraitsAr.weaknessesHonest}
+            </p>
+          </div>
+          <div className="editorial-pane">
+            <h3 className="font-serif" style={{ fontSize: "1.14rem" }}>ما يحبه {sign.fullNameAr}</h3>
+            <p style={{ fontSize: "0.89rem", color: "var(--ink-secondary)", lineHeight: 1.85 }}>
+              {deep.deepTraitsAr.whatTheyLove}
+            </p>
+          </div>
+          <div className="editorial-pane">
+            <h3 className="font-serif" style={{ fontSize: "1.14rem" }}>ما يكرهه {sign.fullNameAr} بشدة</h3>
+            <p style={{ fontSize: "0.89rem", color: "var(--ink-secondary)", lineHeight: 1.85 }}>
+              {deep.deepTraitsAr.whatTheyHate}
+            </p>
+          </div>
+        </div>
+
+        <div className="editorial-split-2">
+          <div className="editorial-pane">
+            <h3 className="font-serif" style={{ fontSize: "1.16rem" }}>مواليد شهور {sign.fullNameAr} والفروق الدقيقة</h3>
+            <p style={{ fontSize: "0.9rem", color: "var(--ink-secondary)", lineHeight: 1.85 }}>
+              {deep.deepTraitsAr.monthsBreakdown}
+            </p>
+          </div>
+          <div className="editorial-pane">
+            <h3 className="font-serif" style={{ fontSize: "1.16rem" }}>خارطة التطور الشخصي لـ {sign.fullNameAr}</h3>
+            <p style={{ fontSize: "0.9rem", color: "var(--ink-secondary)", lineHeight: 1.85 }}>
+              {deep.deepTraitsAr.growthBlueprint}
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* 13. COMPREHENSIVE 18-QUESTION GOOGLE FAQ SECTION */}
       <section id="faqs" className="encyclopedia-section" style={{ maxWidth: "920px" }}>
         <span className="eyebrow">الأسئلة الأكثر بحثاً في جوجل عن {sign.fullNameAr}</span>
         <h2 className="section-title" style={{ marginBottom: "1.25rem" }}>

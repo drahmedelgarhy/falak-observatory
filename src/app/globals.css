@@ -5158,6 +5158,12 @@ img {
    MOBILE & TABLET NATIVE APP HOME & FLOATING DOCK (<= 1024px ONLY)
    Desktop (>= 1025px) stays 100% untouched.
    ========================================================================== */
+/* ==========================================================================
+   MOBILE-FIRST INDEXING PARITY:
+   - Web (Desktop & Mobile & Googlebot Smartphone): renders full rich editorial homepage (.desktop-home-only)
+     responsively so Mobile Googlebot sees 100% of all words, FAQs, and internal links.
+   - Native Android/iOS Capacitor App (html[data-native-app="true"]): renders the dedicated MobileAppHome shell.
+   ========================================================================== */
 .mobile-tablet-home-only {
   display: none;
 }
@@ -5167,15 +5173,7 @@ img {
 }
 
 @media (max-width: 1024px) {
-  .mobile-tablet-home-only {
-    display: block;
-  }
-
-  .desktop-home-only {
-    display: none !important;
-  }
-
-  /* Hide wrapped multi-line ephemeris strip on Mobile & Tablet — moon telemetry lives cleanly inside the app greeting pill */
+  /* Hide wrapped multi-line ephemeris strip on Mobile & Tablet web to keep header sleek */
   .telemetry-bar {
     display: none !important;
   }
