@@ -16,8 +16,8 @@ import { getFirebaseServices } from "./firebase";
 import { isNativeApp } from "./native-bridge";
 import { loadUserProfile } from "./user-store";
 
-export const CURRENT_ANDROID_VERSION_CODE = 9;
-export const CURRENT_ANDROID_VERSION_NAME = "1.3.2";
+export const CURRENT_ANDROID_VERSION_CODE = 10;
+export const CURRENT_ANDROID_VERSION_NAME = "1.3.3";
 
 const CACHE_KEY = "abrag_mobile_control_cache_v1";
 const USER_MUTED_KEY = "abrag_periodic_notifications_muted";

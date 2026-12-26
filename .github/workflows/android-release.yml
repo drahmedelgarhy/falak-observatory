@@ -86,10 +86,19 @@ jobs:
             echo "OK: Deprecated StatusBarPlugin completely absent."
           fi
 
+          echo "=== Verify READ_MEDIA_IMAGES / READ_MEDIA_VIDEO completely absent ==="
+          MERGED_MANIFEST=$(find android/app/build/intermediates/merged_manifests/release -name "AndroidManifest.xml" | head -n 1 || true)
+          if [ -n "$MERGED_MANIFEST" ] && grep -qE "READ_MEDIA_IMAGES|READ_MEDIA_VIDEO" "$MERGED_MANIFEST"; then
+            echo "ERROR: Prohibited READ_MEDIA_* permission found in merged manifest!"
+            exit 1
+          else
+            echo "OK: Zero READ_MEDIA_IMAGES / READ_MEDIA_VIDEO permissions in merged manifest."
+          fi
+
       - name: Upload signed AAB, APK, and R8 mapping artifact
         uses: actions/upload-artifact@v4
         with:
-          name: abrag-android-v1.3.2-vc9
+          name: abrag-android-v1.3.3-vc10
           path: |
             android/app/build/outputs/bundle/release/app-release.aab
             android/app/build/outputs/apk/release/app-release.apk
