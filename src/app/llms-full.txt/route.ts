@@ -1,7 +1,7 @@
 import { ZODIAC_SIGNS, getSignBySlug } from "@/data/zodiac";
 import { getZodiacEncyclopedia } from "@/data/zodiac-encyclopedia";
 import { FAMOUS_ASTROLOGERS } from "@/data/astrologers";
-import { GOOGLE_PLAY_APP_URL, SITE_URL, getPublishingWindow } from "@/lib/abrag-config";
+import { APPLE_APP_STORE_MADAR_URL, GOOGLE_PLAY_APP_URL, SITE_URL, getPublishingWindow } from "@/lib/abrag-config";
 import {
   SITE_DESCRIPTION_AR,
   SITE_TITLE_AR,
@@ -22,6 +22,7 @@ export async function GET() {
     "",
     `- Canonical Site: ${SITE_URL}/`,
     `- Android App: ${GOOGLE_PLAY_APP_URL}`,
+    `- iOS App (Madar — Apple App Store): ${APPLE_APP_STORE_MADAR_URL}`,
     `- Last Generated (Cairo Publishing Window): ${pub.activeHeadlineDateIso} (${pub.activeHeadlineDateArabic})`,
     `- Editorial Guarantee: Cultural entertainment, personality analysis, and practical daily advice ONLY (0% future predictions).`,
     "",

@@ -9,9 +9,12 @@ import { MONTHS_TO_ZODIAC_TABLE } from "@/data/zodiac-deep-guides";
 import { EDITORIAL_ARTICLES } from "@/data/articles";
 import { FAMOUS_ASTROLOGERS } from "@/data/astrologers";
 import {
+  APPLE_APP_STORE_MADAR_URL,
   ARTICLE_IMAGE_LIBRARY,
   BRAND_DOMAIN,
   BRAND_NAME_AR,
+  GOOGLE_PLAY_APP_URL,
+  MADAR_IOS_APP_ICON,
   SITE_URL,
   getPublishingWindow,
 } from "@/lib/abrag-config";
@@ -484,6 +487,144 @@ export default function HomePage() {
         </div>
       </section>
       </div>
+
+      {/* OFFICIAL MOBILE APPS SHOWCASE (iPhone Madar App Store + Android Abrag Google Play — Web Visitors Only) */}
+      <section className="arch-section web-only-apps-showcase" id="official-apps" aria-label="تطبيقاتنا الرسمية للآيفون والأندرويد">
+        <div className="container">
+          <div className="section-header-bar" style={{ marginBottom: "1.25rem" }}>
+            <div>
+              <span className="eyebrow">
+                <span className="eyebrow-rule" />
+                تطبيقاتنا الرسمية على iPhone و Android
+              </span>
+              <h2 className="section-title">حمّل تطبيق مدار للآيفون وتطبيق أبراج للأندرويد مجاناً</h2>
+              <p className="section-subtitle">
+                تجربة أصلية سريعة على هاتفك: خريطة السماء 360° وأصوات النوم العميق وويدجت شاشة القفل للآيفون عبر «مدار»، وحظك اليوم وتوافق الأبراج للأندرويد عبر «أبراج».
+              </p>
+            </div>
+          </div>
+
+          <div className="editorial-split-2">
+            {/* iPhone / iPad — Madar on Apple App Store */}
+            <div
+              className="editorial-pane"
+              style={{
+                background: "linear-gradient(145deg, #072731 0%, #104D5C 100%)",
+                border: "1px solid rgba(158, 229, 238, 0.35)",
+                color: "#ffffff",
+              }}
+            >
+              <div style={{ display: "flex", alignItems: "center", gap: "0.95rem" }}>
+                <img
+                  src={assetPath(MADAR_IOS_APP_ICON)}
+                  alt="أيقونة تطبيق مدار للآيفون"
+                  width={62}
+                  height={62}
+                  style={{
+                    borderRadius: "16px",
+                    border: "1.5px solid rgba(158, 229, 238, 0.45)",
+                    boxShadow: "0 10px 26px rgba(0, 0, 0, 0.32)",
+                    flexShrink: 0,
+                  }}
+                />
+                <div>
+                  <span
+                    className="eyebrow"
+                    style={{
+                      color: "#9EE5EE",
+                      background: "rgba(158, 229, 238, 0.14)",
+                      padding: "0.2rem 0.65rem",
+                      borderRadius: "999px",
+                      display: "inline-block",
+                      marginBottom: "0.3rem",
+                    }}
+                  >
+                    جديد على Apple App Store · iPhone &amp; iPad
+                  </span>
+                  <h3 className="font-serif" style={{ fontSize: "1.42rem", color: "#ffffff", margin: 0 }}>
+                    تطبيق مدار للآيفون (Madar iOS)
+                  </h3>
+                </div>
+              </div>
+
+              <p style={{ fontSize: "0.9rem", color: "#d6eff3", lineHeight: 1.8, margin: "0.35rem 0" }}>
+                نسخة الآيفون الرسمية الأصلية: خريطة سماء يوم ميلادك 360° ومواقع الكواكب والقمر، 20 صوتاً طبيعياً للنوم العميق بدون إنترنت مع معاينة 5 ثوانٍ، 4 ويدجت لشاشة القفل وDynamic Island، مجلة مدار المتجددة، ومفكرة آمنة بـ Face ID.
+              </p>
+
+              <div style={{ display: "flex", gap: "0.65rem", flexWrap: "wrap", marginTop: "auto", paddingTop: "0.4rem" }}>
+                <a
+                  href={APPLE_APP_STORE_MADAR_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: "0.55rem",
+                    padding: "0.72rem 1.25rem",
+                    borderRadius: "999px",
+                    background: "#ffffff",
+                    color: "#082F3B",
+                    fontWeight: 800,
+                    fontSize: "0.9rem",
+                    textDecoration: "none",
+                    boxShadow: "0 10px 24px rgba(0, 0, 0, 0.25)",
+                  }}
+                  aria-label="تحميل تطبيق مدار للآيفون من App Store"
+                >
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.96 6.32c.67-.81 1.12-1.94 1-3.07-.96.04-2.13.64-2.82 1.45-.61.71-1.15 1.86-1.01 2.96 1.08.08 2.16-.54 2.83-1.34z" />
+                  </svg>
+                  <span>تحميل مدار من App Store</span>
+                </a>
+              </div>
+            </div>
+
+            {/* Android — Abrag on Google Play */}
+            <div className="editorial-pane">
+              <div style={{ display: "flex", alignItems: "center", gap: "0.95rem" }}>
+                <img
+                  src={assetPath(ARTICLE_IMAGE_LIBRARY.appIcon)}
+                  alt="أيقونة تطبيق أبراج للأندرويد"
+                  width={62}
+                  height={62}
+                  style={{
+                    borderRadius: "16px",
+                    border: "1.5px solid var(--gold)",
+                    boxShadow: "0 10px 24px rgba(0, 0, 0, 0.22)",
+                    flexShrink: 0,
+                  }}
+                />
+                <div>
+                  <span className="eyebrow" style={{ display: "inline-block", marginBottom: "0.3rem" }}>
+                    متاح الآن على Google Play · Android
+                  </span>
+                  <h3 className="font-serif" style={{ fontSize: "1.42rem", margin: 0 }}>
+                    تطبيق أبراج للأندرويد (Abrag)
+                  </h3>
+                </div>
+              </div>
+
+              <p style={{ fontSize: "0.9rem", color: "var(--ink-secondary)", lineHeight: 1.8, margin: "0.35rem 0" }}>
+                نسخة الأندرويد الرسمية الكاملة: حظك اليوم والأبراج اليومية المحدّثة يومياً، الخريطة الفلكية 360°، توافق الأبراج (144 ثنائياً)، استوديوهات الفنجان والوجه والكف، موسوعة الأحلام، وأصوات النوم العميق.
+              </p>
+
+              <div style={{ display: "flex", gap: "0.65rem", flexWrap: "wrap", marginTop: "auto", paddingTop: "0.4rem" }}>
+                <a
+                  href={GOOGLE_PLAY_APP_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-primary"
+                  style={{ borderRadius: "999px" }}
+                  aria-label="تحميل تطبيق أبراج للأندرويد من Google Play"
+                >
+                  <Smartphone size={16} />
+                  <span>تحميل أبراج من Google Play</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
 
       {/* 10. CRAWLABLE 12-SIGN DIRECTORY & HOMEPAGE FAQS (MOBILE & DESKTOP) */}
       <section className="arch-section" id="zodiac-directory" style={{ borderBottom: "none" }}>

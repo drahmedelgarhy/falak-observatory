@@ -37,6 +37,13 @@ export const GA4_MEASUREMENT_ID = (
 export const GOOGLE_PLAY_APP_URL =
   "https://play.google.com/store/apps/details?id=com.abrag.app";
 
+/** Official Apple App Store URL for Madar iOS companion app (iPhone & iPad, App ID 6847967071) */
+export const APPLE_APP_STORE_MADAR_URL =
+  "https://apps.apple.com/app/id6847967071";
+
+/** Madar iOS optimized app icon path */
+export const MADAR_IOS_APP_ICON = "/images/madar-ios-icon.png";
+
 /** Official IndexNow verification key for instant Bing / ChatGPT Search / Copilot indexing */
 export const INDEXNOW_KEY = "a8b7c4d2e9f1035687a4c2d9e1f07083";
 

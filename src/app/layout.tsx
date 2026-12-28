@@ -12,6 +12,7 @@ import { getArabicDates, getLunarTelemetry, getPlanetaryPositions } from "@/lib/
 import { getPlatformStats } from "@/lib/db";
 import {
   ADSENSE_CLIENT_ID,
+  APPLE_APP_STORE_MADAR_URL,
   ARTICLE_IMAGE_LIBRARY,
   BRAND_DOMAIN,
   BRAND_NAME_AR,
@@ -181,7 +182,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           width: 512,
           height: 512,
         },
-        sameAs: ["https://abrag.net", GOOGLE_PLAY_APP_URL],
+        sameAs: ["https://abrag.net", GOOGLE_PLAY_APP_URL, APPLE_APP_STORE_MADAR_URL],
       },
       {
         "@type": "WebSite",

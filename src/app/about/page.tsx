@@ -101,9 +101,13 @@ export default function AboutPage() {
           ))}
         </div>
 
-        <h2>التواصل والدعم الفني للتطبيق</h2>
+        <h2>التواصل والدعم الفني للتطبيقات</h2>
         <p>
-          للاستفسارات التحريرية، الشراكات الإعلانية، أو الدعم الفني لتطبيق أندرويد (`com.abrag.app`)، يمكنك مراسلتنا عبر البريد الرسمي: <code>support@abrag.net</code> أو مراجعة <Link href="/privacy" style={{ color: "var(--gold)", textDecoration: "underline" }}>سياسة الخصوصية</Link> و <Link href="/terms" style={{ color: "var(--gold)", textDecoration: "underline" }}>شروط الاستخدام</Link>.
+          للاستفسارات التحريرية، الشراكات الإعلانية، أو الدعم الفني لتطبيق أندرويد (<code>com.abrag.app</code>) وتطبيق الآيفون «مدار» (<code>com.madarlife.app</code> على{" "}
+          <a href="https://apps.apple.com/app/id6847967071" target="_blank" rel="noopener noreferrer" style={{ color: "var(--gold)", textDecoration: "underline" }}>
+            Apple App Store
+          </a>
+          )، يمكنك مراسلتنا عبر البريد الرسمي: <code>support@abrag.net</code> أو مراجعة <Link href="/privacy" style={{ color: "var(--gold)", textDecoration: "underline" }}>سياسة الخصوصية</Link> و <Link href="/terms" style={{ color: "var(--gold)", textDecoration: "underline" }}>شروط الاستخدام</Link>.
         </p>
       </article>
     </div>

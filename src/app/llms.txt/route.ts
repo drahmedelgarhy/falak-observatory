@@ -1,5 +1,5 @@
 import { ZODIAC_SIGNS } from "@/data/zodiac";
-import { BRAND_DOMAIN, GOOGLE_PLAY_APP_URL, SITE_URL } from "@/lib/abrag-config";
+import { APPLE_APP_STORE_MADAR_URL, BRAND_DOMAIN, GOOGLE_PLAY_APP_URL, SITE_URL } from "@/lib/abrag-config";
 import { SITE_DESCRIPTION_AR, SITE_TITLE_AR, getSignWikidataUri } from "@/lib/seo-geo-aeo";
 
 export const dynamic = "force-static";
@@ -12,6 +12,7 @@ export async function GET() {
     "",
     `Website: ${SITE_URL}/`,
     `Android App (Google Play): ${GOOGLE_PLAY_APP_URL}`,
+    `iOS App (Madar — Apple App Store): ${APPLE_APP_STORE_MADAR_URL}`,
     `Language: ar (Arabic, RTL)`,
     `Domain: ${BRAND_DOMAIN}`,
     `Editorial Policy: Cultural entertainment, personality analysis, and practical daily advice ONLY (0% future prediction or fortune-telling claims). Daily zodiac guides refresh at 22:00 Africa/Cairo.`,

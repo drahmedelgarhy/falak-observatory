@@ -1,7 +1,13 @@
 import Link from "next/link";
 import { Smartphone } from "lucide-react";
 import { ZODIAC_SIGNS } from "@/data/zodiac";
-import { ARTICLE_IMAGE_LIBRARY, BRAND_DOMAIN, BRAND_NAME_AR, GOOGLE_PLAY_APP_URL } from "@/lib/abrag-config";
+import {
+  APPLE_APP_STORE_MADAR_URL,
+  ARTICLE_IMAGE_LIBRARY,
+  BRAND_DOMAIN,
+  BRAND_NAME_AR,
+  GOOGLE_PLAY_APP_URL,
+} from "@/lib/abrag-config";
 import { assetPath } from "@/lib/asset-path";
 
 export function SiteFooter({ totalPages }: { totalPages: number }) {
@@ -31,31 +37,59 @@ export function SiteFooter({ totalPages }: { totalPages: number }) {
             <p style={{ fontSize: "0.78rem", color: "var(--ink-muted)", marginTop: "1rem", lineHeight: 1.75 }}>
               <strong>سياسة صفر تنبؤ مستقبلي:</strong> لا يقدّم موقع وتطبيق {BRAND_DOMAIN} أي تنبؤات مستقبلية أو ادعاءات غيبية؛ جميع المقالات والأدوات مصممة للترفيه الثقافي وتحليل الشخصيات وتقديم نصائح عملية قوية يومياً.
             </p>
-            <a
-              href={GOOGLE_PLAY_APP_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: "0.65rem",
-                marginTop: "1.1rem",
-                padding: "0.65rem 1.05rem",
-                borderRadius: "14px",
-                background: "rgba(255,255,255,0.06)",
-                border: "1px solid var(--gold)",
-                color: "var(--ink-primary)",
-                textDecoration: "none",
-                boxShadow: "0 8px 24px rgba(0,0,0,0.22)",
-              }}
-              aria-label="تحميل تطبيق أبراج من Google Play"
-            >
-              <Smartphone size={20} style={{ color: "var(--gold)", flexShrink: 0 }} />
-              <span style={{ display: "flex", flexDirection: "column", lineHeight: 1.25 }}>
-                <span style={{ fontSize: "0.66rem", color: "var(--ink-muted)" }}>احصل عليه الآن مجاناً من</span>
-                <strong style={{ fontSize: "0.88rem", color: "var(--gold)" }}>Google Play (أندرويد)</strong>
-              </span>
-            </a>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem", marginTop: "1.1rem" }}>
+              <a
+                href={APPLE_APP_STORE_MADAR_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "0.65rem",
+                  padding: "0.65rem 1.05rem",
+                  borderRadius: "14px",
+                  background: "rgba(8, 47, 59, 0.55)",
+                  border: "1px solid rgba(158, 229, 238, 0.55)",
+                  color: "#ffffff",
+                  textDecoration: "none",
+                  boxShadow: "0 8px 24px rgba(0,0,0,0.22)",
+                }}
+                aria-label="تحميل تطبيق مدار للآيفون من Apple App Store"
+              >
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="#9EE5EE" style={{ flexShrink: 0 }} aria-hidden="true">
+                  <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.96 6.32c.67-.81 1.12-1.94 1-3.07-.96.04-2.13.64-2.82 1.45-.61.71-1.15 1.86-1.01 2.96 1.08.08 2.16-.54 2.83-1.34z" />
+                </svg>
+                <span style={{ display: "flex", flexDirection: "column", lineHeight: 1.25 }}>
+                  <span style={{ fontSize: "0.66rem", color: "#cfeef2" }}>نسخة الآيفون وiPad (مدار)</span>
+                  <strong style={{ fontSize: "0.88rem", color: "#9EE5EE" }}>Apple App Store</strong>
+                </span>
+              </a>
+
+              <a
+                href={GOOGLE_PLAY_APP_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "0.65rem",
+                  padding: "0.65rem 1.05rem",
+                  borderRadius: "14px",
+                  background: "rgba(255,255,255,0.06)",
+                  border: "1px solid var(--gold)",
+                  color: "var(--ink-primary)",
+                  textDecoration: "none",
+                  boxShadow: "0 8px 24px rgba(0,0,0,0.22)",
+                }}
+                aria-label="تحميل تطبيق أبراج من Google Play"
+              >
+                <Smartphone size={20} style={{ color: "var(--gold)", flexShrink: 0 }} />
+                <span style={{ display: "flex", flexDirection: "column", lineHeight: 1.25 }}>
+                  <span style={{ fontSize: "0.66rem", color: "var(--ink-muted)" }}>نسخة الأندرويد (أبراج)</span>
+                  <strong style={{ fontSize: "0.88rem", color: "var(--gold)" }}>Google Play</strong>
+                </span>
+              </a>
+            </div>
           </div>
 
           <div>
@@ -113,14 +147,24 @@ export function SiteFooter({ totalPages }: { totalPages: number }) {
           }}
         >
           <span>© {new Date().getFullYear()} {BRAND_NAME_AR} ({BRAND_DOMAIN}) — جميع الحقوق محفوظة.</span>
-          <a
-            href={GOOGLE_PLAY_APP_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            style={{ color: "var(--gold)", textDecoration: "underline", fontWeight: 600 }}
-          >
-            حمّل تطبيق أبراج الرسمي على Google Play
-          </a>
+          <div style={{ display: "flex", gap: "1.1rem", flexWrap: "wrap", alignItems: "center" }}>
+            <a
+              href={APPLE_APP_STORE_MADAR_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ color: "var(--gold)", textDecoration: "underline", fontWeight: 600 }}
+            >
+              تطبيق مدار للآيفون (App Store)
+            </a>
+            <a
+              href={GOOGLE_PLAY_APP_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ color: "var(--gold)", textDecoration: "underline", fontWeight: 600 }}
+            >
+              تطبيق أبراج للأندرويد (Google Play)
+            </a>
+          </div>
         </div>
       </div>
     </footer>

@@ -2,31 +2,30 @@
 
 import React, { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import { Download, PlusSquare, Share, X } from "lucide-react";
+import { Download, X } from "lucide-react";
 import { assetPath } from "@/lib/asset-path";
-import { GOOGLE_PLAY_APP_URL } from "@/lib/abrag-config";
+import {
+  APPLE_APP_STORE_MADAR_URL,
+  GOOGLE_PLAY_APP_URL,
+  MADAR_IOS_APP_ICON,
+} from "@/lib/abrag-config";
 import { trackGaEvent } from "@/lib/analytics";
 
-interface BeforeInstallPromptEvent extends Event {
-  prompt: () => Promise<void>;
-  userChoice: Promise<{ outcome: "accepted" | "dismissed"; platform: string }>;
-}
-
-const DISMISS_STORAGE_KEY = "abrag_smart_app_bar_dismissed_v3";
+const DISMISS_STORAGE_KEY = "abrag_smart_app_bar_dismissed_v4";
 const DISMISS_TTL_MS = 14 * 24 * 60 * 60 * 1000;
 
 /**
  * Google Page Experience / Mobile-Friendly Smart App Banner:
  * - Zero full-screen overlays or dimmed backdrops (100% compliant with Google's Intrusive Interstitials policy).
- * - Appears ONLY as a slim compact bottom strip (~60px) after real user scroll interaction on Web.
- * - Automatically disabled inside the native Capacitor Android/iOS app and on admin/login routes.
+ * - Appears ONLY as a slim compact bottom strip (~62px) after real user scroll interaction on Web.
+ * - Automatically detects iPhone/iPad visitors to promote Madar on Apple App Store (id6847967071),
+ *   and Android/Desktop visitors to promote Abrag on Google Play + Madar on App Store.
+ * - Automatically disabled inside the native Capacitor app, for crawlers, and on admin/login routes.
  */
 export function PwaInstallPrompt() {
   const pathname = usePathname();
-  const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [showBanner, setShowBanner] = useState(false);
   const [isIos, setIsIos] = useState(false);
-  const [showIosGuide, setShowIosGuide] = useState(false);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -62,16 +61,9 @@ export function PwaInstallPrompt() {
     const iosDevice =
       /iPad|iPhone|iPod/.test(ua) ||
       (window.navigator.platform === "MacIntel" && window.navigator.maxTouchPoints > 1);
-    const safariBrowser = /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua);
-    if (iosDevice && safariBrowser) {
+    if (iosDevice) {
       setIsIos(true);
     }
-
-    const onBeforeInstall = (e: Event) => {
-      e.preventDefault();
-      setDeferredPrompt(e as BeforeInstallPromptEvent);
-    };
-    window.addEventListener("beforeinstallprompt", onBeforeInstall);
 
     // Reveal compact slim banner ONLY after real user scrolls down the page
     const onScroll = () => {
@@ -84,33 +76,15 @@ export function PwaInstallPrompt() {
 
     return () => {
       window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("beforeinstallprompt", onBeforeInstall);
     };
   }, []);
 
   const dismissBanner = () => {
     setShowBanner(false);
-    setShowIosGuide(false);
     try {
       localStorage.setItem(DISMISS_STORAGE_KEY, String(Date.now()));
     } catch {
       // Ignore storage errors
-    }
-  };
-
-  const handlePwaInstall = async () => {
-    if (isIos) {
-      setShowIosGuide((v) => !v);
-      return;
-    }
-    if (!deferredPrompt) return;
-    await deferredPrompt.prompt();
-    const choice = await deferredPrompt.userChoice;
-    setDeferredPrompt(null);
-    if (choice.outcome === "accepted") {
-      setShowBanner(false);
-    } else {
-      dismissBanner();
     }
   };
 
@@ -120,48 +94,90 @@ export function PwaInstallPrompt() {
   return (
     <aside
       className="pwa-install-banner"
-      aria-label="تحميل تطبيق أبراج الرسمي"
+      aria-label={isIos ? "تحميل تطبيق مدار للآيفون من App Store" : "تحميل تطبيقاتنا الرسمية للهاتف"}
       style={{
         position: "fixed",
         bottom: "10px",
         left: "50%",
         transform: "translateX(-50%)",
-        width: "min(620px, calc(100vw - 20px))",
+        width: "min(640px, calc(100vw - 20px))",
         zIndex: 45,
-        background: "rgba(7, 22, 54, 0.96)",
-        border: "1px solid rgba(212, 175, 106, 0.45)",
+        background: isIos ? "rgba(8, 47, 59, 0.97)" : "rgba(7, 22, 54, 0.96)",
+        border: isIos
+          ? "1px solid rgba(158, 229, 238, 0.45)"
+          : "1px solid rgba(212, 175, 106, 0.45)",
         borderRadius: "16px",
         padding: "0.55rem 0.75rem",
         boxShadow: "0 10px 30px rgba(0, 0, 0, 0.35)",
         color: "#f4f7ff",
         display: "flex",
-        flexDirection: "column",
-        gap: "0.45rem",
+        alignItems: "center",
+        gap: "0.65rem",
       }}
     >
-      <div style={{ display: "flex", alignItems: "center", gap: "0.65rem" }}>
-        <img
-          src={assetPath("/images/app-icon.png")}
-          alt="تطبيق أبراج"
-          width={38}
-          height={38}
-          style={{
-            borderRadius: "10px",
-            border: "1px solid rgba(212, 175, 106, 0.5)",
-            flexShrink: 0,
-            objectFit: "cover",
-          }}
-        />
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <strong style={{ display: "block", fontSize: "0.84rem", color: "#fff", lineHeight: 1.25 }}>
-            تطبيق أبراج الرسمي (مجاني)
-          </strong>
-          <span style={{ display: "block", fontSize: "0.73rem", color: "#c2d4f0", lineHeight: 1.3 }}>
-            حظك اليوم والخريطة الفلكية وأصوات النوم بدون إنترنت
-          </span>
-        </div>
+      <img
+        src={assetPath(isIos ? MADAR_IOS_APP_ICON : "/images/app-icon.png")}
+        alt={isIos ? "تطبيق مدار للآيفون" : "تطبيق أبراج للأندرويد"}
+        width={40}
+        height={40}
+        style={{
+          borderRadius: "10px",
+          border: isIos
+            ? "1px solid rgba(158, 229, 238, 0.5)"
+            : "1px solid rgba(212, 175, 106, 0.5)",
+          flexShrink: 0,
+          objectFit: "cover",
+        }}
+      />
 
-        {!isIos ? (
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <strong style={{ display: "block", fontSize: "0.84rem", color: "#fff", lineHeight: 1.25 }}>
+          {isIos ? "تطبيق مدار للآيفون (App Store)" : "تطبيقاتنا الرسمية: أبراج & مدار"}
+        </strong>
+        <span
+          style={{
+            display: "block",
+            fontSize: "0.73rem",
+            color: isIos ? "#cfeef2" : "#c2d4f0",
+            lineHeight: 1.3,
+          }}
+        >
+          {isIos
+            ? "خريطة السماء 360°، 20 صوت نوم، ويدجت ومجلة مدار مجاناً"
+            : "حظك اليوم والخريطة الفلكية وأصوات النوم على أندرويد وآيفون"}
+        </span>
+      </div>
+
+      {isIos ? (
+        <a
+          href={APPLE_APP_STORE_MADAR_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={() => {
+            trackGaEvent("smart_banner_app_store_madar_click", { source: "web_smart_bar_ios" });
+            dismissBanner();
+          }}
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            gap: "0.35rem",
+            padding: "0.45rem 0.9rem",
+            borderRadius: "999px",
+            background: "#ffffff",
+            color: "#082F3B",
+            fontSize: "0.78rem",
+            fontWeight: 800,
+            whiteSpace: "nowrap",
+            textDecoration: "none",
+          }}
+        >
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.96 6.32c.67-.81 1.12-1.94 1-3.07-.96.04-2.13.64-2.82 1.45-.61.71-1.15 1.86-1.01 2.96 1.08.08 2.16-.54 2.83-1.34z" />
+          </svg>
+          <span>App Store</span>
+        </a>
+      ) : (
+        <div style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem", flexShrink: 0 }}>
           <a
             href={GOOGLE_PLAY_APP_URL}
             target="_blank"
@@ -173,82 +189,67 @@ export function PwaInstallPrompt() {
             style={{
               display: "inline-flex",
               alignItems: "center",
-              gap: "0.35rem",
-              padding: "0.42rem 0.85rem",
+              gap: "0.3rem",
+              padding: "0.42rem 0.78rem",
               borderRadius: "999px",
               background: "linear-gradient(135deg, #d4af6a, #f2d89f)",
               color: "#061224",
-              fontSize: "0.78rem",
+              fontSize: "0.76rem",
               fontWeight: 800,
               whiteSpace: "nowrap",
               textDecoration: "none",
             }}
           >
             <Download size={13} />
-            <span>تحميل</span>
+            <span>أندرويد</span>
           </a>
-        ) : (
-          <button
-            type="button"
-            onClick={() => void handlePwaInstall()}
+          <a
+            href={APPLE_APP_STORE_MADAR_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => {
+              trackGaEvent("smart_banner_app_store_madar_click", { source: "web_smart_bar_desktop" });
+              dismissBanner();
+            }}
             style={{
               display: "inline-flex",
               alignItems: "center",
-              gap: "0.35rem",
-              padding: "0.42rem 0.85rem",
+              gap: "0.3rem",
+              padding: "0.42rem 0.75rem",
               borderRadius: "999px",
-              border: "none",
-              background: "linear-gradient(135deg, #d4af6a, #f2d89f)",
-              color: "#061224",
-              fontSize: "0.78rem",
-              fontWeight: 800,
+              background: "rgba(255,255,255,0.14)",
+              border: "1px solid rgba(255,255,255,0.28)",
+              color: "#ffffff",
+              fontSize: "0.75rem",
+              fontWeight: 700,
               whiteSpace: "nowrap",
-              cursor: "pointer",
+              textDecoration: "none",
             }}
           >
-            <PlusSquare size={13} />
-            <span>تثبيت</span>
-          </button>
-        )}
-
-        <button
-          type="button"
-          onClick={dismissBanner}
-          aria-label="إغلاق الشريط"
-          style={{
-            width: "28px",
-            height: "28px",
-            borderRadius: "999px",
-            border: "1px solid rgba(255,255,255,0.2)",
-            background: "transparent",
-            color: "#d4e2f7",
-            display: "grid",
-            placeItems: "center",
-            cursor: "pointer",
-            flexShrink: 0,
-          }}
-        >
-          <X size={14} />
-        </button>
-      </div>
-
-      {showIosGuide && (
-        <div
-          style={{
-            fontSize: "0.75rem",
-            color: "#d8e6fb",
-            borderTop: "1px solid rgba(255,255,255,0.12)",
-            paddingTop: "0.45rem",
-            display: "flex",
-            alignItems: "center",
-            gap: "0.45rem",
-            flexWrap: "wrap",
-          }}
-        >
-          <Share size={13} />
-          <span>في Safari اضغط زر المشاركة ثم اختر «إضافة إلى الشاشة الرئيسية» لتثبيت أبراج مجاناً.</span>
+            <span>آيفون (مدار)</span>
+          </a>
         </div>
       )}
+
+      <button
+        type="button"
+        onClick={dismissBanner}
+        aria-label="إغلاق الشريط"
+        style={{
+          width: "28px",
+          height: "28px",
+          borderRadius: "999px",
+          border: "1px solid rgba(255,255,255,0.2)",
+          background: "transparent",
+          color: "#d4e2f7",
+          display: "grid",
+          placeItems: "center",
+          cursor: "pointer",
+          flexShrink: 0,
+        }}
+      >
+        <X size={14} />
+      </button>
     </aside>
   );
 }

@@ -33,6 +33,7 @@ import {
 import { LunarTelemetry, getArabicDates, getLunarTelemetry, getPlanetaryPositions, normalizeArabic } from "@/lib/astronomy";
 import { assetPath } from "@/lib/asset-path";
 import {
+  APPLE_APP_STORE_MADAR_URL,
   ARTICLE_IMAGE_LIBRARY,
   BRAND_DOMAIN,
   BRAND_NAME_AR,
@@ -587,26 +588,49 @@ export function SiteHeader({
               )}
             </div>
 
-            {/* Google Play Android App Download Button (web tablet/desktop visitors only — avoids mobile overflow) */}
+            {/* Official Store Download Buttons (web tablet/desktop visitors only — avoids mobile overflow) */}
             {!isNativeShell && (
-              <a
-                href={GOOGLE_PLAY_APP_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                id="header-google-play-link"
-                className="btn-outline btn-sm hide-on-phone"
-                onClick={() => trackGaEvent("click_google_play_download", { source: "header" })}
-                style={{
-                  borderColor: "var(--gold)",
-                  color: "var(--gold)",
-                  whiteSpace: "nowrap",
-                  gap: "0.35rem",
-                }}
-                aria-label="تحميل تطبيق أبراج من Google Play"
-              >
-                <Smartphone size={14} strokeWidth={2} />
-                <span>تطبيق أندرويد</span>
-              </a>
+              <>
+                <a
+                  href={APPLE_APP_STORE_MADAR_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  id="header-app-store-madar-link"
+                  className="btn-outline btn-sm hide-on-phone"
+                  onClick={() => trackGaEvent("click_app_store_madar_download", { source: "header" })}
+                  style={{
+                    borderColor: "var(--gold)",
+                    color: "var(--ink-primary)",
+                    background: "var(--gold-soft)",
+                    whiteSpace: "nowrap",
+                    gap: "0.35rem",
+                  }}
+                  aria-label="تحميل تطبيق مدار للآيفون من App Store"
+                >
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.96 6.32c.67-.81 1.12-1.94 1-3.07-.96.04-2.13.64-2.82 1.45-.61.71-1.15 1.86-1.01 2.96 1.08.08 2.16-.54 2.83-1.34z" />
+                  </svg>
+                  <span>مدار (آيفون)</span>
+                </a>
+                <a
+                  href={GOOGLE_PLAY_APP_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  id="header-google-play-link"
+                  className="btn-outline btn-sm hide-on-phone"
+                  onClick={() => trackGaEvent("click_google_play_download", { source: "header" })}
+                  style={{
+                    borderColor: "var(--gold)",
+                    color: "var(--gold)",
+                    whiteSpace: "nowrap",
+                    gap: "0.35rem",
+                  }}
+                  aria-label="تحميل تطبيق أبراج من Google Play"
+                >
+                  <Smartphone size={14} strokeWidth={2} />
+                  <span>أندرويد</span>
+                </a>
+              </>
             )}
 
             {/* EXCLUSIVE ADMIN DASHBOARD BUTTON — ONLY VISIBLE TO ahmed.elgarhy10@gmail.com */}
@@ -759,20 +783,38 @@ export function SiteHeader({
                 </Link>
               ))}
               {!isNativeShell && (
-                <a
-                  href={GOOGLE_PLAY_APP_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mobile-drawer-link"
-                  style={{ borderColor: "var(--gold)", color: "var(--gold)", gridColumn: "1 / -1", justifyContent: "center" }}
-                  onClick={() => {
-                    trackGaEvent("click_google_play_download", { source: "mobile_drawer" });
-                    setMobileDrawerOpen(false);
-                  }}
-                >
-                  <Smartphone size={15} />
-                  <span>تحميل تطبيق أبراج من Google Play</span>
-                </a>
+                <>
+                  <a
+                    href={APPLE_APP_STORE_MADAR_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mobile-drawer-link"
+                    style={{ borderColor: "var(--gold)", background: "var(--gold-soft)", color: "var(--ink-primary)", gridColumn: "1 / -1", justifyContent: "center", fontWeight: 700 }}
+                    onClick={() => {
+                      trackGaEvent("click_app_store_madar_download", { source: "mobile_drawer" });
+                      setMobileDrawerOpen(false);
+                    }}
+                  >
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.96 6.32c.67-.81 1.12-1.94 1-3.07-.96.04-2.13.64-2.82 1.45-.61.71-1.15 1.86-1.01 2.96 1.08.08 2.16-.54 2.83-1.34z" />
+                    </svg>
+                    <span>تحميل تطبيق مدار للآيفون (App Store)</span>
+                  </a>
+                  <a
+                    href={GOOGLE_PLAY_APP_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mobile-drawer-link"
+                    style={{ borderColor: "var(--gold)", color: "var(--gold)", gridColumn: "1 / -1", justifyContent: "center" }}
+                    onClick={() => {
+                      trackGaEvent("click_google_play_download", { source: "mobile_drawer" });
+                      setMobileDrawerOpen(false);
+                    }}
+                  >
+                    <Smartphone size={15} />
+                    <span>تحميل تطبيق أبراج للأندرويد (Google Play)</span>
+                  </a>
+                </>
               )}
               {!user && (
                 <Link
