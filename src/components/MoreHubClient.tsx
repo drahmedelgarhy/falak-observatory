@@ -842,7 +842,7 @@ export function MoreHubClient() {
             { href: "/face-reading", icon: Smile, tone: "is-blue", title: "استوديو تحليل ملامح الوجه", sub: "فراسة ثقافية ونصائح الكاريزما" },
             { href: "/palm-reading", icon: Hand, tone: "is-emerald", title: "استوديو قراءة كف اليد", sub: "قراءة ثقافية لخطوط الكف والطباع" },
             { href: "/dreams", icon: BookOpen, tone: "is-cyan", title: "موسوعة تفسير الأحلام", sub: "دلالات الرموز حسب ابن سيرين والنابلسي" },
-            { href: "/sleep", icon: Moon, tone: "is-violet", title: "أصوات النوم العميق (20 صوتاً)", sub: "مطر، بحر، بابور، مروحة + معاينة 5ث" },
+            { href: "/sleep", icon: Moon, tone: "is-violet", title: "أصوات النوم العميق (58 صوتاً استوديو)", sub: "الغسالات، شعلة النار، بابور، ناي، أطفال + معاينة 5ث" },
             { href: "/wellness", icon: Wind, tone: "is-emerald", title: "التنفس، التركيز، المفكرة وبوصلة القرار", sub: "أدوات الهدوء النفسي وتطوير الذات" },
             { href: "/astrologers", icon: Award, tone: "is-amber", title: "موسوعة أشهر علماء الأبراج", sub: "ماغي فرح، كارمن شماس، عبير فؤاد والمزيد" },
             { href: "/articles", icon: Heart, tone: "is-rose", title: "مجلة أبراج والمقالات اليومية", sub: "تحديث يومي الساعة 10 مساءً بتوقيت القاهرة" },

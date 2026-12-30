@@ -204,7 +204,7 @@ export function MadarWellnessClient() {
         </span>
         <div style={{ flex: 1 }}>
           <strong style={{ display: "block", color: "var(--ink-primary)", fontSize: "0.96rem" }}>
-            مكتبة أصوات النوم العميق (20 صوتاً + معاينة 5ث)
+            مكتبة أصوات النوم العميق (58 صوتاً استوديو + معاينة 5ث)
           </strong>
           <span style={{ fontSize: "0.78rem", color: "var(--ink-secondary)" }}>
             مطر، بحر، بابور الجاز، الغسالة، المروحة، القطار وخلطات جاهزة تعمل بدون إنترنت

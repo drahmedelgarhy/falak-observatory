@@ -7,9 +7,9 @@ import { SleepMixerClient } from "@/components/SleepMixerClient";
 import { buildBreadcrumbNode, buildWebPageNode } from "@/lib/seo-geo-aeo";
 
 export const metadata: Metadata = {
-  title: { absolute: `أصوات النوم العميق والاسترخاء (20 صوتاً) | ${BRAND_NAME_AR}` },
+  title: { absolute: `أصوات النوم العميق والاسترخاء (58 صوتاً) | ${BRAND_NAME_AR}` },
   description:
-    "استمع وامزج 20 صوتاً طبيعياً وهادئاً للنوم العميق والاسترخاء: المطر، أمواج البحر، بابور الجاز، المروحة، الغسالة، والضوضاء البيضاء مع معاينة 5 ثوانٍ ومؤقت نوم.",
+    "استمع وامزج 58 صوتاً استوديو حقيقياً وهادئاً للنوم العميق والاسترخاء وتهدئة الأطفال: الغسالات الأربع، شعلة النار، بابور الجاز، الناي الصيني، المطر، أمواج البحر، وقطار القضبان القديمة.",
   alternates: {
     canonical: `${SITE_URL}/sleep/`,
   },
@@ -24,7 +24,7 @@ export default function SleepSoundsPage() {
         url: pageUrl,
         name: `أصوات النوم العميق والاسترخاء | ${BRAND_NAME_AR}`,
         description:
-          "مكتبة مجانية تضم 20 صوتاً طبيعياً وهادئاً للنوم العميق والاسترخاء مع إمكانية الدمج المباشر ومؤقت الإيقاف التلقائي.",
+          "مكتبة مجانية تضم 58 صوتاً استوديو حقيقياً للنوم العميق والاسترخاء وتهدئة الأطفال مع إمكانية الدمج المباشر ومؤقت الإيقاف التلقائي والتحديث التلقائي.",
       }),
       buildBreadcrumbNode([
         { name: "الرئيسية", url: `${SITE_URL}/` },
@@ -56,11 +56,11 @@ export default function SleepSoundsPage() {
         <div>
           <span className="eyebrow">
             <span className="eyebrow-rule" />
-            مكتبة النوم العميق والاسترخاء · 20 صوتاً
+            مكتبة النوم العميق والاسترخاء · 58 صوتاً استوديو
           </span>
           <h1 className="section-title">أصوات النوم العميق والضوضاء البيضاء</h1>
           <p className="section-subtitle">
-            امزج صوت المطر والبحر وبابور الجاز والمدفأة والمروحة والضوضاء البيضاء مع معاينة 5 ثوانٍ ومؤقت نوم ذكي.
+            امزج من بين 58 صوتاً حقيقياً (الغسالات الأربع، شعلة النار، بابور الجاز، الناي الصيني، المطر، البحر، قطار القضبان القديمة، وقسم تهدئة الأطفال) مع معاينة 5 ثوانٍ ومؤقت نوم ذكي.
           </p>
         </div>
         <Link href="/wellness" className="btn-outline btn-sm">

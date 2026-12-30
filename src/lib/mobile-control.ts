@@ -60,7 +60,7 @@ export const NOTIFICATION_ROUTE_OPTIONS: Array<{ value: string; label: string }>
   { value: "/face-reading", label: "استوديو تحليل ملامح الوجه" },
   { value: "/palm-reading", label: "استوديو قراءة كف اليد" },
   { value: "/dreams", label: "موسوعة تفسير الأحلام" },
-  { value: "/sleep", label: "أصوات النوم العميق (20 صوتاً)" },
+  { value: "/sleep", label: "أصوات النوم العميق (58 صوتاً استوديو)" },
   { value: "/wellness", label: "التنفس والتركيز والمفكرة" },
   { value: "/vip", label: "باقة أبراج VIP" },
   { value: "/", label: "الصفحة الرئيسية" },
@@ -160,7 +160,7 @@ export const DEFAULT_NOTIFICATION_TEMPLATES: PeriodicNotificationTemplate[] = [
   },
   {
     id: "n14",
-    title: "لحظة هدوء: 20 صوتاً للنوم العميق",
+    title: "لحظة هدوء: 58 صوتاً استوديو للنوم العميق",
     body: "امزج صوت المطر والبحر والمروحة وبابور الجاز لتصفية ذهنك بدون إنترنت.",
     route: "/sleep",
     enabled: true,

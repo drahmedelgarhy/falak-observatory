@@ -107,7 +107,7 @@ export function SiteFooter({ totalPages }: { totalPages: number }) {
             <h3 className="footer-heading">الاستوديوهات والموسوعات</h3>
             <ul className="footer-links">
               <li><Link href="/daily-horoscopes">حظك اليوم والأبراج اليومية</Link></li>
-              <li><Link href="/sleep">أصوات النوم العميق والاسترخاء (20 صوتاً)</Link></li>
+              <li><Link href="/sleep">أصوات النوم العميق والاسترخاء (58 صوتاً)</Link></li>
               <li><Link href="/wellness">التنفس والتركيز والمفكرة واختبار MBTI</Link></li>
               <li><Link href="/astrologers">أشهر علماء وخبراء الأبراج</Link></li>
               <li><Link href="/face-reading">استوديو تحليل ملامح الوجه الترفيهي</Link></li>

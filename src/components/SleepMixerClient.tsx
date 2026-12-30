@@ -1,22 +1,41 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Moon, Pause, Play, RotateCcw, Timer, Volume2, VolumeX } from "lucide-react";
+import { Moon, Pause, Play, RefreshCw, RotateCcw, Timer, Volume2, VolumeX } from "lucide-react";
 import {
   SLEEP_SOUND_CATEGORIES,
   SLEEP_SOUND_LIBRARY,
   SLEEP_SOUND_PRESETS,
-  type SleepSoundCategoryId,
+  type SleepSoundCategoryItem,
   type SleepSoundPreset,
+  type SleepSoundTrack,
 } from "@/data/sleep-sounds";
 import { assetPath } from "@/lib/asset-path";
-import { triggerHaptic } from "@/lib/native-bridge";
+import { SITE_URL } from "@/lib/abrag-config";
+import { isNativeApp, triggerHaptic } from "@/lib/native-bridge";
 import { NativeAdSlot } from "./NativeAdSlot";
 
 const TIMER_OPTIONS = [0, 15, 30, 45, 60] as const;
+const CATALOG_CACHE_KEY = "abrag.sleep.catalog.v2";
+const BUNDLED_TRACK_IDS = new Set(SLEEP_SOUND_LIBRARY.map((t) => t.id));
+
+interface CloudSleepCatalogEnvelope {
+  version?: number;
+  updatedAt?: string;
+  baseAudioURL?: string;
+  categories?: SleepSoundCategoryItem[];
+  tracks: SleepSoundTrack[];
+  presets?: SleepSoundPreset[];
+}
 
 export function SleepMixerClient() {
-  const [category, setCategory] = useState<SleepSoundCategoryId>("all");
+  const [tracks, setTracks] = useState<SleepSoundTrack[]>(SLEEP_SOUND_LIBRARY);
+  const [categories, setCategories] = useState<SleepSoundCategoryItem[]>(SLEEP_SOUND_CATEGORIES);
+  const [presets, setPresets] = useState<SleepSoundPreset[]>(SLEEP_SOUND_PRESETS);
+  const [remoteBaseURL, setRemoteBaseURL] = useState<string>(`${SITE_URL}/audio/sleep/`);
+  const [isSyncingCatalog, setIsSyncingCatalog] = useState(false);
+
+  const [category, setCategory] = useState<string>("all");
   const [volumes, setVolumes] = useState<Record<string, number>>({});
   const [isPaused, setIsPaused] = useState(false);
   const [previewId, setPreviewId] = useState<string | null>(null);
@@ -29,17 +48,99 @@ export function SleepMixerClient() {
   const previewIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const previewTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  const applyCatalogEnvelope = useCallback((env: CloudSleepCatalogEnvelope) => {
+    if (env.baseAudioURL) {
+      setRemoteBaseURL(env.baseAudioURL.endsWith("/") ? env.baseAudioURL : `${env.baseAudioURL}/`);
+    }
+    if (Array.isArray(env.tracks) && env.tracks.length > 0) {
+      const seen = new Set<string>();
+      const merged: SleepSoundTrack[] = [];
+      for (const t of env.tracks) {
+        if (t && t.id && !seen.has(t.id)) {
+          seen.add(t.id);
+          merged.push(t);
+        }
+      }
+      for (const local of SLEEP_SOUND_LIBRARY) {
+        if (!seen.has(local.id)) {
+          seen.add(local.id);
+          merged.push(local);
+        }
+      }
+      setTracks(merged);
+    }
+    if (Array.isArray(env.categories) && env.categories.length > 0) {
+      const hasAll = env.categories.some((c) => c.id === "all");
+      setCategories(
+        hasAll ? env.categories : [{ id: "all", labelAr: "الكل" }, ...env.categories]
+      );
+    }
+    if (Array.isArray(env.presets) && env.presets.length > 0) {
+      setPresets(env.presets);
+    }
+  }, []);
+
+  const syncCloudCatalog = useCallback(async () => {
+    setIsSyncingCatalog(true);
+    try {
+      const catalogUrl = isNativeApp()
+        ? `${SITE_URL}/audio/sleep/catalog.json?t=${Date.now()}`
+        : `${assetPath("/audio/sleep/catalog.json")}?t=${Date.now()}`;
+      const res = await fetch(catalogUrl, { cache: "no-store" });
+      if (!res.ok) return;
+      const env = (await res.json()) as CloudSleepCatalogEnvelope;
+      if (env && Array.isArray(env.tracks) && env.tracks.length > 0) {
+        applyCatalogEnvelope(env);
+        try {
+          window.localStorage.setItem(CATALOG_CACHE_KEY, JSON.stringify(env));
+        } catch {
+          // Ignore storage quota errors
+        }
+      }
+    } catch {
+      // Offline — keep bundled or cached catalog
+    } finally {
+      setIsSyncingCatalog(false);
+    }
+  }, [applyCatalogEnvelope]);
+
+  // Hydrate cached cloud catalog & fetch latest over-the-air updates on mount
+  useEffect(() => {
+    try {
+      const cached = window.localStorage.getItem(CATALOG_CACHE_KEY);
+      if (cached) {
+        const parsed = JSON.parse(cached) as CloudSleepCatalogEnvelope;
+        if (parsed && Array.isArray(parsed.tracks) && parsed.tracks.length > 0) {
+          applyCatalogEnvelope(parsed);
+        }
+      }
+    } catch {
+      // Ignore invalid cache
+    }
+    void syncCloudCatalog();
+  }, [applyCatalogEnvelope, syncCloudCatalog]);
+
+  const resolveTrackAudioSrc = useCallback(
+    (track: SleepSoundTrack): string => {
+      if (track.remoteURL) return track.remoteURL;
+      const cleanName = track.fileName.endsWith(".m4a") ? track.fileName : `${track.fileName}.m4a`;
+      // Newly added OTA cloud sounds on installed native Android apps stream directly from abrag.net
+      if (isNativeApp() && !BUNDLED_TRACK_IDS.has(track.id)) {
+        return `${remoteBaseURL}${cleanName}`;
+      }
+      return assetPath(`/audio/sleep/${cleanName}`);
+    },
+    [remoteBaseURL]
+  );
+
   const activeIds = useMemo(
     () => Object.entries(volumes).filter(([, v]) => v > 0.01).map(([id]) => id),
     [volumes]
   );
 
   const filteredTracks = useMemo(
-    () =>
-      category === "all"
-        ? SLEEP_SOUND_LIBRARY
-        : SLEEP_SOUND_LIBRARY.filter((t) => t.category === category),
-    [category]
+    () => (category === "all" ? tracks : tracks.filter((t) => t.category === category)),
+    [category, tracks]
   );
 
   const stopPreview = useCallback(() => {
@@ -65,13 +166,13 @@ export function SleepMixerClient() {
     const map = audioMapRef.current;
     const duckFactor = previewId ? 0.22 : 1;
 
-    for (const track of SLEEP_SOUND_LIBRARY) {
+    for (const track of tracks) {
       const vol = volumes[track.id] || 0;
       let audio = map.get(track.id);
 
       if (vol > 0.01) {
         if (!audio) {
-          audio = new Audio(assetPath(`/audio/sleep/${track.fileName}`));
+          audio = new Audio(resolveTrackAudioSrc(track));
           audio.loop = true;
           audio.preload = "auto";
           map.set(track.id, audio);
@@ -87,7 +188,7 @@ export function SleepMixerClient() {
         audio.currentTime = 0;
       }
     }
-  }, [volumes, isPaused, previewId]);
+  }, [volumes, isPaused, previewId, tracks, resolveTrackAudioSrc]);
 
   // Sleep timer countdown
   useEffect(() => {
@@ -133,18 +234,18 @@ export function SleepMixerClient() {
     setVolumes((prev) => ({ ...prev, [trackId]: val }));
   };
 
-  const handlePreview5s = (trackId: string, fileName: string) => {
+  const handlePreview5s = (track: SleepSoundTrack) => {
     void triggerHaptic("light");
-    if (previewId === trackId) {
+    if (previewId === track.id) {
       stopPreview();
       return;
     }
     stopPreview();
-    const audio = new Audio(assetPath(`/audio/sleep/${fileName}`));
+    const audio = new Audio(resolveTrackAudioSrc(track));
     audio.volume = 0.85;
     audio.loop = false;
     previewAudioRef.current = audio;
-    setPreviewId(trackId);
+    setPreviewId(track.id);
     setPreviewRemaining(5);
     void audio.play().catch(() => {});
 
@@ -203,12 +304,26 @@ export function SleepMixerClient() {
               <span style={{ fontSize: "0.8rem", color: "var(--ink-secondary)" }}>
                 {timerSecondsLeft > 0
                   ? `مؤقت الإيقاف التلقائي: ${formatTimer(timerSecondsLeft)}`
-                  : "20 صوتاً حقيقياً تعمل بدون إنترنت · معاينة 5 ثوانٍ لكل صوت"}
+                  : `${tracks.length} صوتاً استوديو حقيقياً · تحديث تلقائي للمكتبة · معاينة 5 ثوانٍ`}
               </span>
             </div>
           </div>
 
           <div style={{ display: "flex", gap: "0.45rem", alignItems: "center" }}>
+            <button
+              type="button"
+              className="ios-reader-icon-btn"
+              onClick={() => {
+                void triggerHaptic("light");
+                void syncCloudCatalog();
+              }}
+              aria-label="تحديث مكتبة الأصوات السحابية"
+              title="تحديث المكتبة"
+              disabled={isSyncingCatalog}
+            >
+              <RefreshCw size={15} className={isSyncingCatalog ? "animate-spin" : ""} />
+            </button>
+
             {activeIds.length > 0 && (
               <>
                 <button
@@ -262,7 +377,7 @@ export function SleepMixerClient() {
           <h2 className="mapp-section-label">خلطات النوم الجاهزة (دمج تلقائي)</h2>
         </div>
         <div className="sleep-presets-rail">
-          {SLEEP_SOUND_PRESETS.map((preset) => (
+          {presets.map((preset) => (
             <button
               key={preset.id}
               type="button"
@@ -276,31 +391,34 @@ export function SleepMixerClient() {
         </div>
       </section>
 
-      {/* Category Filter Pills */}
+      {/* Dynamic Category Filter Pills */}
       <div className="ios-segmented-wrap" role="tablist" aria-label="تصنيفات أصوات النوم">
         <div className="ios-segmented-track">
-          {SLEEP_SOUND_CATEGORIES.map((c) => (
-            <button
-              key={c.id}
-              type="button"
-              role="tab"
-              aria-selected={category === c.id}
-              className={`ios-segmented-pill${category === c.id ? " is-active" : ""}`}
-              onClick={() => {
-                void triggerHaptic("light");
-                setCategory(c.id);
-              }}
-            >
-              {c.labelAr}
-            </button>
-          ))}
+          {categories.map((c) => {
+            const label = c.id === "all" ? `الكل (${tracks.length})` : c.labelAr;
+            return (
+              <button
+                key={c.id}
+                type="button"
+                role="tab"
+                aria-selected={category === c.id}
+                className={`ios-segmented-pill${category === c.id ? " is-active" : ""}`}
+                onClick={() => {
+                  void triggerHaptic("light");
+                  setCategory(c.id);
+                }}
+              >
+                {label}
+              </button>
+            );
+          })}
         </div>
       </div>
 
       {/* Native Ad #2 (Middle of Sleep Sounds Studio) */}
       <NativeAdSlot slotKey="page-mid" size="small" />
 
-      {/* 20 Sleep Sound Cards Grid */}
+      {/* Studio Sleep Sound Cards Grid */}
       <div className="sleep-tracks-grid">
         {filteredTracks.map((track) => {
           const vol = volumes[track.id] || 0;
@@ -328,7 +446,7 @@ export function SleepMixerClient() {
                   <button
                     type="button"
                     className={`sleep-preview-btn${isPreviewing ? " is-active" : ""}`}
-                    onClick={() => handlePreview5s(track.id, track.fileName)}
+                    onClick={() => handlePreview5s(track)}
                     title="معاينة سريعة لمدة 5 ثوانٍ"
                   >
                     {isPreviewing ? `${previewRemaining}ث` : "معاينة 5ث"}

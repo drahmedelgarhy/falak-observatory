@@ -523,7 +523,7 @@ export function MobileAppHome({
                   <Moon size={21} strokeWidth={2} />
                 </span>
                 <strong className="celestial-tile-title">أصوات النوم</strong>
-                <span className="celestial-tile-sub">20 صوتاً هادئاً</span>
+                <span className="celestial-tile-sub">58 صوتاً استوديو</span>
               </Link>
 
               <Link href="/dreams" className="celestial-app-tile">
