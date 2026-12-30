@@ -34,6 +34,32 @@ function sanitizeForMadarIos(input: string): string {
 
 const SIGN_NAME_BY_SLUG = new Map(ZODIAC_SIGNS.map((s) => [s.slug, s.nameAr]));
 
+const FRIENDSHIP_INSIGHTS = [
+  "تواصل قصير أو مكالمة دافئة مع صديق مقرّب اليوم تمنحك دفعة معنوية رائعة وتفتح باباً لفكرة مشتركة مميزة.",
+  "أجواء الصداقة والعمل الجماعي في أوجها؛ مشاركة اهتماماتك بصدق تقرّب منك الأشخاص الأكثر دعماً ووفاءً.",
+  "استمع أكثر لمن حولك اليوم؛ قد يحمل حديث عابر مع صديق قديم إجابة واضحة لأمر كنت تفكّر فيه منذ فترة.",
+  "الوقت مثالي لتجديد الروابط الاجتماعية أو التخطيط للقاء هادئ يكسر روتين الأسبوع ويعيد لك البهجة والصفاء.",
+  "تجنب سوء الفهم السريع في الرسائل المكتوبة؛ كلمة لطيفة وواضحة تصنع فرقاً كبيراً في علاقات الصداقة اليوم.",
+  "حضورك المتزن يجعلك مصدر ثقة لأصدقائك اليوم؛ قد يُطلب منك رأي صادق يساعد شخصاً عزيزاً على اتخاذ قرار مهم.",
+];
+
+const GOLDEN_HOURS = [
+  "09:30 صباحاً – 11:00 صباحاً",
+  "11:00 صباحاً – 12:30 ظهراً",
+  "04:00 عصراً – 05:30 مساءً",
+  "06:30 مساءً – 08:00 مساءً",
+  "08:00 مساءً – 09:30 مساءً",
+];
+
+function hashSeed(input: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < input.length; i++) {
+    h ^= input.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return Math.abs(h);
+}
+
 export async function GET() {
   const windowInfo = getPublishingWindow();
   const baseDateIso = windowInfo.activeHeadlineDateIso;
@@ -49,10 +75,16 @@ export async function GET() {
     const dateIso = addDaysIso(baseDateIso, offset);
     const dateArabic = formatArabicFullDate(dateIso);
 
-    const guides = ZODIAC_SIGNS.map((sign) => {
+    const guides = ZODIAC_SIGNS.map((sign, signIndex) => {
       const daily = buildDailyHoroscope(sign.slug, dateIso);
       const longArticle = buildFullDailyZodiacArticle(sign.slug, dateIso);
       const bestMatchName = SIGN_NAME_BY_SLUG.get(daily.bestMatchSlug) ?? "الميزان";
+      const seed = hashSeed(`${sign.slug}:${dateIso}`);
+      const friendSign = ZODIAC_SIGNS[(signIndex + 2 + (seed % 7)) % ZODIAC_SIGNS.length];
+      const friendshipAdviceAr = FRIENDSHIP_INSIGHTS[seed % FRIENDSHIP_INSIGHTS.length];
+      const friendshipScore = 76 + (seed % 21);
+      const luckyNumber = (seed % 9) + 1;
+      const goldenHourAr = GOLDEN_HOURS[seed % GOLDEN_HOURS.length];
 
       return {
         signSlug: sign.slug,
@@ -65,6 +97,7 @@ export async function GET() {
         summaryAr: sanitizeForMadarIos(daily.generalText),
         workAdviceAr: sanitizeForMadarIos(daily.careerText),
         relationshipAdviceAr: sanitizeForMadarIos(daily.loveText),
+        friendshipAdviceAr,
         financeAdviceAr: sanitizeForMadarIos(daily.moneyText),
         wellnessAdviceAr: sanitizeForMadarIos(daily.healthText),
         goldenTipAr: sanitizeForMadarIos(daily.advice),
@@ -73,9 +106,14 @@ export async function GET() {
         calmScore: Math.round((daily.scoreLove + daily.scoreHealth) / 2),
         loveScore: daily.scoreLove,
         financeScore: daily.scoreMoney,
+        healthScore: daily.scoreHealth,
+        friendshipScore,
         bestMatchSlug: daily.bestMatchSlug,
         bestMatchNameAr: `برج ${bestMatchName}`,
+        friendshipMatchNameAr: `برج ${friendSign.nameAr}`,
         luckyColor: daily.luckyColor,
+        luckyNumber,
+        goldenHourAr,
         actionChecklist: longArticle.actionChecklist.slice(0, 5).map(sanitizeForMadarIos),
       };
     });
@@ -84,7 +122,6 @@ export async function GET() {
     const dayGeneral = generalPool.filter((a) => a.dateIso === dateIso);
     const fallbackGeneral = dayGeneral.length > 0 ? dayGeneral : generalPool.slice(0, 4);
 
-    // Include daily roundup + cultural zodiac articles + concise daily reading for all 12 signs
     const featuredArticles = [roundup, ...fallbackGeneral].slice(0, 5).map((art) => ({
       slug: art.slug,
       titleAr: sanitizeForMadarIos(art.titleAr),
@@ -99,7 +136,6 @@ export async function GET() {
       actionChecklist: art.actionChecklist.slice(0, 5).map(sanitizeForMadarIos),
     }));
 
-    // Also include 12 per-sign daily articles for the active day (offset === 0) so Madar Magazine has full articles for every zodiac sign!
     const signArticles =
       offset === 0
         ? ZODIAC_SIGNS.map((sign) => {
@@ -107,7 +143,7 @@ export async function GET() {
             return {
               slug: `daily-${sign.slug}-${dateIso}`,
               signSlug: sign.slug,
-              titleAr: `برج ${sign.nameAr} اليوم (${dateArabic}) — الطاقة والعمل والعاطفة`,
+              titleAr: `برج ${sign.nameAr} اليوم (${dateArabic}) — المهنة والحب والصحة والصداقة`,
               categoryLabelAr: "برجك اليومي وطاقة اليوم",
               dateIso,
               dateArabic,
@@ -130,7 +166,7 @@ export async function GET() {
   }
 
   return Response.json({
-    version: 2,
+    version: 3,
     source: "abrag.net",
     brandTitleAr: "برجك اليومي وطاقة اليوم",
     generatedAtUtc: new Date().toISOString(),
