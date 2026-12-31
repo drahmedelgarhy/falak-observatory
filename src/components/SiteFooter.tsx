@@ -126,6 +126,7 @@ export function SiteFooter({ totalPages }: { totalPages: number }) {
               <li><Link href="/profile">ملفي الشخصي (نمط إنستغرام) والأصدقاء</Link></li>
               <li><Link href="/tools#story-card">استوديو بطاقات الستوري 3D</Link></li>
               <li><Link href="/vip">باقة أبراج VIP بلس</Link></li>
+              <li><Link href="/madar">تطبيق مدار للآيفون (Madar iOS)</Link></li>
               <li><Link href="/about">عن {BRAND_DOMAIN} وفريق التحرير</Link></li>
               <li><Link href="/contact">اتصل بنا</Link></li>
               <li><Link href="/privacy">سياسة الخصوصية</Link></li>

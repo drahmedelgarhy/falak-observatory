@@ -548,7 +548,7 @@ export default function HomePage() {
               </div>
 
               <p style={{ fontSize: "0.9rem", color: "#d6eff3", lineHeight: 1.8, margin: "0.35rem 0" }}>
-                نسخة الآيفون الرسمية الأصلية: خريطة سماء يوم ميلادك 360° ومواقع الكواكب والقمر، 58 صوتاً استوديو حقيقياً للنوم العميق وتهدئة الأطفال بدون إنترنت مع معاينة 5 ثوانٍ، 4 ويدجت لشاشة القفل وDynamic Island، مجلة مدار المتجددة، ومفكرة آمنة بـ Face ID.
+                نسخة الآيفون الرسمية الأصلية: برجك اليومي وطاقة اليوم للـ 12 برجاً بتحديث يومي تلقائي (مهنياً، عاطفياً، الصداقة، صحياً، ومالياً)، 5 ويدجت أصلية للشاشة الرئيسية وشاشة القفل وDynamic Island، 58 صوتاً استوديو حقيقياً للنوم العميق وتهدئة الأطفال بدون إنترنت، خريطة سماء يوم ميلادك 360°، بطاقات مشاركة فاخرة، ومفكرة آمنة بـ Face ID.
               </p>
 
               <div style={{ display: "flex", gap: "0.65rem", flexWrap: "wrap", marginTop: "auto", paddingTop: "0.4rem" }}>
@@ -576,6 +576,23 @@ export default function HomePage() {
                   </svg>
                   <span>تحميل مدار من App Store</span>
                 </a>
+                <Link
+                  href="/madar"
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    padding: "0.72rem 1.15rem",
+                    borderRadius: "999px",
+                    background: "rgba(255, 255, 255, 0.14)",
+                    color: "#ffffff",
+                    fontWeight: 700,
+                    fontSize: "0.86rem",
+                    textDecoration: "none",
+                    border: "1px solid rgba(255, 255, 255, 0.28)",
+                  }}
+                >
+                  استعراض مميزات الآيفون ←
+                </Link>
               </div>
             </div>
 
