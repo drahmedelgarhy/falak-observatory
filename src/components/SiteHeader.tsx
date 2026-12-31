@@ -396,7 +396,7 @@ export function SiteHeader({
         <div className="container telemetry-inner">
           <div className="telemetry-group">
             <span className="telemetry-item">
-              <img src={assetPath("/images/lunar-macro.jpg")} alt="طور القمر اليوم" className="telemetry-moon-thumb" />
+              <img src={assetPath("/images/lunar-macro-thumb.webp")} alt="طور القمر اليوم" width={22} height={22} className="telemetry-moon-thumb" />
               <span>
                 القمر في <strong className="telemetry-gold">{liveTelemetry.lunar.moonSignNameAr}</strong> ({liveTelemetry.lunar.moonDegree}°)
               </span>

@@ -115,7 +115,7 @@ export function ZodiacWelcomePicker() {
         aria-label="أهلاً بك في تطبيق أبراج"
       >
         <img
-          src={assetPath("/images/welcome-cosmic-horizon.jpg")}
+          src={assetPath("/images/welcome-cosmic-horizon.webp")}
           alt=""
           aria-hidden="true"
           className="celestial-welcome-bg-art"

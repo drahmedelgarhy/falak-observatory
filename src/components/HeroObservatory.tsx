@@ -368,7 +368,7 @@ export function HeroObservatory({
           <div className="hero-col hero-col-telemetry">
             {/* Photorealistic Lunar Card */}
             <div className="lunar-card">
-              <img src={assetPath("/images/lunar-macro.jpg")} alt={liveState.lunar.phaseNameAr} className="lunar-photo" />
+              <img src={assetPath("/images/lunar-macro.webp")} alt={liveState.lunar.phaseNameAr} width={72} height={72} className="lunar-photo" />
               <div>
                 <div style={{ fontSize: "0.72rem", color: "var(--gold)", fontWeight: 600 }}>مؤشر القمر اللحظي</div>
                 <div className="font-serif" style={{ fontSize: "1.2rem", fontWeight: 700, lineHeight: 1.3 }}>

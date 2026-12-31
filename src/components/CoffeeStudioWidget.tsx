@@ -144,8 +144,9 @@ export function CoffeeStudioWidget() {
 
         <div className="photo-frame" style={{ aspectRatio: "4 / 3" }}>
           <img
-            src={previewUrl || assetPath("/images/studio-coffee.jpg")}
+            src={previewUrl || assetPath("/images/studio-coffee.webp")}
             alt="استوديو قراءة الفنجان العربي الفاخر"
+            loading="lazy"
           />
           <div className="photo-overlay-caption">
             <span className="eyebrow" style={{ color: "#E7CB8F" }}>

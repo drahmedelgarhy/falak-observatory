@@ -27,7 +27,7 @@ export const EDITORIAL_ARTICLES: EditorialArticle[] = [
     authorRoleAr: "محررة الشؤون الفلكية والتحليل النفسي",
     publishedAt: "2026-11-29",
     readingMinutes: 6,
-    image: "/images/editorial-lead.jpg",
+    image: "/images/editorial-lead.webp",
     featured: true,
     trendingRank: 1,
     sections: [
@@ -112,7 +112,7 @@ export const EDITORIAL_ARTICLES: EditorialArticle[] = [
     authorRoleAr: "محررة العلاقات وتوافق الأبراج",
     publishedAt: "2026-11-27",
     readingMinutes: 5,
-    image: "/images/dreams-night.jpg",
+    image: "/images/dreams-night.webp",
     trendingRank: 3,
     sections: [
       {
@@ -146,7 +146,7 @@ export const EDITORIAL_ARTICLES: EditorialArticle[] = [
     authorRoleAr: "باحث في التراث العربي وتفسير الرموز",
     publishedAt: "2026-11-26",
     readingMinutes: 6,
-    image: "/images/dreams-night.jpg",
+    image: "/images/dreams-night.webp",
     trendingRank: 4,
     sections: [
       {
@@ -180,7 +180,7 @@ export const EDITORIAL_ARTICLES: EditorialArticle[] = [
     authorRoleAr: "محررة الثقافة والرموز التراثية",
     publishedAt: "2026-11-25",
     readingMinutes: 5,
-    image: "/images/studio-coffee.jpg",
+    image: "/images/studio-coffee.webp",
     trendingRank: 5,
     sections: [
       {

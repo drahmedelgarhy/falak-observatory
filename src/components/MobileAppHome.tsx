@@ -460,8 +460,10 @@ export function MobileAppHome({
             aria-label="القمر اليوم والساعة الذهبية — اضغط لمشاركة رسالة اليوم"
           >
             <img
-              src={assetPath("/images/lunar-macro.jpg")}
+              src={assetPath("/images/lunar-macro.webp")}
               alt={`طور القمر اليوم: ${liveData.lunar.phaseNameAr}`}
+              width={56}
+              height={56}
               className="celestial-moon-photo"
             />
             <div className="celestial-moon-copy">

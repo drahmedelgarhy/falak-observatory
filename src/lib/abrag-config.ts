@@ -55,8 +55,8 @@ export const ARTICLE_IMAGE_LIBRARY = {
   brandEmblemGlass: "/images/abrag-emblem-3d-glass.webp",
   brandWordmarkGlass: "/images/abrag-wordmark-3d-glass.webp",
   appIcon: "/images/app-icon.png",
-  coffeeCover: "/images/studio-coffee.jpg",
-  dreamsCover: "/images/dreams-night.jpg",
+  coffeeCover: "/images/studio-coffee.webp",
+  dreamsCover: "/images/dreams-night.webp",
 } as const;
 
 export function getZodiacAnimeIcon(slug: string): string {
