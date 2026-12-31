@@ -34,12 +34,12 @@ import {
   BRAND_DOMAIN,
   BRAND_NAME_AR,
   SITE_URL,
+  countArabicWords,
   getPublishingWindow,
 } from "@/lib/abrag-config";
-import { buildFullDailyZodiacArticle } from "@/lib/free-article-engine";
 import { assetPath } from "@/lib/asset-path";
 import { JsonLd } from "@/components/JsonLd";
-import { SignDailyPortalClient } from "@/components/SignDailyPortalClient";
+import { SignDailySummaryCard } from "@/components/SignDailySummaryCard";
 import { SignHeroDailyActions } from "@/components/SignHeroDailyActions";
 import { SignSegmentedNav } from "@/components/SignSegmentedNav";
 import { NativeAdSlot } from "@/components/NativeAdSlot";
@@ -70,8 +70,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     .filter(Boolean)
     .join(" و");
 
-  const title = `${sign.fullNameAr} | الصفات، العيوب، التوافق وحظك اليوم — ${BRAND_NAME_AR}`;
-  const description = `${sign.fullNameAr} (${sign.dateRangeAr}): الدليل الشامل لصفات وعيوب وطالع ${sign.nameAr}، القمر والزهرة، الغيرة والتوافق مع ${bestMatchNames}، وحظك اليوم المحدّث.`;
+  const title = `${sign.fullNameAr}: الصفات، العيوب، التوافق ودليل الشخصية الكامل — ${BRAND_NAME_AR}`;
+  const description = `${sign.fullNameAr} (${sign.dateRangeAr}): الموسوعة الشاملة لصفات وعيوب وطالع ${sign.nameAr}، القمر والزهرة، الغيرة والتوافق مع ${bestMatchNames}، مع ملخص طاقة اليوم.`;
 
   return {
     title: { absolute: title },
@@ -109,9 +109,6 @@ export default async function SignPortalPage({ params }: PageProps) {
   const todayDaily = todayAll.find((h) => h.signSlug === sign.slug) || todayAll[0];
   const tomorrowDaily = tomorrowAll.find((h) => h.signSlug === sign.slug) || tomorrowAll[0];
 
-  const todayArticle = buildFullDailyZodiacArticle(sign.slug, pub.todayIso);
-  const tomorrowArticle = buildFullDailyZodiacArticle(sign.slug, pub.tomorrowIso);
-  const activeArticle = pub.isTomorrowPublished ? tomorrowArticle : todayArticle;
   const periodic = getPeriodicForecasts(sign.slug);
   const enc = getZodiacEncyclopedia(sign.slug);
   const deep = getDeepSignGuide(sign.slug);
@@ -122,9 +119,62 @@ export default async function SignPortalPage({ params }: PageProps) {
     ...paaFaqs,
     ...deep.extraFaqs,
     ...enc.comprehensiveFaqs,
-    ...activeArticle.faqs.slice(0, 2),
   ];
 
+  // Calculate actual Arabic word count from real rendered evergreen page content (no fabricated constants)
+  const actualWordCount = countArabicWords(
+    [
+      sign.overviewAr,
+      sign.loveProfileAr,
+      sign.careerProfileAr,
+      sign.manProfileAr,
+      sign.womanProfileAr,
+      ...sign.strengths,
+      ...sign.challenges,
+      enc.geoDefinitionAr,
+      ...enc.deepPsychologyAr,
+      ...enc.detailedStrengths.map((s) => `${s.title} ${s.detail}`),
+      ...enc.detailedChallenges.map((c) => `${c.title} ${c.growthTip}`),
+      ...enc.hiddenSecrets,
+      ...enc.decans.map((d) => `${d.archetypeAr} ${d.descriptionAr}`),
+      enc.manDossier.overviewAr,
+      enc.manDossier.inLoveAr,
+      enc.manDossier.howToAttractAr,
+      enc.manDossier.whenAngryAr,
+      enc.manDossier.idealPartnerAr,
+      enc.womanDossier.overviewAr,
+      enc.womanDossier.inLoveAr,
+      enc.womanDossier.styleAndPresenceAr,
+      enc.womanDossier.howToWinHerHeartAr,
+      enc.womanDossier.dealBreakersAr,
+      enc.childDossier.personalityAr,
+      enc.childDossier.parentingGuideAr,
+      enc.friendshipStyleAr,
+      enc.moneyMindsetAr,
+      deep.risingSignAr.firstImpression,
+      deep.risingSignAr.innerVsOuter,
+      deep.risingSignAr.careerAndSocial,
+      deep.planetsInSignAr.moon,
+      deep.planetsInSignAr.venus,
+      deep.planetsInSignAr.mars,
+      deep.planetsInSignAr.mercury,
+      deep.relationshipPsychologyAr.jealousy,
+      deep.relationshipPsychologyAr.silenceAndIgnoring,
+      deep.relationshipPsychologyAr.reconciliation,
+      deep.relationshipPsychologyAr.breakupAndReturn,
+      deep.relationshipPsychologyAr.trustKeys,
+      deep.deepTraitsAr.weaknessesHonest,
+      deep.deepTraitsAr.whatTheyLove,
+      deep.deepTraitsAr.whatTheyHate,
+      deep.deepTraitsAr.monthsBreakdown,
+      deep.deepTraitsAr.growthBlueprint,
+      todayDaily.generalText,
+      todayDaily.advice,
+      ...combinedFaqs.map((f) => `${f.q} ${f.a}`),
+    ].join(" ")
+  );
+
+  const EVERGREEN_UPDATED_ISO = "2026-12-31";
   const todayArticleUrl = `${SITE_URL}/daily-horoscopes/${sign.slug}/`;
   const signKeywords = getSignKeywordCluster(sign);
   const profileGraphSchema = {
@@ -133,9 +183,9 @@ export default async function SignPortalPage({ params }: PageProps) {
       {
         ...buildWebPageNode({
           url: `${SITE_URL}/horoscope/${sign.slug}/`,
-          name: `${sign.fullNameAr} | الصفات، العيوب، التوافق وحظك اليوم — ${BRAND_NAME_AR}`,
+          name: `${sign.fullNameAr}: الصفات، العيوب، التوافق ودليل الشخصية الكامل — ${BRAND_NAME_AR}`,
           description: enc.geoDefinitionAr,
-          dateModified: activeArticle.dateIso,
+          dateModified: EVERGREEN_UPDATED_ISO,
           mainEntityId: `${SITE_URL}/horoscope/${sign.slug}/#article`,
           speakableSelectors: ["h1", ".quick-answer-text", ".faq-q", ".faq-a"],
         }),
@@ -151,13 +201,13 @@ export default async function SignPortalPage({ params }: PageProps) {
         "@type": "Article",
         "@id": `${SITE_URL}/horoscope/${sign.slug}/#article`,
         mainEntityOfPage: { "@id": `${SITE_URL}/horoscope/${sign.slug}/#webpage` },
-        headline: `${sign.fullNameAr} — الدليل الشامل للصفات والعيوب والتوافق وحظك اليوم`,
+        headline: `${sign.fullNameAr} — الدليل الشامل للصفات والعيوب والتوافق والشخصية`,
         description: enc.geoDefinitionAr,
         about: { "@id": `${SITE_URL}/horoscope/${sign.slug}/#entity` },
         image: `${SITE_URL}${ARTICLE_IMAGE_LIBRARY.dailyHoroscopeCover}`,
-        datePublished: activeArticle.dateIso,
-        dateModified: activeArticle.dateIso,
-        wordCount: activeArticle.wordCount + 3600,
+        datePublished: "2026-12-12",
+        dateModified: EVERGREEN_UPDATED_ISO,
+        wordCount: actualWordCount,
         inLanguage: "ar",
         keywords: signKeywords.join(", "),
         author: {
@@ -239,7 +289,7 @@ export default async function SignPortalPage({ params }: PageProps) {
             </div>
 
             <h1 className="font-serif encyclopedia-h1">
-              {sign.fullNameAr} — الدليل الشامل للصفات والعيوب والتوافق وحظك اليوم
+              {sign.fullNameAr} — الدليل الشامل للصفات والعيوب والتوافق والشخصية
             </h1>
 
             <p className="encyclopedia-motto">«{sign.mottoAr}»</p>
@@ -253,7 +303,7 @@ export default async function SignPortalPage({ params }: PageProps) {
               <span className="tag-pill">الطبيعة: {sign.modalityAr}</span>
               <span className="tag-pill">الحاكم الرمزي: {sign.rulingPlanetAr}</span>
               <span className="tag-pill">الحجر الكريم: {sign.gemstoneAr}</span>
-              <span className="tag-pill">آخر تحديث: {activeArticle.dateArabic}</span>
+              <span className="tag-pill">ملخص اليوم: {pub.activeHeadlineDateArabic}</span>
             </div>
           </div>
         </div>
@@ -736,26 +786,28 @@ export default async function SignPortalPage({ params }: PageProps) {
         </div>
       </section>
 
-      {/* 10. DAILY HOROSCOPE & TOMORROW (10 PM) FULL ARTICLE + PERIODIC GUIDES */}
+      {/* 10. CONCISE DAILY SUMMARY CARD + LINK TO DEDICATED DAILY HOROSCOPE PAGE + PERIODIC GUIDES */}
       <section id="daily-horoscope" className="encyclopedia-section">
         <div className="section-header-bar">
           <div>
             <span className="eyebrow">
               <span className="eyebrow-rule" />
-              التحديث اليومي المباشر · إصدار الساعة 10 مساءً
+              ملخص طاقة اليوم · {BRAND_NAME_AR}
             </span>
-            <h2 className="section-title">حظك اليوم ومقالة الغد الكاملة لـ {sign.fullNameAr}</h2>
+            <h2 className="section-title">نظرة سريعة على يوم {sign.fullNameAr} والتوقعات الدورية</h2>
           </div>
+          <Link href={`/daily-horoscopes/${sign.slug}`} className="btn-outline btn-sm">
+            <span>صفحة حظك اليوم الكاملة</span>
+            <ArrowLeft size={14} />
+          </Link>
         </div>
 
-        <SignDailyPortalClient
+        <SignDailySummaryCard
           sign={sign}
-          todayDaily={todayDaily}
-          tomorrowDaily={tomorrowDaily}
-          todayArticle={todayArticle}
-          tomorrowArticle={tomorrowArticle}
-          defaultTomorrow={pub.isTomorrowPublished}
-          nextPublishLabelAr={pub.nextPublishLabelAr}
+          initialTodayDaily={todayDaily}
+          initialTomorrowDaily={tomorrowDaily}
+          initialDateIso={pub.activeHeadlineDateIso}
+          initialIsTomorrow={pub.isTomorrowPublished}
         />
 
         {/* Periodic Self-Development Guides: Weekly / Monthly / Yearly */}

@@ -36,8 +36,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const sign = getSignBySlug(slug);
   if (!sign) return { title: "البرج غير موجود" };
 
-  const title = `حظك اليوم ${sign.fullNameAr} — تحديث يومي في الحب والعمل والمال | ${BRAND_NAME_AR}`;
-  const description = `اقرأ حظك اليوم لـ ${sign.fullNameAr} (${sign.dateRangeAr}) محدّثاً يومياً الساعة 10 مساءً: نصائح عملية في العمل والعاطفة والمال والصحة، مع دليل حظك غداً بدون تنبؤات مستقبلية.`;
+  const pub = getPublishingWindow();
+  const activeDateAr = pub.activeHeadlineDateArabic;
+  const title = `حظك اليوم ${sign.fullNameAr} (${activeDateAr}) — العمل والحب والمال | ${BRAND_NAME_AR}`;
+  const description = `قراءة حظك اليوم لـ ${sign.fullNameAr} بتاريخ ${activeDateAr} بتوقيت القاهرة: مؤشرات العمل والعاطفة والمال والصحة، ونصيحة اليوم العملية مع إصدار الغد.`;
 
   return {
     title: { absolute: title },
@@ -93,7 +95,7 @@ export default async function PermanentDailySignPage({ params }: PageProps) {
       {
         ...buildWebPageNode({
           url: pageUrl,
-          name: `حظك اليوم ${sign.fullNameAr} — تحديث يومي في الحب والعمل والمال | ${BRAND_NAME_AR}`,
+          name: `حظك اليوم ${sign.fullNameAr} (${activeArticle.dateArabic}) — ${BRAND_NAME_AR}`,
           description: activeArticle.metaDescription,
           dateModified: activeArticle.dateIso,
           mainEntityId: `${pageUrl}#article`,
@@ -110,7 +112,7 @@ export default async function PermanentDailySignPage({ params }: PageProps) {
         "@type": "Article",
         "@id": `${pageUrl}#article`,
         mainEntityOfPage: { "@id": `${pageUrl}#webpage` },
-        headline: `حظك اليوم ${sign.fullNameAr} — التحديث اليومي والغد`,
+        headline: `حظك اليوم ${sign.fullNameAr} — ${activeArticle.dateArabic}`,
         description: activeArticle.metaDescription,
         image: `${SITE_URL}${ARTICLE_IMAGE_LIBRARY.dailyHoroscopeCover}`,
         datePublished: activeArticle.dateIso,
@@ -173,7 +175,7 @@ export default async function PermanentDailySignPage({ params }: PageProps) {
             </div>
 
             <h1 className="font-serif encyclopedia-h1">
-              حظك اليوم {sign.fullNameAr} — التحديث اليومي والغد
+              حظك اليوم {sign.fullNameAr} — {activeArticle.dateArabic}
             </h1>
 
             <div className="encyclopedia-pill-row" style={{ marginTop: "0.6rem" }}>
@@ -225,6 +227,8 @@ export default async function PermanentDailySignPage({ params }: PageProps) {
         tomorrowArticle={tomorrowArticle}
         defaultTomorrow={pub.isTomorrowPublished}
         nextPublishLabelAr={pub.nextPublishLabelAr}
+        hideQuickAnswer
+        bookmarkHref={`/daily-horoscopes/${sign.slug}`}
       />
 
       {/* Native Ad #2 (Middle of Daily Sign Page) */}

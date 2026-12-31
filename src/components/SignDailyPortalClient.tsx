@@ -19,6 +19,8 @@ interface SignDailyPortalClientProps {
   tomorrowArticle: GeneratedLongArticle;
   defaultTomorrow: boolean;
   nextPublishLabelAr: string;
+  hideQuickAnswer?: boolean;
+  bookmarkHref?: string;
 }
 
 export function SignDailyPortalClient({
@@ -29,6 +31,8 @@ export function SignDailyPortalClient({
   tomorrowArticle,
   defaultTomorrow,
   nextPublishLabelAr,
+  hideQuickAnswer = false,
+  bookmarkHref,
 }: SignDailyPortalClientProps) {
   const { theme } = useFalakTheme();
   const [livePortal, setLivePortal] = useState(() => ({
@@ -54,9 +58,8 @@ export function SignDailyPortalClient({
         nextPublishLabelAr: win.nextPublishLabelAr,
       });
     }
-    if (hasTomorrowParam || win.isTomorrowPublished) {
-      setDayMode("tomorrow");
-    }
+    // Always sync dayMode to Egypt local time (Africa/Cairo) so builds from 10 PM never get stuck on tomorrow the next morning
+    setDayMode(hasTomorrowParam || win.isTomorrowPublished ? "tomorrow" : "today");
   }, [sign.slug, todayDaily.dateIso, defaultTomorrow]);
 
   const daily = dayMode === "tomorrow" ? livePortal.tomorrowDaily : livePortal.todayDaily;
@@ -110,20 +113,22 @@ export function SignDailyPortalClient({
             <span>{article.wordCount} كلمة · 0% تنبؤ مستقبلي</span>
           </span>
           <BookmarkButton
-            href={`/horoscope/${sign.slug}`}
+            href={bookmarkHref || `/daily-horoscopes/${sign.slug}`}
             title={`${sign.fullNameAr} — ${article.dateArabic}`}
             category="حظك اليوم"
           />
         </div>
       </div>
 
-      {/* GEO Front-Loaded Quick Answer Box */}
-      <div className="quick-answer-box">
-        <span className="quick-answer-label">
-          الخلاصة السريعة · {sign.fullNameAr} ({article.dateArabic})
-        </span>
-        <p className="quick-answer-text">{article.quickAnswerAr}</p>
-      </div>
+      {/* GEO Front-Loaded Quick Answer Box (omitted when parent page already renders it) */}
+      {!hideQuickAnswer && (
+        <div className="quick-answer-box">
+          <span className="quick-answer-label">
+            الخلاصة السريعة · {sign.fullNameAr} ({article.dateArabic})
+          </span>
+          <p className="quick-answer-text">{article.quickAnswerAr}</p>
+        </div>
+      )}
 
       {/* Interactive Daily Sign Dashboard (3D Sculpted Medallion + Live Daily Scores) */}
       <div className="editorial-split-2" style={{ marginTop: "1.25rem" }}>
@@ -260,7 +265,7 @@ export function SignDailyPortalClient({
           />
           <div className="photo-overlay-caption">
             <span className="tag-pill tag-pill-gold" style={{ width: "fit-content", marginBottom: "0.5rem" }}>
-              مكتبة صور abrag.net الموحدة · {article.wordCount} كلمة حصرية
+              {sign.fullNameAr} · {article.dateArabic}
             </span>
             <h2 style={{ margin: 0, color: "#ffffff", fontSize: "clamp(1.35rem, 2.4vw, 2rem)" }}>
               {article.titleAr}
@@ -303,16 +308,13 @@ export function SignDailyPortalClient({
           </ul>
         </div>
 
-        {/* Entertainment Studios Quick CTA */}
+        {/* Sign-Specific Navigation CTA */}
         <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap", marginTop: "1.5rem" }}>
-          <Link href="/face-reading" className="btn-primary btn-sm">
-            جرّب تحليل ملامح الوجه الترفيهي
+          <Link href={`/horoscope/${sign.slug}`} className="btn-primary btn-sm">
+            ملف وصفات {sign.fullNameAr} الكامل
           </Link>
-          <Link href="/palm-reading" className="btn-outline btn-sm">
-            جرّب قراءة كف اليد الترفيهي
-          </Link>
-          <Link href="/coffee-reading" className="btn-outline btn-sm">
-            استوديو قراءة الفنجان الترفيهي
+          <Link href="/compatibility" className="btn-outline btn-sm">
+            توافق {sign.fullNameAr} مع الأبراج
           </Link>
         </div>
       </article>
