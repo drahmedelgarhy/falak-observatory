@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { WifiOff } from "lucide-react";
 import { initNativeShell, isNativeApp } from "@/lib/native-bridge";
@@ -11,12 +12,25 @@ import {
 } from "@/lib/admob-service";
 import { syncAndroidHomeWidgets } from "@/lib/widget-bridge";
 import { recordDailyVisit } from "@/lib/user-store";
-import { OnboardingModal } from "./OnboardingModal";
-import { ZodiacWelcomePicker } from "./ZodiacWelcomePicker";
-import { CoinGateModal } from "./CoinGateModal";
 import { PwaInstallPrompt } from "./PwaInstallPrompt";
 import { GoogleAnalyticsTracker } from "./GoogleAnalyticsTracker";
-import { ForceUpdateAndNotificationsController } from "./ForceUpdateModal";
+
+const OnboardingModal = dynamic(
+  () => import("./OnboardingModal").then((m) => m.OnboardingModal),
+  { ssr: false }
+);
+const ZodiacWelcomePicker = dynamic(
+  () => import("./ZodiacWelcomePicker").then((m) => m.ZodiacWelcomePicker),
+  { ssr: false }
+);
+const CoinGateModal = dynamic(
+  () => import("./CoinGateModal").then((m) => m.CoinGateModal),
+  { ssr: false }
+);
+const ForceUpdateAndNotificationsController = dynamic(
+  () => import("./ForceUpdateModal").then((m) => m.ForceUpdateAndNotificationsController),
+  { ssr: false }
+);
 
 export function NativeAppRuntime() {
   const pathname = usePathname() || "/";

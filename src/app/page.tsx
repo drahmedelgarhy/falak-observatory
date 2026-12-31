@@ -20,7 +20,7 @@ import {
 } from "@/lib/abrag-config";
 import { buildFullDailyZodiacArticle } from "@/lib/free-article-engine";
 import { HeroObservatory } from "@/components/HeroObservatory";
-import { MobileAppHome } from "@/components/MobileAppHome";
+import { NativeMobileHomeGate } from "@/components/NativeMobileHomeGate";
 import { ZodiacCardsGrid } from "@/components/ZodiacCardsGrid";
 import { HomeDailyRoundupCard } from "@/components/HomeDailyRoundupCard";
 import { DailyOracleCard } from "@/components/DailyOracleCard";
@@ -178,15 +178,8 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* MOBILE & TABLET NATIVE APP HOME (<= 1024px ONLY — ZERO DESKTOP IMPACT) */}
-      <div className="mobile-tablet-home-only">
-        <MobileAppHome
-          dailyHoroscopes={todayHoroscopes}
-          lunar={lunar}
-          gregorianDate={dates.gregorian}
-          featuredArticles={EDITORIAL_ARTICLES.slice(0, 4)}
-        />
-      </div>
+      {/* NATIVE CAPACITOR MOBILE HOME (MOUNTED CLIENT-SIDE ONLY INSIDE NATIVE APP — ZERO WEB DOM/RSC BLOAT) */}
+      <NativeMobileHomeGate />
 
       {/* DESKTOP FLAGSHIP OBSERVATORY & MAGAZINE HOME (>= 1025px UNTOUCHED) */}
       <div className="desktop-home-only">
