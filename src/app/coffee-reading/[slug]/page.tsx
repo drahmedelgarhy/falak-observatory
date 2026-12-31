@@ -43,7 +43,11 @@ export default async function CoffeeSymbolDetailPage({ params }: PageProps) {
   if (!sym && !generated) notFound();
 
   if (sym) {
-    const others = COFFEE_SYMBOLS.filter((c) => c.slug !== sym.slug).slice(0, 6);
+    const symIdx = COFFEE_SYMBOLS.findIndex((c) => c.slug === sym.slug);
+    const pool = COFFEE_SYMBOLS.filter((c) => c.slug !== sym.slug);
+    const sameCat = pool.filter((c) => c.categoryAr === sym.categoryAr);
+    const rotated = symIdx >= 0 ? [...pool.slice(symIdx), ...pool.slice(0, symIdx)] : pool;
+    const others = [...sameCat, ...rotated.filter((c) => !sameCat.includes(c))].slice(0, 6);
     const pageUrl = `${SITE_URL}/coffee-reading/${sym.slug}/`;
     const schema = {
       "@context": "https://schema.org",
@@ -92,9 +96,6 @@ export default async function CoffeeSymbolDetailPage({ params }: PageProps) {
             </span>
             <p className="quick-answer-text">{sym.summaryAr}</p>
           </div>
-          <p style={{ fontSize: "1.05rem", color: "var(--ink-secondary)", marginTop: "0.85rem", lineHeight: 1.85 }}>
-            {sym.summaryAr}
-          </p>
 
           <div className="editorial-split-3" style={{ marginTop: "2rem", borderTop: "1px solid var(--hairline)", borderBottom: "1px solid var(--hairline)", background: "var(--bg-surface)" }}>
             <div className="editorial-pane">
@@ -128,8 +129,9 @@ export default async function CoffeeSymbolDetailPage({ params }: PageProps) {
           <div className="hairline-grid-3">
             {others.map((o) => (
               <Link key={o.slug} href={`/coffee-reading/${o.slug}`} className="hairline-cell">
-                <strong className="font-serif" style={{ fontSize: "1.2rem" }}>رمز {o.nameAr}</strong>
-                <p style={{ fontSize: "0.84rem", color: "var(--ink-secondary)" }}>{o.summaryAr}</p>
+                <span className="tag-pill">{o.energyAr}</span>
+                <strong className="font-serif" style={{ fontSize: "1.14rem" }}>رمز {o.nameAr} في الفنجان</strong>
+                <span style={{ fontSize: "0.8rem", color: "var(--gold)", marginTop: "0.25rem" }}>دلالة الرمز ←</span>
               </Link>
             ))}
           </div>

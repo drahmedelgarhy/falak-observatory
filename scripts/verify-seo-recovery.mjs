@@ -102,15 +102,11 @@ check("robots.txt declares sitemap.xml", robotsTxt.includes("Sitemap: https://ab
 const sitemapXml = fs.readFileSync(path.join(outDir, "sitemap.xml"), "utf8");
 const locMatches = [...sitemapXml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
 const lastmodMatches = [...sitemapXml.matchAll(/<lastmod>([^<]+)<\/lastmod>/g)].map((m) => m[1]);
-const minuteCounts = {};
-for (const lm of lastmodMatches) {
-  const key = lm.slice(0, 16);
-  minuteCounts[key] = (minuteCounts[key] || 0) + 1;
-}
-const maxSameMinute = Math.max(0, ...Object.values(minuteCounts));
+const distinctDates = new Set(lastmodMatches.map((lm) => lm.slice(0, 10)));
+const buildTodayCount = lastmodMatches.filter((lm) => lm.startsWith("2026-12-31")).length;
 check("sitemap.xml excludes empty seed member profile", !locMatches.includes("https://abrag.net/community/member/ahmedelgarhy/"));
 check("sitemap.xml includes /madar/", locMatches.includes("https://abrag.net/madar/"));
-check("sitemap.xml lastModified not mass-stamped with build timestamp", maxSameMinute <= 60, `maxSameMinute=${maxSameMinute}, totalLocs=${locMatches.length}`);
+check("sitemap.xml uses distinct real lastModified dates (not mass-stamped)", distinctDates.size >= 15 && buildTodayCount <= 60, `distinctDates=${distinctDates.size}, dec31Count=${buildTodayCount}, totalLocs=${locMatches.length}`);
 
 // 7. Homepage MobileAppHome web separation check
 const homeHtml = fs.readFileSync(path.join(outDir, "index.html"), "utf8");

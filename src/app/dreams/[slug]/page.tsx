@@ -44,7 +44,11 @@ export default async function DreamDetailPage({ params }: PageProps) {
 
   if (!seeded && !generated) notFound();
 
-  const related = DREAM_ENTRIES.filter((d) => d.slug !== slug).slice(0, 6);
+  const currentIdx = DREAM_ENTRIES.findIndex((d) => d.slug === slug);
+  const pool = DREAM_ENTRIES.filter((d) => d.slug !== slug);
+  const sameCategory = seeded ? pool.filter((d) => d.categoryAr === seeded.categoryAr) : [];
+  const rotatedPool = currentIdx >= 0 ? [...pool.slice(currentIdx), ...pool.slice(0, currentIdx)] : pool;
+  const related = [...sameCategory, ...rotatedPool.filter((d) => !sameCategory.includes(d))].slice(0, 6);
 
   if (seeded) {
     const pageUrl = `${SITE_URL}/dreams/${seeded.slug}/`;
@@ -171,8 +175,8 @@ export default async function DreamDetailPage({ params }: PageProps) {
             {related.map((r) => (
               <Link key={r.slug} href={`/dreams/${r.slug}`} className="hairline-cell">
                 <span className="tag-pill">{r.categoryAr}</span>
-                <strong className="font-serif" style={{ fontSize: "1.18rem" }}>تفسير حلم {r.symbolAr}</strong>
-                <p style={{ fontSize: "0.82rem", color: "var(--ink-secondary)" }}>{r.excerptAr.slice(0, 110)}...</p>
+                <strong className="font-serif" style={{ fontSize: "1.14rem" }}>تفسير حلم {r.symbolAr}</strong>
+                <span style={{ fontSize: "0.8rem", color: "var(--gold)", marginTop: "0.25rem" }}>اقرأ التفسير الكامل ←</span>
               </Link>
             ))}
           </div>

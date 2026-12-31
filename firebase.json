@@ -31,11 +31,29 @@
     ],
     "cleanUrls": true,
     "trailingSlash": true,
+    "redirects": [
+      {
+        "regex": "^/articles/daily-horoscope-roundup-\\d{4}-\\d{2}-\\d{2}/?$",
+        "destination": "/daily-horoscopes/",
+        "type": 301
+      },
+      {
+        "regex": "^/community/post/welcome-to-abrag/?$",
+        "destination": "/community/",
+        "type": 301
+      }
+    ],
     "headers": [
       {
         "source": "/_next/static/**",
         "headers": [
           { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+        ]
+      },
+      {
+        "source": "/@(images|icons)/**",
+        "headers": [
+          { "key": "Cache-Control", "value": "public, max-age=2592000, stale-while-revalidate=86400" }
         ]
       },
       {
