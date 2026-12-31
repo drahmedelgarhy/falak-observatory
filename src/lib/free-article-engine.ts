@@ -82,8 +82,35 @@ const WELLNESS_HABITS = [
   "وازِن بين طموحك العملي وحق جسدك في الراحة؛ فترات الاستراحة القصيرة ليست إضاعة للوقت بل استثمار مباشر في جودة قراراتك وصحتك على المدى الطويل.",
 ];
 
+const ELEMENT_DAILY_ACTIONS: Record<string, { focus: string; relation: string; money: string; health: string }> = {
+  "ناري": {
+    focus: "وجّه حماسك الصباحي لإنهاء أصعب خطوة عملية قبل الظهيرة دون تشتيت طاقتك في مهام جانبية.",
+    relation: "امنح من حولك مساحة للتعبير الهادئ واستمع للتفاصيل قبل إطلاق مبادرتك السريعة.",
+    money: "فرّق بين الحماس الفوري والقيمة المستدامة قبل أي التزام مالي جديد هذا الأسبوع.",
+    health: "أفرغ طاقتك الزائدة بمشي سريع أو تمرين إطالة مسائي يهدّئ إيقاعك قبل النوم.",
+  },
+  "ترابي": {
+    focus: "رتّب جدولك في 3 خطوات ملموسة قابلة للقياس، واحتفل بإنجاز كل خطوة بهدوء.",
+    relation: "عبّر عن اهتمامك العملي بكلمة دافئة مباشرة تكسر روتين الانشغال اليومي.",
+    money: "راجع التزاماتك الثابتة وابحث عن بند واحد يمكن تحسين كفاءته على المدى المتوسط.",
+    health: "خفّف تيبّس الجلوس الطويل بتمارين رقبة وكتفين منتصف النهار ووجبة متوازنة.",
+  },
+  "هوائي": {
+    focus: "دوّن أفكارك السريعة في قائمة واحدة واختر فكرة وحيدة لتحويلها اليوم إلى مخرج فعلي.",
+    relation: "اختر حواراً عميقاً قصيراً مع شخص مقرّب بدلاً من التشتت بين رسائل سطحية كثيرة.",
+    money: "قيّم اشتراكاتك ومشترياتك الرقمية الصغيرة؛ تنظيم التفاصيل يرفع فائضك الشهري.",
+    health: "امنح ذهنك 20 دقيقة صمت بعيداً عن الإشعارات والشاشات لتصفية تركيزك.",
+  },
+  "مائي": {
+    focus: "ابدأ يومك في بيئة هادئة ومنظمة تحمي حدسك وصفاءك الذهني أثناء اتخاذ القرارات.",
+    relation: "شارك مشاعرك بوضوح لطيف دون انتظار أن يخمّن الطرف الآخر ما يدور في بالك.",
+    money: "اعتمد خطة ادخار مرنة تحميك من الشراء العاطفي وتمنحك طمأنينة مالية ملموسة.",
+    health: "اشرب الماء بانتظام واجعل ساعة ما قبل النوم مخصصة للاسترخاء والقراءة الهادئة.",
+  },
+};
+
 /**
- * Generates a complete, SEO-rich, 100% FREE Arabic daily article (guaranteed ≥ 750 words!)
+ * Generates a complete, SEO-rich, 100% FREE Arabic daily article
  * for any zodiac sign & target date (today or tomorrow published at 10:00 PM).
  */
 export function buildFullDailyZodiacArticle(signSlug: string, targetDateIso: string): GeneratedLongArticle {
@@ -92,6 +119,7 @@ export function buildFullDailyZodiacArticle(signSlug: string, targetDateIso: str
   const dateArabic = formatArabicFullDate(targetDateIso);
   const secrets = getSignSecrets(sign.slug);
   const seed = hashSeed(`full-daily:${sign.slug}:${targetDateIso}`);
+  const elemGuide = ELEMENT_DAILY_ACTIONS[sign.element] || ELEMENT_DAILY_ACTIONS["ناري"];
 
   const matchNames = sign.bestMatches
     .map((m) => getSignBySlug(m)?.fullNameAr)
@@ -104,72 +132,72 @@ export function buildFullDailyZodiacArticle(signSlug: string, targetDateIso: str
   const wellnessTip = WELLNESS_HABITS[(seed >> 6) % WELLNESS_HABITS.length];
 
   const titleAr = sanitizeZeroPrediction(
-    `حظك اليوم ${sign.fullNameAr} ${dateArabic}: نصائح قوية في العاطفة والمال والصحة وأسرار يومك`
+    `حظك اليوم ${sign.fullNameAr} ${dateArabic}: قراءة العمل والعاطفة والمال والصحة`
   );
 
   const quickAnswerAr = sanitizeZeroPrediction(
-    `يقدّم دليل ${BRAND_NAME_AR} (${BRAND_DOMAIN}) اليوم ${dateArabic} لمواليد ${sign.fullNameAr} (${sign.dateRangeAr} — عنصر ${sign.element}) خلاصة عملية وترفيهية خالية من التنبؤات المستقبلية: تركيز اليوم يدور حول «${daily.headline}»، بمؤشر تفاعل ${daily.scoreCareer}% في العمل، ${daily.scoreLove}% في العاطفة، ${daily.scoreMoney}% في المال، و${daily.scoreHealth}% في الصحة، مع لون الإلهام «${daily.luckyColor}» ورقم التحفيز ${daily.luckyNumber}.`
+    `قراءة ${sign.fullNameAr} ليوم ${dateArabic} (${sign.dateRangeAr} · العنصر ${sign.element}): المحور الرئيسي لليوم هو «${daily.headline}»، بمؤشرات تفاعل ${daily.scoreCareer}% للعمل، ${daily.scoreLove}% للعاطفة، ${daily.scoreMoney}% للمال، و${daily.scoreHealth}% للصحة، مع لون الإلهام «${daily.luckyColor}» ورقم التحفيز ${daily.luckyNumber}.`
   );
 
   const sections: Array<{ heading: string; body: string }> = [
     {
-      heading: `النظرة العامة وإلهام اليوم لمواليد ${sign.fullNameAr} (${dateArabic})`,
+      heading: `النظرة العامة لـ ${sign.fullNameAr} يوم ${dateArabic}`,
       body: sanitizeZeroPrediction(
-        `${daily.generalText} يُعرف مواليد ${sign.fullNameAr} المنتمون إلى العنصر الـ${sign.element}ي (${sign.dateRangeAr}) بشعارهم المميز: «${sign.mottoAr}». ${sign.overviewAr} ${morningTip} وفي منهج ${BRAND_NAME_AR}، نركّز على تحويل خصائص شخصيتك الإيجابية مثل «${sign.strengths[0]}» و«${sign.strengths[1]}» إلى عادات يومية قابلة للتطبيق، بعيداً تماماً عن أي تنبؤات مستقبلية أو ادعاءات غيبية، لأن نجاح يومك يصنعه وعيك وقراراتك الذكية.`
+        `${daily.generalText} ينتمي مواليد ${sign.fullNameAr} إلى المجموعة الـ${sign.element}ية (${sign.dateRangeAr}) تحت شعار «${sign.mottoAr}». ${sign.overviewAr} ${morningTip} يركّز تحليل اليوم على استثمار «${sign.strengths[0]}» و«${sign.strengths[1]}» في خطوات يومية عملية واقعية تناسب طباع ${sign.nameAr}.`
       ),
     },
     {
-      heading: `حظك اليوم ${sign.fullNameAr} على الصعيد العاطفي والاجتماعي`,
+      heading: `حظك اليوم ${sign.fullNameAr} عاطفياً واجتماعياً`,
       body: sanitizeZeroPrediction(
-        `${daily.loveText} وبحسب طبيعة ${sign.fullNameAr} في العلاقات: ${sign.loveProfileAr} ${commTip} وإذا كنت تبحث عن توازن أعمق مع شريكك أو عائلتك في يوم ${dateArabic}، فاحرص على استثمار نقطة قوتك في «${sign.strengths[2]}» مع الانتباه بلطف لتجاوز تحدي «${sign.challenges[0]}» عبر الحوار الدافئ والإنصات الهادئ. تذكّر أن أجمل العلاقات لا تُبنى بالمصادفة، بل بالاهتمام اليومي الصادق وتقدير التفاصيل الصغيرة التي تصنع الفارق.`
+        `${daily.loveText} ووفق طبيعة ${sign.fullNameAr} في العلاقات: ${sign.loveProfileAr} ${commTip} في يوم ${dateArabic}، يساعدك توظيف «${sign.strengths[2] || sign.strengths[0]}» على تجاوز تحدي «${sign.challenges[0]}» بمرونة وحوار صريح يحفظ دفء العلاقة مع الشريك أو العائلة.`
       ),
     },
     {
-      heading: `المال والعمل لـ ${sign.fullNameAr}: خطوات عملية قوية لرفع الإنتاجية`,
+      heading: `العمل والمال لمواليد ${sign.fullNameAr} اليوم`,
       body: sanitizeZeroPrediction(
-        `${daily.careerText} وعلى المستوى المالي: ${daily.moneyText} ومن واقع السمات المهنية المعروفة لمواليد ${sign.fullNameAr}: ${sign.careerProfileAr} ${financeTip} نصيحتنا الذهبية لك اليوم هي التركيز على إنهاء مهمة واحدة ذات أثر عالٍ قبل الانشغال بالتفاصيل الثانوية، والاحتفاظ بمذكرة يومية تسجّل فيها أفكارك التطويرية؛ فالمثابرة المنظمة هي أقوى حليف لمواليد ${sign.fullNameAr} في تحقيق الاستقرار المهني والمالي.`
+        `${daily.careerText} وعلى الصعيد المالي: ${daily.moneyText} ومن السمات المهنية البارزة لـ ${sign.fullNameAr}: ${sign.careerProfileAr} ${financeTip} ${elemGuide.money}`
       ),
     },
     {
-      heading: `الصحة والنشاط والراحة الذهنية لـ ${sign.fullNameAr} اليوم`,
+      heading: `الصحة والراحة الذهنية لـ ${sign.fullNameAr}`,
       body: sanitizeZeroPrediction(
-        `${daily.healthText} ${wellnessTip} وبما أن مواليد ${sign.fullNameAr} يندفعون أحياناً بكامل طاقتهم نحو المسؤوليات والأهداف، فإن حماية طاقتك النفسية والجسدية في يوم ${dateArabic} تتطلب تخصيص وقت ثابت للهدوء الشخصي بعيداً عن ضجيج الإشعارات. جرّب ربط روتينك الصحي بلون الإلهام اليومي (${daily.luckyColor}) أو نزهة قصيرة قبل الغروب لتجديد نشاطك الذهني وصفائك النفسي بصورة طبيعية ومستدامة.`
+        `${daily.healthText} ${wellnessTip} ${elemGuide.health} جرّب اليوم ربط استراحتك بلون الإلهام (${daily.luckyColor}) للحفاظ على صفاء ذهنك وتوازن طاقتك حتى المساء.`
       ),
     },
     {
-      heading: `صفات وعيوب ومميزات وأسرار ${sign.fullNameAr} (الرجل والمرأة)`,
+      heading: `لمحة عن طباع وأسرار ${sign.fullNameAr}`,
       body: sanitizeZeroPrediction(
-        `لفهم شخصيتك أو شخصية من تحب من مواليد ${sign.fullNameAr} بعمق أكبر، يجدر استعراض أبرز المميزات التي يتمتع بها هذا البرج: ${sign.strengths.join("، ")}. في المقابل، تساعد معرفة التحديات أو العيوب الشائعة مثل (${sign.challenges.join("، ")}) على تطوير الذات بوعي وذكاء دون قسوة على النفس. أما عن صفات الرجل والمرأة: ${sign.manProfileAr} ${sign.womanProfileAr} ومن أبرز الأسرار الثقافية الشيّقة التي يلاحظها المهتمون بطباع ${sign.fullNameAr}: ${secrets.join(" ")}`
+        `من أبرز نقاط القوة لدى ${sign.fullNameAr}: ${sign.strengths.join("، ")}، مقابل تحديات طبيعية مثل (${sign.challenges.join("، ")}) يسهل تحويلها إلى مهارات ناضجة بالوعي اليومي. ${sign.manProfileAr} ${sign.womanProfileAr} ${secrets[0] || ""}`
       ),
     },
     {
-      heading: `خطة عمل يومك وأفضل التوافقات الترفيهية لـ ${sign.fullNameAr}`,
+      heading: `حكمة اليوم وتوافق ${sign.fullNameAr}`,
       body: sanitizeZeroPrediction(
-        `لتحقيق أقصى استفادة من يوم ${dateArabic}، اجعل حكمة اليوم شعاراً عملياً لك: «${daily.advice}». وعلى مستوى التوافق الترفيهي والتناغم في الطباع، يجد مواليد ${sign.fullNameAr} أرضية مشتركة لطيفة وتفاهماً سريعاً مع مواليد: ${matchNames}، مع التأكيد أن نجاح أي علاقة إنسانية يعتمد أولاً وأخيراً على الاحترام المتبادل والصدق وحسن التواصل بين الطرفين. كما يمكنك زيارة استوديوهات الترفيه في ${BRAND_NAME_AR} (قراءة الفنجان، الفراسة الترفيهية لملامح الوجه، وقراءة الكف الترفيهي) للاستمتاع بقراءات ثقافية ملهمة ومشاركتها مع أصدقائك.`
+        `اجعل شعار يومك في ${dateArabic}: «${daily.advice}». وعلى صعيد التناغم في الطباع، يجد ${sign.fullNameAr} أرضية تفاهم مريحة مع: ${matchNames}، مع بقاء الصدق والاحترام المتبادل الأساس الأهم لنجاح كل علاقة.`
       ),
     },
   ];
 
   const actionChecklist = [
-    `ابدأ بأهم أولوية مهنية قبل الظهر واستثمر ميزة «${sign.strengths[0]}».`,
-    `قدّم كلمة تقدير صادقة أو لفتة لطيفة لشخص مقرّب لتعزيز دفء علاقاتك.`,
-    `طبّق قاعدة التوازن المالي وراجع مصروفات اليوم بوعي وهدوء.`,
-    `خصص 20 دقيقة للمشي أو الإطالة وشرب الماء بكفاية طوال اليوم.`,
-    `تذكّر شعار الإلهام اليومي: «${daily.advice}».`,
+    `${elemGuide.focus} (استثمار ميزة «${sign.strengths[0]}»).`,
+    `${elemGuide.relation}`,
+    `${elemGuide.money}`,
+    `${elemGuide.health}`,
+    `تذكّر حكمة ${sign.fullNameAr} اليوم: «${daily.advice}».`,
   ];
 
   const faqs = [
     {
-      q: `متى يُحدَّث مقال حظك اليوم لـ ${sign.fullNameAr} على موقع ${BRAND_DOMAIN}؟`,
-      a: `يُحدّث فريق تحرير ${BRAND_DOMAIN} مقالات حظك اليوم يومياً الساعة 10:00 مساءً بتوقيت القاهرة لجميع الأبراج الـ 12 بنصائح متجددة وتاريخ محدث.`,
+      q: `ما أبرز مؤشرات حظك اليوم لـ ${sign.fullNameAr} بتاريخ ${dateArabic}؟`,
+      a: `يسجّل ${sign.fullNameAr} اليوم ${daily.scoreCareer}% في العمل، ${daily.scoreLove}% في العاطفة، ${daily.scoreMoney}% في المال، و${daily.scoreHealth}% في الصحة، مع لون الإلهام «${daily.luckyColor}» ونصيحة اليوم: «${daily.advice}».`,
     },
     {
-      q: `هل يقدم ${BRAND_NAME_AR} تنبؤات مستقبلية لمواليد ${sign.fullNameAr}؟`,
-      a: `لا، يلتزم موقع وتطبيق ${BRAND_DOMAIN} بالكامل بعدم تقديم أي تنبؤات مستقبلية؛ جميع المقالات تركز على المعلومات الترفيهية، تحليل صفات وعيوب وأسرار الأبراج، وتقديم نصائح عملية قوية في العمل والعاطفة والمال والصحة.`,
+      q: `متى تتجدد قراءة حظك اليوم لـ ${sign.fullNameAr} على ${BRAND_DOMAIN}؟`,
+      a: `تتجدد صفحة حظك اليوم لـ ${sign.fullNameAr} يومياً الساعة 10:00 مساءً بتوقيت القاهرة (مصر) لتكون جاهزة بتاريخ اليوم التالي بأسلوب ثقافي وعملي خالٍ من التنبؤات الغيبية.`,
     },
     {
-      q: `ما هي أكثر الأبراج انسجاماً في الطباع مع ${sign.fullNameAr}؟`,
-      a: `تشير قراءات الطباع والتوافق الترفيهي إلى تناغم لافت بين ${sign.fullNameAr} وكل من: ${matchNames}، مع بقاء الاحترام والحوار الصادق الأساس الحقيقي لأي علاقة ناجحة.`,
+      q: `ما أكثر الأبراج انسجاماً مع ${sign.fullNameAr}؟`,
+      a: `يتناغم ${sign.fullNameAr} (العنصر ${sign.element}) غالباً مع: ${matchNames} بفضل تقارب الإيقاع والتفاهم المتبادل.`,
     },
   ];
 
@@ -548,18 +576,17 @@ export function buildFreeEvergreenArticle(topic: BlueprintTopic): GeneratedLongA
       ),
     },
     {
-      heading: `نصائح عملية قوية لتعزيز صحتك وراحتك النفسية يومياً`,
+      heading: `نصائح تطبيقية لـ ${topic.keyword}`,
       body: sanitizeZeroPrediction(
-        `${wellnessTip} وبما أن جودة يومك تنعكس مباشرة على جودة علاقاتك وإنتاجيتك، احرص على تخصيص وقت يومي لممارسة هواية محببة أو قراءة ممتعة على منصة ${BRAND_DOMAIN}، واستفد من أدواتنا الترفيهية التفاعلية مثل استوديو قراءة الفنجان الترفيهي، واستوديو تحليل ملامح الوجه والكاريزما، واستوديو قراءة الكف الترفيهي المصممة لإضفاء طاقة إيجابية ملهمة على يومك.`
+        `${wellnessTip} ولتحقيق أفضل أثر عملي في موضوع «${topic.keyword}»، ركّز على تطبيق خطوة واحدة ثابتة طوال الأسبوع تناسب طبيعة ${sign.fullNameAr} (${sign.element})، وراجع تقدّمك بهدوء في نهاية كل أسبوع لتعزيز جودة علاقاتك وإنتاجيتك.`
       ),
     },
   ];
 
   const actionChecklist = [
-    `استثمر أقوى ميزة في شخصيتك اليوم: «${sign.strengths[0]}».`,
-    `تجنب الوقوع في فخ «${sign.challenges[0]}» عبر التمهل والتخطيط الهادئ.`,
-    `طبّق نصيحة التواصل البنّاء مع شريكك أو زملائك في العمل.`,
-    `تابع تحديثات حظك اليوم على ${BRAND_DOMAIN} كل مساء الساعة 10:00 لليوم التالي.`,
+    `وظّف نقطة قوة ${sign.fullNameAr} الأبرز في «${topic.keyword}»: ${sign.strengths[0]}.`,
+    `وازن تحدي «${sign.challenges[0]}» بخطوة عملية هادئة قبل اتخاذ القرار.`,
+    `اربط موضوع «${topic.keyword}» بعادة يومية صغيرة قابلة للاستمرار.`,
   ];
 
   const faqs = [
@@ -605,6 +632,14 @@ export function buildFreeEvergreenArticle(topic: BlueprintTopic): GeneratedLongA
 
 export const AUTO_PUBLISH_EPOCH_ISO = "2026-12-08";
 export const DAILY_GENERAL_ARTICLES_PER_DAY = 2;
+
+/**
+ * Frozen verified collection of existing live /articles/guide-* URLs on abrag.net (verified 2026-12-31):
+ * - 48 URLs in live sitemap.xml + 8 live pre-rendered forward-buffer URLs = 56 live HTTP 200 URLs.
+ * Permanently frozen at 56 so ZERO existing URLs turn into 404s and ZERO new programmatic duplicates are ever generated.
+ */
+export const FROZEN_AUTO_GENERAL_ARTICLE_COUNT = 56;
+export const FROZEN_AUTO_GENERAL_MAX_DATE_ISO = "2026-12-31";
 
 function addDaysIso(baseIso: string, deltaDays: number): string {
   const dt = new Date(`${baseIso}T12:00:00Z`);
@@ -666,25 +701,22 @@ export function getAutoPublishedDailySignArticlesArchive(
 }
 
 /**
- * Deterministic Drip General Magazine Publisher:
- * Unlocks +2 brand-new permanent general astrology/zodiac articles (≥ 750 words each, 0% future prediction)
- * EVERY single day since launch (2026-12-08) from the 5,000-topic blueprint.
- * Combined with 12 daily sign articles + 1 daily roundup = EXACTLY 15 articles published automatically every day!
+ * Frozen Evergreen General Magazine Collection:
+ * Preserves all 56 already-published live /articles/guide-* URLs (HTTP 200, zero deletions)
+ * while permanently preventing future automated generation of repetitive template guides.
  */
 export function getAutoPublishedGeneralArticles(
-  overrideDateIso?: string,
+  _overrideDateIso?: string,
   perDay = DAILY_GENERAL_ARTICLES_PER_DAY
 ): GeneratedLongArticle[] {
-  const activeDateIso = overrideDateIso || getPublishingWindow().activeHeadlineDateIso;
-  const daysElapsed = diffDaysIso(AUTO_PUBLISH_EPOCH_ISO, activeDateIso);
-  // Safe cap for static GitHub Pages builds while growing cleanly by +2 articles/day (+730/year)
-  const unlockedCount = Math.min(365 * perDay, (daysElapsed + 1) * perDay);
-  const blueprint = build5000ArticleBlueprint(unlockedCount);
+  const safePerDay = Math.max(1, perDay);
+  const blueprint = build5000ArticleBlueprint(FROZEN_AUTO_GENERAL_ARTICLE_COUNT);
 
   return blueprint
     .map((topic, idx) => {
-      const dayOffset = Math.floor(idx / perDay);
-      const pubIso = addDaysIso(AUTO_PUBLISH_EPOCH_ISO, dayOffset);
+      const dayOffset = Math.floor(idx / safePerDay);
+      const rawPubIso = addDaysIso(AUTO_PUBLISH_EPOCH_ISO, dayOffset);
+      const pubIso = rawPubIso > FROZEN_AUTO_GENERAL_MAX_DATE_ISO ? FROZEN_AUTO_GENERAL_MAX_DATE_ISO : rawPubIso;
       const art = buildFreeEvergreenArticle(topic);
       return {
         ...art,
@@ -696,7 +728,7 @@ export function getAutoPublishedGeneralArticles(
     .reverse();
 }
 
-/** Resolve any auto-published daily sign article OR unlocked general zodiac article by slug */
+/** Resolve any auto-published daily sign article OR frozen general zodiac article by slug */
 export function getAutoPublishedArticleBySlug(slug: string): GeneratedLongArticle | null {
   const dailyMatch = slug.match(/^daily-([a-z]+)-(\d{4}-\d{2}-\d{2})$/);
   if (dailyMatch) {
@@ -706,7 +738,7 @@ export function getAutoPublishedArticleBySlug(slug: string): GeneratedLongArticl
     }
   }
 
-  const generalList = getAutoPublishedGeneralArticles(addDaysIso(getPublishingWindow().todayIso, 4));
+  const generalList = getAutoPublishedGeneralArticles();
   const foundGeneral = generalList.find((a) => a.slug === slug);
   if (foundGeneral) return foundGeneral;
 
@@ -722,10 +754,10 @@ export function getDailyAutoPublishingStats(overrideDateIso?: string) {
     activeDateArabic: formatArabicFullDate(activeDateIso),
     dailySignArticlesPerDay: 12,
     dailyRoundupPerDay: 1,
-    dailyGeneralPerDay: DAILY_GENERAL_ARTICLES_PER_DAY,
-    totalArticlesPerDay: 12 + 1 + DAILY_GENERAL_ARTICLES_PER_DAY,
+    dailyGeneralPerDay: 0,
+    totalArticlesPerDay: 12 + 1,
     totalGeneralPublishedToDate: generalPublished.length,
-    totalBlueprintCapacity: 5000,
+    totalBlueprintCapacity: FROZEN_AUTO_GENERAL_ARTICLE_COUNT,
   };
 }
 
